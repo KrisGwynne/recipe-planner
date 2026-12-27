@@ -35,6 +35,15 @@ export {
   type Caller,
 } from "./access-keys";
 export {
+  ACCESS_LASTS_MS,
+  callerForAppToken,
+  createAppCode,
+  exchangeAppCode,
+  refreshAppTokens,
+  type AppTokens,
+} from "./connected-apps";
+export { listConnections, removeConnection, type Connection } from "./connections";
+export {
   INVITE_DAYS,
   acceptInvite,
   createInvite,

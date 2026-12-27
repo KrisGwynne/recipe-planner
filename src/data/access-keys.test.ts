@@ -40,6 +40,17 @@ describe("createAccessKey", () => {
     expect(await createAccessKey(h.a, claude)).not.toBeNull();
   });
 
+  it("stops at five even when several are made at once", async () => {
+    for (let i = 1; i < MAX_ACCESS_KEYS; i++) await make();
+    const made = await Promise.all([1, 2, 3].map(() => createAccessKey(h.a, claude)));
+    expect(made.filter(Boolean)).toHaveLength(1);
+    expect(await rows()).toHaveLength(MAX_ACCESS_KEYS);
+  });
+
+  it("makes several at once when there's room", async () => {
+    expect(await Promise.all([1, 2, 3, 4, 5].map(() => createAccessKey(h.a, claude)))).not.toContain(null);
+  });
+
   it("needs a name of 1 to 40 characters, and stores nothing without one", async () => {
     for (const name of ["", "   ", "x".repeat(41)]) await expect(createAccessKey(h.a, { ...claude, name })).rejects.toThrow();
     expect(await rows()).toEqual([]);

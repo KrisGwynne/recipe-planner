@@ -8,9 +8,18 @@ describe("isPublicPath", () => {
     }
   });
 
-  it("lets AI apps reach the MCP server, at its exact address only", () => {
-    expect(isPublicPath("/api/mcp")).toBe(true);
-    for (const path of ["/api/mcp/", "/api/mcp/x", "/api/mcpx"]) expect(isPublicPath(path), path).toBe(false);
+  it("lets AI apps reach the MCP server and sign-in addresses, exactly, but not the page that asks", () => {
+    for (const path of [
+      "/api/mcp",
+      "/oauth/token",
+      "/oauth/register",
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-protected-resource/api/mcp",
+      "/.well-known/oauth-authorization-server",
+    ]) {
+      expect(isPublicPath(path), path).toBe(true);
+    }
+    for (const path of ["/oauth/authorize", "/oauth", "/oauth/token/x", "/api/mcp/", "/api/mcp/x", "/api/mcpx"]) expect(isPublicPath(path), path).toBe(false);
   });
 
   it("protects everything else", () => {

@@ -58,11 +58,12 @@ All household data goes through the data-access layer in `src/data` (PP-155). It
 
 ## Connect your AI (MCP)
 
-The MCP server (PP-361) is in `src/mcp`, served at `/api/mcp`. It acts for whoever the key belongs to (`callerForAccessKey` in `src/data`, which gives a `ctx`), never the browser's session; ESLint stops `src/mcp` importing auth, actions, `requireHousehold` or the database.
+The MCP server (PP-361) is in `src/mcp`, served at `/api/mcp`. It acts for whoever the key or token belongs to (`callerForAccessKey` and `callerForAppToken` in `src/data`, which give a `ctx`), never the browser's session; ESLint stops `src/mcp` importing auth, actions, `requireHousehold` or the database.
 
 - **Every tool is made with `defineTool`** (`src/mcp/define-tool.ts`) and listed in `src/mcp/tools/index.ts`. It checks the scope and input, checks the answer against a strict schema, strips invisible characters and hides unexpected errors. Throw `ToolError` for anything the AI should be told.
 - Never put notes, plans, freezer, members or emails in an answer: the connect page and privacy policy promise that. Nothing may delete.
 - Never log recipe text: use `errorKind(error)`, not the error or its message.
+- Signing in from an AI app is in `src/mcp/oauth` (what apps call, and checking what they ask for) and `src/data/connected-apps.ts` (codes and tokens). The addresses AI apps call without a session are listed exactly in `src/mcp/paths.ts`.
 - Tests: `src/mcp/test-client.ts` calls the real route. Every tool needs a test that another household's recipe can't be reached.
 
 ## Secrets
