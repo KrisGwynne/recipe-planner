@@ -204,6 +204,24 @@ describe("staying connected", () => {
     }
   });
 
+  it("keeps two parts of an app connected when each keeps its own answer", async () => {
+    const { clientId, refreshToken } = await connect();
+    const refresh = async (token: string, now?: Date) => (await refreshAppTokens({ refreshToken: token, clientId }, now))!;
+    const [a, b] = [await refresh(refreshToken), await refresh(refreshToken)];
+    for (const { accessToken } of [a, b]) expect(await callerForAppToken(accessToken)).toMatchObject({ ctx: h.a });
+
+    // One refreshes, which stops the other's access, so it refreshes too.
+    const nextA = await refresh(a.refreshToken);
+    expect(await callerForAppToken(b.accessToken)).toBeNull();
+    const nextB = await refresh(b.refreshToken);
+    for (const { accessToken } of [nextA, nextB]) expect(await callerForAppToken(accessToken)).toMatchObject({ ctx: h.a });
+    expect(await listConnections(h.a)).toHaveLength(1);
+
+    // Only for a moment: later on, it could have been copied.
+    expect(await refreshAppTokens({ refreshToken: b.refreshToken, clientId }, later(3))).toBeNull();
+    expect(await listConnections(h.a)).toEqual([]);
+  });
+
   it("disconnects the app when the last refresh token turns up later", async () => {
     const { clientId, refreshToken } = await connect();
     const next = await refreshAppTokens({ refreshToken, clientId });
@@ -227,6 +245,14 @@ describe("staying connected", () => {
     expect(await callerForAppToken(access, later(61))).toBeNull();
     expect(await listConnections(h.a)).toHaveLength(1);
     expect(await refreshAppTokens({ refreshToken, clientId }, later(91 * 24 * 60))).toBeNull();
+  });
+
+  it("deletes connections that ran out when anyone connects an app, and no others", async () => {
+    await connect(h.b);
+    await mocks.db.update(connectedApps).set({ expiresAt: later(-1) });
+    await connect(h.aMember);
+    await approve(await register());
+    expect((await mocks.db.select().from(connectedApps)).map((app) => app.householdId)).toEqual([h.aMember.householdId]);
   });
 
   it("refuses a refresh token from another app, without disconnecting the right one", async () => {

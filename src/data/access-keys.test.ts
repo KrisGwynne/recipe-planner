@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db";
 import { accessKeys } from "@/db/schema";
 import { createTestDb } from "@/db/test-db";
-import { MAX_ACCESS_KEYS, accessKeyName, callerForAccessKey, createAccessKey, listAccessKeys, removeAccessKey } from "./access-keys";
+import { MAX_ACCESS_KEYS, callerForAccessKey, createAccessKey, listAccessKeys, removeAccessKey } from "./access-keys";
 import { deleteAccount, deleteHousehold, leaveHousehold, removeMember, setRole } from "./households";
 import { acceptInvite, createInvite } from "./invites";
 import { hashSecret } from "./secrets";
@@ -40,10 +40,22 @@ describe("createAccessKey", () => {
     expect(await createAccessKey(h.a, claude)).not.toBeNull();
   });
 
-  it("needs a name of 1 to 40 characters", () => {
-    expect(accessKeyName.safeParse("  Claude ").data).toBe("Claude");
-    expect(accessKeyName.safeParse("   ").success).toBe(false);
-    expect(accessKeyName.safeParse("x".repeat(41)).success).toBe(false);
+  it("stops at five even when several are made at once", async () => {
+    for (let i = 1; i < MAX_ACCESS_KEYS; i++) await make();
+    const made = await Promise.all([1, 2, 3].map(() => createAccessKey(h.a, claude)));
+    expect(made.filter(Boolean)).toHaveLength(1);
+    expect(await rows()).toHaveLength(MAX_ACCESS_KEYS);
+  });
+
+  it("makes several at once when there's room", async () => {
+    expect(await Promise.all([1, 2, 3, 4, 5].map(() => createAccessKey(h.a, claude)))).not.toContain(null);
+  });
+
+  it("needs a name of 1 to 40 characters, and stores nothing without one", async () => {
+    for (const name of ["", "   ", "x".repeat(41)]) await expect(createAccessKey(h.a, { ...claude, name })).rejects.toThrow();
+    expect(await rows()).toEqual([]);
+    await createAccessKey(h.a, { ...claude, name: "  Claude " });
+    expect(await listAccessKeys(h.a)).toMatchObject([{ name: "Claude" }]);
   });
 });
 

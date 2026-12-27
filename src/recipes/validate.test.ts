@@ -171,6 +171,18 @@ describe("common mistakes", () => {
     recipe.source.url = "bbc good food";
     expect(problems(recipe)).toEqual([expect.objectContaining({ title: '"url" isn\'t a web address', path: "source.url" })]);
   });
+
+  it.each(["javascript:alert(1)", "data:text/html,hello", "file:///etc/passwd"])("a link that isn't to a website: %s", (url) => {
+    const recipe = tuna();
+    recipe.source.url = url;
+    expect(problems(recipe)).toEqual([expect.objectContaining({ title: '"url" isn\'t a web address', path: "source.url" })]);
+  });
+
+  it.each(["\0", "\ud83c"])("text the database can't hold: %j", (character) => {
+    const recipe = tuna();
+    recipe.method[1].text = `Boil${character} the pasta`;
+    expect(problems(recipe)).toEqual([expect.objectContaining({ title: "Text with a character that can't be saved", path: "method[1].text" })]);
+  });
 });
 
 describe("proteins", () => {

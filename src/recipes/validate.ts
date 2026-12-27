@@ -19,6 +19,8 @@ export type ValidationResult =
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
 addFormats(ajv);
+// Links on the recipe page: the standard "uri" also allows javascript: and the like.
+ajv.addFormat("uri", (value) => URL.canParse(value) && ["https:", "http:"].includes(new URL(value).protocol));
 const validateSchema = ajv.compile<Recipe>(schema);
 
 // The proteins and carbs oneOfs give unreadable errors, so each is checked
@@ -71,6 +73,19 @@ export function validateRecipe(value: unknown): ValidationResult {
       },
     };
   }
+  const unreadable = unreadableText(value);
+  if (unreadable) {
+    return {
+      ok: false,
+      problems: [
+        {
+          title: "Text with a character that can't be saved",
+          detail: `${describe(unreadable, value)} has a null character or half an emoji in it. Take it out.`,
+          path: toPath(unreadable),
+        },
+      ],
+    };
+  }
   if (validateSchema(value)) return { ok: true, recipe: value };
   return { ok: false, problems: explain(validateSchema.errors ?? [], value) };
 }
@@ -78,6 +93,19 @@ export function validateRecipe(value: unknown): ValidationResult {
 // --- Explaining Ajv's errors ---
 
 type Segments = (string | number)[];
+
+/** Where there's text Postgres can't hold: a null character, or half of a surrogate pair. */
+function unreadableText(value: unknown, at: Segments = []): Segments | null {
+  const bad = (text: string) => text.includes("\0") || /\p{Surrogate}/u.test(text);
+  if (typeof value === "string") return bad(value) ? at : null;
+  if (typeof value !== "object" || value === null) return null;
+  for (const [key, entry] of Object.entries(value)) {
+    if (bad(key)) return at;
+    const found = unreadableText(entry, [...at, Array.isArray(value) ? Number(key) : key]);
+    if (found) return found;
+  }
+  return null;
+}
 
 function explain(errors: ErrorObject[], data: Record<string, unknown>): Problem[] {
   const problems: Problem[] = [];

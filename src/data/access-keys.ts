@@ -32,23 +32,38 @@ export async function createAccessKey(
   { name, scopes }: { name: string; scopes: readonly Scope[] },
   now = new Date(),
 ): Promise<string | null> {
+  const validName = accessKeyName.parse(name);
   const db = getDb();
-  if ((await db.$count(accessKeys, mine(ctx))) >= MAX_ACCESS_KEYS) return null;
-
   const key = newSecret("rp_");
   const expiresAt = new Date(now);
   expiresAt.setUTCFullYear(expiresAt.getUTCFullYear() + 1);
-  await db.insert(accessKeys).values({
-    householdId: ctx.householdId,
-    userId: ctx.userId,
-    name,
-    keyHash: hashSecret(key),
-    keyHint: key.slice(-4),
-    scopes: [...scopes],
-    createdAt: now,
-    expiresAt,
-  });
-  return key;
+  // Two requests at once can pick the same slot; the unique index lets one in, and the other tries the next.
+  for (let slot = await freeSlot(ctx); slot !== null; slot = await freeSlot(ctx)) {
+    const added = await db
+      .insert(accessKeys)
+      .values({
+        householdId: ctx.householdId,
+        userId: ctx.userId,
+        slot,
+        name: validName,
+        keyHash: hashSecret(key),
+        keyHint: key.slice(-4),
+        scopes: [...scopes],
+        createdAt: now,
+        expiresAt,
+      })
+      .onConflictDoNothing({ target: [accessKeys.householdId, accessKeys.userId, accessKeys.slot] })
+      .returning({ id: accessKeys.id });
+    if (added.length > 0) return key;
+  }
+  return null;
+}
+
+/** The first of the person's five slots with no key in it, or null. */
+async function freeSlot(ctx: HouseholdContext): Promise<number | null> {
+  const used = await getDb().select({ slot: accessKeys.slot }).from(accessKeys).where(mine(ctx));
+  for (let slot = 1; slot <= MAX_ACCESS_KEYS; slot++) if (!used.some((key) => key.slot === slot)) return slot;
+  return null;
 }
 
 /** The person's own keys, newest first, expired ones too. Never the hash. */

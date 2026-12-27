@@ -14,6 +14,11 @@ describe("cleanText", () => {
     ["direction overrides", "\u202Eatsap\u202C \u2066x\u2069", "atsap x"],
     ["control characters", "Pa\u0000s\u001Bta\u009F", "Pasta"],
     ["Hangul fillers", "Pasta\u3164\u115F", "Pasta"],
+    ["a joiner between extra variation selectors", "a\u{E0100}\u200D\u{E0100}b", "ab"],
+    ["joiners between variation selectors", `a${"\uFE00\u200C\uFE00\u200D".repeat(50)}\uFE00b`, "ab"],
+    ["joiners between grapheme joiners", "a\u034F\u200D\u034F\u200C\u034Fb", "ab"],
+    ["Khmer vowels nobody can see", "a\u17B4\u17B5b", "ab"],
+    ["hidden music marks", "a\u{1D173}\u{1D17A}b", "ab"],
   ])("removes %s", (_what, text, clean) => expect(cleanText(text)).toBe(clean));
 
   it.each([
