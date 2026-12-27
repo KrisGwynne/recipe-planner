@@ -30,7 +30,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.12.0",
-    "eslint-config-next": "^16.4.0",
+    "eslint-config-next": "^16.4.6",
     "jsdom": "^29.1.1",
     "json-schema-to-typescript": "^16.0.0",
     "playwright": "^1.64.0",
@@ -43,12 +43,12 @@
     "@neondatabase/serverless": "^1.2.0",
     "drizzle-orm": "^0.45.4",
     "fflate": "^0.8.3",
-    "next": "^16.4.0",
+    "next": "^16.4.6",
     "next-auth": "5.0.0-beta.32",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "packageManager": "pnpm@12.10.1"
 }
