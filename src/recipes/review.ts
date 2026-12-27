@@ -109,12 +109,16 @@ export function markDuplicates(items: ReviewItem[]): ReviewItem[] {
   });
 }
 
+/** Every problem as a numbered list, for an AI to fix. */
+export function problemList(problems: Problem[]): string {
+  return problems.map((p, i) => `${i + 1}. ${p.title}${p.path ? ` (${p.path})` : ""}: ${p.detail}`).join("\n");
+}
+
 /** The "Copy problems for Claude" message: every problem, ready to paste into the Claude project. */
 export function problemsForClaude(fileName: string, problems: Problem[]): string {
-  const lines = problems.map((p, i) => `${i + 1}. ${p.title}${p.path ? ` (${p.path})` : ""}: ${p.detail}`);
   return [
     `The recipe file "${fileName}" didn't import into Recipe planner. Please fix these problems, keeping to the schema, and give me the whole file again:`,
     "",
-    ...lines,
+    problemList(problems),
   ].join("\n");
 }

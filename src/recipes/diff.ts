@@ -29,6 +29,17 @@ export function diffRecipes(before: Recipe, after: Recipe): Change[] {
   return changes;
 }
 
+/** A change on one line, for an AI app to pass on: "Times: Cook 20 min → 25 min". */
+export function changeText({ label, lines }: Change): string {
+  const parts = lines.map((line) => {
+    if (line.kind === "added") return `added ${line.text}`;
+    if (line.kind === "removed") return `removed ${line.text}`;
+    const what = line.label ? `${line.label} ` : "";
+    return line.kind === "change" ? `${what}${line.before} → ${line.after}` : `${what}changed`;
+  });
+  return `${label}: ${parts.join("; ")}`;
+}
+
 const fields: [keyof Recipe, string][] = [
   ["schema_version", "Schema version"],
   ["name", "Name"],

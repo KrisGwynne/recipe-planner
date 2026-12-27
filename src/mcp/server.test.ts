@@ -120,7 +120,7 @@ describe("tools", () => {
 
   it("get_recipe gives the whole file", async () => {
     const { structuredContent } = await callTool(key, "get_recipe", { id: tunaPasta.id });
-    expect(structuredContent).toEqual({ url: `https://recipes.example/recipes/${tunaPasta.id}`, recipe: tunaPasta });
+    expect(structuredContent).toEqual({ version: expect.any(String), url: `https://recipes.example/recipes/${tunaPasta.id}`, recipe: tunaPasta });
   });
 
   it("says the same about another household's recipe as one that doesn't exist", async () => {
