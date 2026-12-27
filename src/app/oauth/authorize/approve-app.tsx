@@ -62,9 +62,9 @@ export function ApproveApp({
         <div className="mt-4 rounded-card bg-surface border border-line p-4 text-sm">
           <h2 className="font-semibold">It will see</h2>
           <CanList can>{["Your household's recipes, with their favourites, ratings and when they were last cooked"]}</CanList>
+          <p className="mt-1 pl-7 text-ink-muted">This goes to the company behind the app, under its terms.</p>
           <h2 className="mt-4 font-semibold">Never</h2>
           <CanList can={false}>{["Delete anything", "Your notes, meal plans or freezer", "Who's in your household, or anyone's email"]}</CanList>
-          <p className="mt-4 border-t border-line pt-4 text-ink-muted">What it reads goes to the company behind it, under its terms.</p>
         </div>
       </div>
       <div className="sticky bottom-0 md:static border-t border-line md:border-0 bg-surface md:bg-transparent px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
