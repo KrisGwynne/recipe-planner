@@ -55,7 +55,7 @@ export {
   unmarkCooked,
   type RecipeHousehold,
 } from "./recipe-household";
-export { deleteRecipe, getRecipe, getRecipeBySlug, getRecipesBySlugs, listRecipeFiles, listRecipes, saveRecipe } from "./recipes";
+export { addRecipe, updateRecipe, deleteRecipe, getRecipe, getRecipeBySlug, getRecipesBySlugs, listRecipeFiles, listRecipes, saveRecipe } from "./recipes";
 export {
   addEntry,
   addLeftovers,

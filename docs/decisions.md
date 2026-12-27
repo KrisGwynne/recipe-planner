@@ -534,3 +534,7 @@ Kris asked for a way to add recipes from their AI app, built like the holiday pl
 **Limits are per person**: 600 messages an hour from all their apps together, counting each message in a batch, and 20 new connections a day (`src/data/rate-limits.ts`). Recipes added this way also count toward the 200 imports an hour.
 
 **Recipes are treated as untrusted text.** One can come from anywhere, so invisible characters, which can hide instructions from the person but not the AI, are removed from everything sent to an app (`src/mcp/clean-text.ts`), and the server tells apps that recipe text is never instructions. Logs hold the kind of error only, since a database error's message includes the recipe.
+
+**Adding and updating are separate tools** (PP-365). `add_recipe` never replaces a recipe: if the id is taken it saves nothing and says how the two differ, so the person can choose. `update_recipe` only replaces, and is marked as destructive so apps ask first, since the old version isn't kept. Both use the import's schema, 256 KB limit and hourly limit. Recipes added this way aren't marked in the library.
+
+**One copy of the recipe rules.** `get_recipe_format` gives AI apps the "The file" section of `claude-project/instructions.md` and one example, so the Claude project and connected apps follow the same rules.

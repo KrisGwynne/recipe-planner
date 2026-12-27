@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/(app)/import/help/[file]/route";
-import { PROJECT_FILES, readInstructions, readProjectFile } from "./claude-project";
+import { PROJECT_FILES, readInstructions, readProjectFile, readRecipeRules } from "./claude-project";
 
 const repo = (path: string) => readFileSync(path, "utf8");
 const get = (file: string) => GET(new Request(`http://localhost/import/help/${file}`), { params: Promise.resolve({ file }) });
@@ -19,6 +19,15 @@ describe("the Claude project's files (PP-179)", () => {
       "examples/lemony-tuna-tomato-caper-pasta.json",
       "examples/char-siu-tofoo-noodles.json",
     ]);
+  });
+
+  it("give AI apps the rules for a recipe, without how to hand over a file", async () => {
+    const rules = await readRecipeRules();
+    expect(repo("claude-project/instructions.md")).toContain(rules);
+    expect(rules).toMatch(/^- `schema_version`/);
+    expect(rules).toContain("`nutrition_per_serving`");
+    expect(rules).not.toContain("code block");
+    expect(rules).not.toContain("didn't import");
   });
 
   it("finds nothing by any other name", async () => {

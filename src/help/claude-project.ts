@@ -39,3 +39,13 @@ export async function readProjectFile(name: string): Promise<string | null> {
   const file = PROJECT_FILES.find((f) => f.name === name);
   return file ? file.read() : null;
 }
+
+/**
+ * The instructions' rules for writing a recipe file, without the parts about
+ * handing over a file, for AI apps that add recipes themselves (PP-365).
+ */
+export async function readRecipeRules(): Promise<string> {
+  const rules = (await readInstructions()).match(/^\*\*The file\*\*\n([\s\S]+?)\n\*\*When I paste problems/m)?.[1];
+  if (!rules) throw new Error("claude-project/instructions.md has no \"The file\" section");
+  return rules.trim();
+}

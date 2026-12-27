@@ -32,7 +32,9 @@ type ToolDefinition<I extends z.ZodObject, O extends z.ZodObject> = {
   /** For the AI: what it does and when to use it. */
   description: string;
   scope: Scope;
-  /** Whether it can replace something already saved, so apps ask first. */
+  /** It changes nothing. Any tool with the read scope is. */
+  readOnly?: boolean;
+  /** It can replace something already saved, so apps ask first. */
   destructive?: boolean;
   /** Describe each field with `.describe()`. */
   input: I;
@@ -55,7 +57,7 @@ export type McpTool = {
 };
 
 export function defineTool<I extends z.ZodObject, O extends z.ZodObject>(definition: ToolDefinition<I, O>): McpTool {
-  const { run, destructive = false, ...tool } = definition;
+  const { run, destructive = false, readOnly = definition.scope === "read", ...tool } = definition;
 
   async function attempt(caller: ToolCaller, rawInput: unknown): Promise<ToolResult> {
     if (!caller.scopes.includes(tool.scope)) throw new ToolError(missingScope(tool.title));
@@ -73,7 +75,7 @@ export function defineTool<I extends z.ZodObject, O extends z.ZodObject>(definit
   return {
     ...tool,
     destructive,
-    readOnly: tool.scope === "read",
+    readOnly,
     async call(caller, rawInput) {
       try {
         return await attempt(caller, rawInput);

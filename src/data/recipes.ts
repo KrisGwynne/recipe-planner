@@ -31,6 +31,30 @@ export async function saveRecipe(ctx: HouseholdContext, recipe: Recipe): Promise
   return row;
 }
 
+/**
+ * Adds a recipe, never replacing one: null if the household already has a
+ * recipe with this id (slug). For AI apps (PP-365), which add and update on
+ * purpose, separately.
+ */
+export async function addRecipe(ctx: HouseholdContext, recipe: Recipe): Promise<{ id: string } | null> {
+  const [row] = await getDb()
+    .insert(recipes)
+    .values({ householdId: ctx.householdId, data: recipe, ...deriveColumns(recipe), createdBy: ctx.userId, updatedBy: ctx.userId })
+    .onConflictDoNothing({ target: [recipes.householdId, recipes.slug] })
+    .returning({ id: recipes.id });
+  return row ?? null;
+}
+
+/** Replaces the household's recipe with this id (slug), never adding one: null if there isn't one. */
+export async function updateRecipe(ctx: HouseholdContext, recipe: Recipe): Promise<{ id: string } | null> {
+  const [row] = await getDb()
+    .update(recipes)
+    .set({ data: recipe, ...deriveColumns(recipe), updatedBy: ctx.userId, updatedAt: sql`now()` })
+    .where(and(eq(recipes.householdId, ctx.householdId), eq(recipes.slug, recipe.id)))
+    .returning({ id: recipes.id });
+  return row ?? null;
+}
+
 /** The household's recipe with this row id, or null (also for another household's id). */
 export async function getRecipe(ctx: HouseholdContext, id: string) {
   if (!isUuid(id)) return null;
