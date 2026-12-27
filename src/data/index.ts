@@ -68,3 +68,17 @@ export {
   type PlanSummary,
   type PlanUse,
 } from "./plans";
+export {
+  addFromFreezer,
+  addToFreezer,
+  availableFromFreezer,
+  freezeLeftovers,
+  listFreezer,
+  recipeFrozenServings,
+  removeFromFreezer,
+  setFreezerCount,
+  unfreezeLeftovers,
+  type AvailableFromFreezer,
+  type FreezerItem,
+  type FreezerMeal,
+} from "./freezer";

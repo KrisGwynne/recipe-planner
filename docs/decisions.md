@@ -487,3 +487,24 @@ Built from recipe design D and foundations' timer states. **The details the desi
 - **Leftovers can be planned up to 14 days after their cook.** That never limits a plan or two weekly plans in a row; it stops a cook from months ago being offered when there's been a gap between plans.
 
 **How it works.** `meal_plan_entries.leftovers_of` points a leftovers meal at its cook (migration 0008, additive); it keeps the cook's recipe, so nutrition and the plan list need no changes, and deleting the cook (or its plan, or the days it's on) deletes its leftovers meals by cascade. Each rule (earlier cook, this plan or the one before, never more than is left, a cook's portions and moves) is checked inside the one SQL statement that makes the change, since the Neon HTTP driver has no transactions (`src/data/plans.ts`). What a cook has left is the recipe's servings less its own and its leftovers meals', each counted with its own plan's people. `getPlan` gives each cook its `leftoversTo` and each leftovers meal its `leftoversOf`; `availableLeftovers` feeds the picker and `nextPlan` the Plan them sheet. The sums and labels are in `src/plans/leftovers.ts`. Copy to a new plan doesn't yet say how many leftovers meals it left out (the copy opens straight away).
+
+## 2026-10-18: the freezer (PP-189)
+
+Built from the approved leftovers design (F to K). **The details below were Claude's, while Kris reviewed PP-180** ("get on with the next"); open to change.
+
+- **Servings still going in are changed from their cook**, not the freezer: their sheet (I) says when they go in and links to the plan, with Plan it and Recipe but no count or "Take it all out".
+- **The count steps in halves from ½** (or what's planned, if more); taking everything out is "Take it all out". **Undo** puts a batch back only when nothing was planned from it; otherwise the sheet asks first, and those meals become cooks.
+- **Add to freezer (J) chooses the recipe from a search list in the sheet**, rather than the full recipe picker with filters, since only the name matters here.
+- **The Freezer row also shows on the empty Plans tab**, under "Create a plan", so the freezer can be used before any plan exists.
+- **Plan it offers the current and coming plans**, greying out days before the batch goes in.
+
+**From reviewing the PR** (2026-12-27; Kris asked for all the fixes, the details are Claude's and open to change):
+
+- **What's been eaten stays eaten.** Deleting or shortening a plan doesn't put servings its past meals ate back in the freezer. Removing one past meal by hand does, since that says it wasn't eaten.
+- **"Take it all out" leaves the past alone.** Meals from today on become cooks; past ones still say they came from the freezer, and a cook whose leftovers were frozen still says so rather than having them left over again. The batch's row stays in the database with nothing in it, off the list.
+- **A plan's start date can't put a meal before its batch goes in**, as with leftovers.
+- **Undo after removing a cook gives it its frozen leftovers back**, instead of counting them twice.
+- **Warnings name what happens to the freezer**: removing a cook says which meals planned from its frozen leftovers will be cooked instead; editing or deleting a plan says how many servings won't go in; deleting a recipe says how many come off the list.
+- **"Frozen on" goes back 5 years at most**, to catch a mistyped year.
+
+**How it works.** `freezer_items` (migration 0009, additive) holds each batch: servings put in, a correction by hand (`adjustment`), the day it went in and, when frozen from a cook, that cook (`from_entry`, one batch per cook). `meal_plan_entries.from_freezer` marks a meal eaten from a batch. Nothing is stored when a meal eats from it: what's in a batch is servings + adjustment less the meals planned from it whose day has passed (`src/data/plan-sql.ts`), and what's free is that less every meal planned from it. Frozen servings count against the cook's leftovers. A batch frozen from a cook follows the cook when it moves or its plan's dates change; removing the cook (or its days, or its plan) takes the batch off the list only if it hasn't gone in yet. The data functions are in `src/data/freezer.ts`, the wording in `src/plans/freezer.ts`, the page at `/plans/freezer`.

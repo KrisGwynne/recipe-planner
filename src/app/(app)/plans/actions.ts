@@ -81,6 +81,9 @@ export async function updatePlanAction(_previous: PlanFormState, formData: FormD
   if (updated === "leftovers-too-early") {
     return { errors: { startDate: "Leftovers would come before the meal they're from. Move or remove them, or choose another date." } };
   }
+  if (updated === "frozen-too-late") {
+    return { errors: { startDate: "A meal from the freezer would come before it's frozen. Move or remove it, or choose another date." } };
+  }
   changed();
   return { saved: true };
 }
@@ -98,10 +101,10 @@ function changed() {
   revalidatePath("/plans", "layout");
 }
 
-/** Adds a recipe to a day and meal (design E and G), 1 portion each unless given. The new entry's id, or null. */
+/** Adds a recipe to a day and meal (design E and G), 1 portion each unless given; Undo gives a cook its frozen leftovers back. The new entry's id, or null. */
 export async function addEntryAction(
   planId: string,
-  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number },
+  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; frozenItemId?: string },
 ): Promise<string | null> {
   const { ctx } = await requireHousehold();
   const id = await addEntry(ctx, planId, entry);

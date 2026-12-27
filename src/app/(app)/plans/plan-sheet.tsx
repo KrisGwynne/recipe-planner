@@ -6,15 +6,18 @@ import { buttonClasses } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Stepper } from "@/components/ui/stepper";
 import { cx } from "@/lib/cx";
-import { MAX_DAYS, MAX_PEOPLE, defaultPlanName, formatDay, formatLongDate, formatRange, meals, planDay } from "@/plans/plan";
+import { MAX_DAYS, MAX_PEOPLE, defaultPlanName, formatDay, formatLongDate, formatRange, meals, planDay, servings } from "@/plans/plan";
 import { copyPlanAction, createPlanAction, updatePlanAction, type PlanFormState } from "./actions";
 
 export type PlanDetails = { name: string; startDate: string; days: number; people: number };
 
+/** Servings a day's cooks still have to go in the freezer, and how many meals in other plans eat from them. */
+export type Freezing = { servings: number; mealsElsewhere: number };
+
 type Mode =
   | { kind: "create"; startHint?: string }
   | { kind: "copy"; planId: string }
-  | { kind: "edit"; planId: string; mealsByDay: number[]; leftoversElsewhere?: number[] };
+  | { kind: "edit"; planId: string; mealsByDay: number[]; leftoversElsewhere?: number[]; freezing?: Freezing[] };
 
 const actions = { create: createPlanAction, copy: copyPlanAction, edit: updatePlanAction };
 const titles = { create: "New plan", copy: "Copy to a new plan", edit: "Edit plan" };
@@ -54,7 +57,7 @@ export function PlanSheet({
     if (!nameEdited) setName(defaultPlanName(value));
   }
 
-  const cut = mode.kind === "edit" ? cutDays(mode.mealsByDay, days, startDate, mode.leftoversElsewhere) : null;
+  const cut = mode.kind === "edit" ? cutDays(mode.mealsByDay, days, startDate, mode.leftoversElsewhere, mode.freezing) : null;
 
   return (
     <Sheet title={titles[mode.kind]} onClose={onClose}>
@@ -166,9 +169,16 @@ export function PlanSheet({
  * The meals on days a shorter plan cuts off, for the edit sheet's warning
  * (design K): "Sat 17 Oct has 2 meals planned." With `leftoversElsewhere`
  * (leftovers meals in other plans eating from each day's cooks), it adds
- * that those go too (leftovers design L).
+ * that those go too, and with `freezing`, that servings won't be frozen
+ * (leftovers design L).
  */
-export function cutDays(mealsByDay: number[], days: number, startDate: string, leftoversElsewhere: number[] = []) {
+export function cutDays(
+  mealsByDay: number[],
+  days: number,
+  startDate: string,
+  leftoversElsewhere: number[] = [],
+  freezing: Freezing[] = [],
+) {
   const cut = mealsByDay
     .map((count, dayIndex) => ({ count, dayIndex }))
     .filter(({ count, dayIndex }) => dayIndex >= days && count > 0);
@@ -178,7 +188,16 @@ export function cutDays(mealsByDay: number[], days: number, startDate: string, l
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   const elsewhere = cut.reduce((sum, { dayIndex }) => sum + (leftoversElsewhere[dayIndex] ?? 0), 0);
   const leftovers = elsewhere === 0 ? "" : ` ${leftoversMeals(elsewhere)} in another plan ${elsewhere === 1 ? "eats" : "eat"} from them and will go too.`;
-  return { meals: total, detail: `${list} ${names.length === 1 ? "has" : "have"} ${meals(total)} planned.${leftovers}` };
+  return { meals: total, detail: `${list} ${names.length === 1 ? "has" : "have"} ${meals(total)} planned.${leftovers}${freezingLost(freezing.slice(days))}` };
+}
+
+/** " 4 servings won't go in the freezer. 1 meal in another plan was planned from the freezer and will be cooked instead.", or nothing. */
+export function freezingLost(freezing: Freezing[]): string {
+  const total = freezing.reduce((sum, f) => sum + f.servings, 0);
+  const planned = freezing.reduce((sum, f) => sum + f.mealsElsewhere, 0);
+  if (total === 0) return "";
+  const cooked = planned === 0 ? "" : ` ${meals(planned)} in another plan ${planned === 1 ? "was" : "were"} planned from the freezer and will be cooked instead.`;
+  return ` ${servings(total)} won't go in the freezer.${cooked}`;
 }
 
 /** "1 leftovers meal", "2 leftovers meals". */
