@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe planner · Connect your AI</title>
+<!-- styles -->
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+<!-- include:icons -->
+
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto max-w-[1300px] px-5 py-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium text-primary">Recipe planner · PP-362</p>
+      <h1 class="font-display text-3xl font-semibold mt-1">Connect your AI</h1>
+      <p class="text-ink-muted mt-2 max-w-3xl">Letting someone's own AI app (Claude first) read their household's recipes and add new ones, so a photo becomes a recipe without copying a file across. People connect by signing in from the app, as in Holiday Planner; a key is there for apps that can't.</p>
+    </div>
+    <button id="theme" class="h-11 px-4 rounded-control border border-line bg-surface hover:bg-surface-2 font-medium">Switch light / dark</button>
+    <script>
+      document.getElementById("theme").onclick = () => {
+        const html = document.documentElement;
+        const dark = html.classList.contains("dark") ||
+          (!html.classList.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches);
+        html.classList.toggle("dark", !dark);
+        html.classList.toggle("light", dark);
+      };
+    </script>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1300px] px-5 py-8 space-y-14">
+
+<!-- ============ The page ============ -->
+<section>
+  <h2 class="font-display text-2xl font-semibold">Finding it and connecting</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">One page under the Household tab. It says how to connect, then what the AI can and can't do. Once something is connected, that comes first.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+
+    <!-- A. Household tab -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="bg-bg/95 border-b border-line px-5 py-3">
+          <p class="font-display font-semibold">Household</p>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <h2 class="text-[17px] font-semibold">Recipes</h2>
+          <button class="mt-2 w-full rounded-card bg-surface border border-line p-4 flex items-center gap-3 text-left">
+            <span class="size-10 shrink-0 rounded-full bg-surface-2 grid place-items-center"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-download"/></svg></span>
+            <span class="flex-1"><span class="block font-semibold">Download all recipes</span><span class="block text-sm text-ink-muted">42 recipe files in a .zip: a backup, or a way to move them to another household.</span></span>
+          </button>
+
+          <h2 class="mt-6 text-[17px] font-semibold">Your account</h2>
+          <div class="mt-2 rounded-card bg-surface border border-line divide-y divide-line">
+            <div class="flex items-center gap-3 px-4 py-3">
+              <span class="size-10 shrink-0 rounded-full bg-surface-2 border border-line grid place-items-center font-semibold">K</span>
+              <span class="flex-1 min-w-0"><span class="block font-semibold truncate">Kris Gwynne</span><span class="block text-sm text-ink-muted truncate">Signed in with Google as kris@example.com</span></span>
+            </div>
+            <a class="w-full px-4 py-3 flex items-center gap-3 text-left">
+              <span class="flex-1 min-w-0"><span class="block font-semibold">Connect your AI</span><span class="block text-sm text-ink-muted">Let Claude add recipes for you.</span></span>
+              <svg class="size-5 shrink-0 fill-none stroke-ink-subtle stroke-2"><use href="#i-chevron-right"/></svg>
+            </a>
+            <button class="w-full h-13 px-4 flex items-center font-semibold">Sign out</button>
+            <button class="w-full h-13 px-4 flex items-center font-semibold text-danger">Delete my account…</button>
+          </div>
+        </div>
+        <!-- include:household-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">A · A row on the Household tab</p><p class="text-ink-muted mt-1">Under Your account, because each person connects their own AI app and only sees their own connections. Once something is connected the second line says so: "Claude is connected", or "3 apps connected".</p></figcaption>
+    </figure>
+
+    <!-- B. Nothing connected -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <a class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></a>
+          <p class="text-sm text-ink-muted">Household</p>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-1">
+          <h1 class="font-display text-[26px] leading-8 font-semibold">Connect your AI</h1>
+          <p class="mt-2 text-ink-muted">Send Claude a photo of a recipe and it adds it here for you. It uses your own Claude account.</p>
+
+          <h2 class="mt-6 text-[17px] font-semibold">Connect Claude</h2>
+          <ol class="mt-2 space-y-3">
+            <li class="rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">1</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Add a custom connector</p>
+                <p class="mt-1 text-sm text-ink-muted">In Claude's settings, open Connectors and add a custom connector with this address:</p>
+                <p class="mt-3 rounded-control bg-surface-2 px-3 py-2.5 font-mono text-sm break-all">https://recipes.example/api/mcp</p>
+                <button class="mt-2 h-11 px-4 rounded-control border border-line bg-surface font-semibold inline-flex items-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-copy"/></svg>Copy address</button>
+              </div>
+            </li>
+            <li class="rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">2</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Say yes here</p>
+                <p class="mt-1 text-sm text-ink-muted">Press Connect in Claude. It brings you back here to choose what Claude can do.</p>
+              </div>
+            </li>
+            <li class="rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">3</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Send it a recipe</p>
+                <p class="mt-1 text-sm text-ink-muted">Upload a photo in Claude and say "Add this to my recipes".</p>
+              </div>
+            </li>
+          </ol>
+          <p class="mt-3 text-sm text-ink-subtle">Claude's free plan allows one custom connector.</p>
+        </div>
+        <!-- include:household-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">B · Nothing connected yet</p><p class="text-ink-muted mt-1"><code>/household/connect-ai</code>, with the help page's back header and numbered cards. Copying the address shows "Copied" on the button for a moment. There's no key to make or paste.</p></figcaption>
+    </figure>
+
+    <!-- C. Further down -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 overflow-hidden px-5 pt-5">
+          <h2 class="text-[17px] font-semibold">What it can do</h2>
+          <div class="mt-2 rounded-card bg-surface border border-line p-4 space-y-4 text-sm">
+            <ul class="space-y-2">
+              <li class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Read your household's recipes, with their favourites, ratings and when they were last cooked</li>
+              <li class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Add recipes and update them, if you let it</li>
+            </ul>
+            <div>
+              <p class="font-semibold">Never</p>
+              <ul class="mt-2 space-y-2 text-ink-muted">
+                <li class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>Delete anything</li>
+                <li class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>See your notes on recipes, meal plans or freezer</li>
+                <li class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>See who's in your household, or anyone's email</li>
+              </ul>
+            </div>
+            <p class="border-t border-line pt-4 text-ink-muted">What it reads goes to the company behind your AI app, under its terms. Removing a connection stops it reading more, but doesn't delete what it already has. <a class="text-primary font-semibold">Privacy policy</a></p>
+          </div>
+
+          <h2 class="mt-6 text-[17px] font-semibold">Using a key instead</h2>
+          <div class="mt-2 rounded-card bg-surface border border-line p-4 text-sm">
+            <p class="text-ink-muted">For apps that ask for an API key rather than bringing you here to sign in.</p>
+            <button class="mt-3 h-11 px-4 rounded-control border border-line bg-surface font-semibold inline-flex items-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-key"/></svg>Create a key</button>
+          </div>
+        </div>
+        <!-- include:household-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">C · Further down</p><p class="text-ink-muted mt-1">The same list is on the approval page (E), so nobody agrees to something they haven't seen. Five keys each at most; at five, the button is off and a line says to remove one first.</p></figcaption>
+    </figure>
+
+    <!-- D. Connected -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <a class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></a>
+          <p class="text-sm text-ink-muted">Household</p>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-1">
+          <h1 class="font-display text-[26px] leading-8 font-semibold">Connect your AI</h1>
+          <p class="mt-2 text-ink-muted">Send Claude a photo of a recipe and it adds it here for you. It uses your own Claude account.</p>
+
+          <h2 class="mt-6 text-[17px] font-semibold">Connected</h2>
+          <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line">
+            <li class="flex items-center gap-3 pl-4 pr-2 min-h-16 py-3">
+              <svg class="size-5 shrink-0 fill-none stroke-ink-muted stroke-2"><use href="#i-plug"/></svg>
+              <span class="flex-1 min-w-0"><span class="block font-semibold truncate">Claude</span><span class="block text-sm text-ink-muted">Reads and adds recipes</span><span class="block text-sm text-ink-subtle">Last used today</span></span>
+              <button class="h-11 px-3 rounded-control text-sm font-semibold text-danger">Remove</button>
+            </li>
+            <li class="flex items-center gap-3 pl-4 pr-2 min-h-16 py-3">
+              <svg class="size-5 shrink-0 fill-none stroke-ink-muted stroke-2"><use href="#i-key"/></svg>
+              <span class="flex-1 min-w-0"><span class="block font-semibold truncate">Kitchen script</span><span class="block text-sm text-ink-muted">Reads recipes · key ending x7Qa</span><span class="block text-sm text-ink-subtle">Not used yet · stops working 27 Dec 2027</span></span>
+              <button class="h-11 px-3 rounded-control text-sm font-semibold text-danger">Remove</button>
+            </li>
+            <li class="flex items-center gap-3 pl-4 pr-2 min-h-16 py-3">
+              <svg class="size-5 shrink-0 fill-none stroke-ink-muted stroke-2"><use href="#i-key"/></svg>
+              <span class="flex-1 min-w-0"><span class="flex items-center gap-2 font-semibold"><span class="truncate">Old laptop</span><span class="h-6 px-2 shrink-0 rounded-full bg-warning-soft text-warning text-xs font-semibold inline-flex items-center">Expired</span></span><span class="block text-sm text-ink-muted">Reads and adds recipes · key ending 9fKd</span><span class="block text-sm text-ink-subtle">Last used 3 weeks ago</span></span>
+              <button class="h-11 px-3 rounded-control text-sm font-semibold text-danger">Remove</button>
+            </li>
+          </ul>
+
+          <h2 class="mt-6 text-[17px] font-semibold">Connect Claude</h2>
+          <ol class="mt-2 space-y-3">
+            <li class="rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">1</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Add a custom connector</p>
+                <p class="mt-1 text-sm text-ink-muted">In Claude's settings, open Connectors and add a custom connector with this address:</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <!-- include:household-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">D · With connections</p><p class="text-ink-muted mt-1">Newest first, each with what it can do and when it was last used. A plug is an app you signed in from; a key is a key. To change what one can do, remove it and connect again. Leaving the household, or being removed from it, removes your connections too.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Signing in ============ -->
+<section>
+  <h2 class="font-display text-2xl font-semibold">Saying yes to an app</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">Where Claude sends you after pressing Connect. If you're signed out, you sign in with Google first and come straight back.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+
+    <!-- E. Approve -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 overflow-hidden px-5 pt-6">
+          <span class="size-12 rounded-full bg-primary-soft text-primary grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-plug"/></svg></span>
+          <h1 class="mt-3 font-display text-[26px] leading-8 font-semibold">Let Claude into The Gwynnes?</h1>
+          <p class="mt-2 text-ink-muted">You're signed in as <b class="font-semibold text-ink">kris@example.com</b>. Next you'll go to <b class="font-semibold text-ink">claude.ai</b>. Only say yes if you just asked to connect it.</p>
+
+          <label class="mt-5 flex items-start gap-4 rounded-card bg-surface border border-line p-4">
+            <span class="flex-1"><span class="block font-semibold">Let it add and update recipes</span><span class="block mt-0.5 text-sm text-ink-muted">Updating replaces what was there. It can't delete anything.</span></span>
+            <span class="mt-0.5 h-7 w-12 shrink-0 rounded-full bg-primary p-1 flex justify-end"><span class="size-5 rounded-full bg-on-primary"></span></span>
+          </label>
+
+          <div class="mt-4 rounded-card bg-surface border border-line p-4 text-sm">
+            <p class="font-semibold">It will see</p>
+            <p class="mt-2 flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Your household's recipes, with their favourites, ratings and when they were last cooked</p>
+            <p class="mt-4 font-semibold">Never</p>
+            <p class="mt-2 flex gap-2 text-ink-muted"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>Your notes, meal plans or freezer</p>
+            <p class="mt-2 flex gap-2 text-ink-muted"><svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>Who's in your household, or anyone's email</p>
+          </div>
+        </div>
+        <div class="border-t border-line bg-surface px-5 pt-3 pb-7">
+          <button class="w-full h-12 rounded-control bg-primary text-on-primary font-semibold">Allow</button>
+          <button class="mt-1 w-full h-12 rounded-control font-semibold">Cancel</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">E · Approve</p><p class="text-ink-muted mt-1">No tab bar: it's a step on the way back to Claude. An app can call itself anything, so the page also shows where it will send you, which can't be faked. The switch starts on, since adding recipes is why most people connect, and only shows if the app asked for it. Cancel goes back to the app and gives it nothing. If allowing fails, a red line above the buttons says so.</p></figcaption>
+    </figure>
+
+    <!-- F. Can't connect -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 px-8 flex flex-col items-center justify-center text-center">
+          <span class="size-12 rounded-full bg-warning-soft text-warning grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-alert"/></svg></span>
+          <h1 class="mt-3 font-display text-[26px] leading-8 font-semibold">This app can't sign in here</h1>
+          <p class="mt-2 text-ink-muted">Either the link is incomplete, or it's an app Recipe planner doesn't know. If you were connecting an AI app, go back to it and try again.</p>
+          <a class="mt-5 h-12 px-6 rounded-control border border-line bg-surface font-semibold inline-flex items-center">Go to your recipes</a>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">F · An app we don't know</p><p class="text-ink-muted mt-1">Only Claude, ChatGPT and apps on your own device can sign in this way. Otherwise anyone could register an app called "Claude" and send people a link that hands over their recipes. Other apps can use a key.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Sheets ============ -->
+<section>
+  <h2 class="font-display text-2xl font-semibold">Keys, and removing a connection</h2>
+  <div class="mt-5 flex flex-wrap gap-8">
+
+    <!-- G. Create a key -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[560px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg px-5 pt-3 pb-6">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-3 flex items-center justify-between">
+            <p class="font-display text-xl font-semibold">Create a key</p>
+            <button class="size-11 -mr-2 rounded-full grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="text-ink-muted">It works for a year, or until you remove it.</p>
+          <label class="block mt-4">
+            <span class="text-sm font-medium">What's it for?</span>
+            <input class="mt-1.5 w-full h-12 px-4 rounded-control bg-surface border-2 border-primary text-[17px] placeholder:text-ink-subtle" placeholder="e.g. Claude">
+          </label>
+          <label class="mt-4 flex items-start gap-4 rounded-card bg-surface border border-line p-4">
+            <span class="flex-1"><span class="block font-semibold">Let it add and update recipes</span><span class="block mt-0.5 text-sm text-ink-muted">Updating replaces what was there. It can't delete anything.</span></span>
+            <span class="mt-0.5 h-7 w-12 shrink-0 rounded-full bg-primary p-1 flex justify-end"><span class="size-5 rounded-full bg-on-primary"></span></span>
+          </label>
+          <button class="mt-5 w-full h-12 rounded-control bg-primary text-on-primary font-semibold opacity-40">Create key</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">G · Create a key</p><p class="text-ink-muted mt-1">The name is 1 to 40 characters and only you see it. The button is off until there is one.</p></figcaption>
+    </figure>
+
+    <!-- H. Key made -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[560px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg px-5 pt-3 pb-6">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-3 flex items-center justify-between">
+            <p class="font-display text-xl font-semibold">Copy your key now</p>
+            <button class="size-11 -mr-2 rounded-full grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="text-ink-muted">This is the only time you'll see it. Paste it into your app, and don't share it: anyone who has it can do what your app can.</p>
+          <p class="mt-4 rounded-control bg-surface-2 p-3 font-mono text-sm break-all">rp_k7Qm2xPvN4sWc9Ld0aHf3uYtRb6ZeJi1oGq8MnXx7Qa</p>
+          <button class="mt-4 w-full h-12 rounded-control bg-primary text-on-primary font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-copy"/></svg>Copy key</button>
+          <button class="mt-1 w-full h-12 rounded-control font-semibold">Done</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">H · The key, once</p><p class="text-ink-muted mt-1">Only a fingerprint is kept, as with invite links, so it can't be shown again. A lost key is removed and replaced.</p></figcaption>
+    </figure>
+
+    <!-- I. Remove -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[560px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg px-5 pt-3 pb-6">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-3 flex items-center justify-between">
+            <p class="font-display text-xl font-semibold">Remove Claude?</p>
+            <button class="size-11 -mr-2 rounded-full grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="text-ink-muted">It loses access to your recipes straight away. To use it again, connect it again. It may keep what it has already read.</p>
+          <button class="mt-5 w-full h-12 rounded-control bg-danger text-on-danger font-semibold">Remove</button>
+          <button class="mt-2 w-full h-12 rounded-control font-semibold">Cancel</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">I · Remove</p><p class="text-ink-muted mt-1">The app's confirmation sheet, then a "Removed" toast. For a key the second sentence is "To use it again, you'd need a new key".</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Elsewhere ============ -->
+<section>
+  <h2 class="font-display text-2xl font-semibold">Import and the help page</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">Both point to it, since it's now the shortest way to get a recipe in. Files and pasting stay exactly as they are.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+
+    <!-- J. Import -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 overflow-hidden px-5 pt-5">
+          <h1 class="font-display text-[28px] font-semibold">Import recipes</h1>
+          <p class="mt-1 text-ink-muted">Add recipe files made by your Claude project.</p>
+          <button class="mt-5 w-full rounded-card border-2 border-dashed border-line bg-surface py-8 px-5 text-center">
+            <span class="mx-auto size-14 rounded-full bg-primary-soft text-primary grid place-items-center"><svg class="size-7 fill-none stroke-current stroke-2"><use href="#i-upload"/></svg></span>
+            <span class="block mt-3 font-semibold text-lg">Choose recipe files</span>
+            <span class="block mt-1 text-sm text-ink-muted">.json files, up to 50 at once</span>
+          </button>
+          <div class="my-4 flex items-center gap-3 text-sm text-ink-subtle"><span class="flex-1 h-px bg-line"></span>or<span class="flex-1 h-px bg-line"></span></div>
+          <label class="block">
+            <span class="font-semibold">Paste a recipe</span>
+            <textarea class="mt-2 w-full h-24 p-3 rounded-control bg-surface border border-line font-mono text-sm placeholder:text-ink-subtle" placeholder='Paste the JSON from Claude here, starting with {'></textarea>
+          </label>
+          <button class="mt-3 w-full h-12 rounded-control bg-primary text-on-primary font-semibold opacity-40">Check recipe</button>
+          <div class="mt-5 rounded-control bg-surface-2 divide-y divide-line text-sm">
+            <a class="flex items-center justify-between gap-3 px-4 py-3">
+              <span><span class="font-semibold">Skip the files.</span> <span class="text-ink-muted">Connect Claude and it adds recipes for you</span></span>
+              <svg class="size-5 shrink-0 fill-none stroke-ink-subtle stroke-2"><use href="#i-chevron-right"/></svg>
+            </a>
+            <a class="flex items-center justify-between gap-3 px-4 py-3">
+              <span><span class="font-semibold">New here?</span> <span class="text-ink-muted">How to turn a photo into a recipe file</span></span>
+              <svg class="size-5 shrink-0 fill-none stroke-ink-subtle stroke-2"><use href="#i-chevron-right"/></svg>
+            </a>
+          </div>
+        </div>
+        <!-- include:import-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">J · Import</p><p class="text-ink-muted mt-1">One new row above "New here?", for everyone, connected or not. Recipes an AI app adds aren't marked in the library: a recipe made by Claude is what the library already holds. The empty library is unchanged.</p></figcaption>
+    </figure>
+
+    <!-- K. Help -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <p class="text-sm text-ink-muted">Import</p>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-1">
+          <h1 class="font-display text-[26px] leading-8 font-semibold">Turn a photo into a recipe file</h1>
+          <p class="mt-2 text-ink-muted">The app doesn't read photos. A Claude.ai project does: set it up once, then send it a photo of any recipe and it gives you a file to import.</p>
+
+          <a class="mt-5 rounded-card bg-primary-soft p-4 flex items-center gap-3">
+            <svg class="size-6 shrink-0 fill-none stroke-primary stroke-2"><use href="#i-plug"/></svg>
+            <span class="flex-1"><span class="block font-semibold">Quicker: connect Claude</span><span class="block text-sm text-ink-muted">It adds recipes for you, with no project to set up and no files.</span></span>
+            <svg class="size-5 shrink-0 fill-none stroke-ink-subtle stroke-2"><use href="#i-chevron-right"/></svg>
+          </a>
+
+          <div class="mt-6 flex items-baseline justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Set up once</h2>
+            <p class="text-xs text-ink-muted">About 5 minutes</p>
+          </div>
+          <p class="mt-2 rounded-control bg-surface-2 px-3 py-2 text-sm text-ink-muted">Easiest on a computer, since you'll add files to the project. After that, a phone is all you need.</p>
+          <ol class="mt-3 space-y-3">
+            <li class="rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">1</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Create a Claude project</p>
+                <p class="mt-1 text-sm text-ink-muted">In Claude.ai, open Projects and create one called "Recipe planner".</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <!-- include:import-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">K · Help page</p><p class="text-ink-muted mt-1">One card at the top. The steps below stay for anyone who'd rather use files. The privacy policy gets a "Connecting an AI app" section saying what C says, in full; it has no new layout, so it isn't drawn here.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Wider screens ============ -->
+<section>
+  <h2 class="font-display text-2xl font-semibold">On a wider screen</h2>
+  <figure class="mt-5">
+    <div class="rounded-card border border-line bg-bg overflow-hidden shadow-xl flex max-w-[1100px]">
+      <div class="w-44 shrink-0 border-r border-line bg-surface p-4 text-sm font-medium space-y-1 hidden md:block">
+        <p class="font-display text-lg font-semibold px-2 pb-3">Recipe planner</p>
+        <p class="px-2 py-2 text-ink-muted">Recipes</p><p class="px-2 py-2 text-ink-muted">Plans</p><p class="px-2 py-2 text-ink-muted">Import</p><p class="px-2 py-2 text-ink-muted">Compare</p>
+        <p class="px-2 py-2 rounded-control bg-primary-soft text-primary">Household</p>
+      </div>
+      <div class="flex-1 min-w-0 p-6">
+        <p class="text-sm text-ink-muted inline-flex items-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg>Household</p>
+        <h1 class="mt-1 font-display text-[28px] font-semibold">Connect your AI</h1>
+        <p class="mt-1 text-ink-muted">Send Claude a photo of a recipe and it adds it here for you. It uses your own Claude account.</p>
+        <div class="mt-5 grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-8">
+          <div>
+            <h2 class="text-[17px] font-semibold">Connected</h2>
+            <div class="mt-2 rounded-card bg-surface border border-line flex items-center gap-3 pl-4 pr-2 py-3">
+              <svg class="size-5 shrink-0 fill-none stroke-ink-muted stroke-2"><use href="#i-plug"/></svg>
+              <span class="flex-1 min-w-0"><span class="block font-semibold">Claude</span><span class="block text-sm text-ink-muted">Reads and adds recipes</span><span class="block text-sm text-ink-subtle">Last used today</span></span>
+              <button class="h-11 px-3 rounded-control text-sm font-semibold text-danger">Remove</button>
+            </div>
+            <h2 class="mt-6 text-[17px] font-semibold">Connect Claude</h2>
+            <div class="mt-2 rounded-card bg-surface border border-line p-4 flex gap-3">
+              <span class="size-7 shrink-0 rounded-full bg-primary-soft text-primary grid place-items-center text-sm font-semibold">1</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold">Add a custom connector</p>
+                <p class="mt-1 text-sm text-ink-muted">In Claude's settings, open Connectors and add a custom connector with this address:</p>
+                <p class="mt-3 rounded-control bg-surface-2 px-3 py-2.5 font-mono text-sm break-all">https://recipes.example/api/mcp</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2 class="text-[17px] font-semibold">What it can do</h2>
+            <div class="mt-2 rounded-card bg-surface border border-line p-4 text-sm space-y-2">
+              <p class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Read your household's recipes, with their favourites, ratings and when they were last cooked</p>
+              <p class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Add recipes and update them, if you let it</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">L · Desktop</p><p class="text-ink-muted mt-1">The household page's two columns: connections and steps on the left, what it can do and keys on the right. The approval page (E) stays one narrow column in the middle.</p></figcaption>
+  </figure>
+</section>
+
+<section class="pb-10">
+  <h2 class="font-display text-2xl font-semibold">Decisions</h2>
+  <p class="text-sm text-ink-muted mt-1">Approved by Kris on 27 December 2026, going with every recommendation.</p>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>Signing in from Claude is the main way to connect (B, E), with keys underneath for apps that can't (C, G, H).</li>
+    <li>The "add and update recipes" switch starts on (E, G): adding is the point, and nothing can be deleted.</li>
+    <li>One switch covers adding and updating. Updating is still its own tool, which apps ask before using.</li>
+    <li>It can read recipes, favourites, ratings and when each was last cooked (C). Never notes, meal plans, the freezer, or who's in the household.</li>
+    <li>Recipes an AI app added aren't marked in the library (J).</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
