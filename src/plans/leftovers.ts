@@ -1,9 +1,16 @@
-import { MAX_PORTIONS, MIN_PORTIONS, addDays, formatDay, formatPortions, servingsPlanned, type Slot } from "./plan";
+import { MAX_PORTIONS, MIN_PORTIONS, daysBetween, formatDay, formatPortions, servingsPlanned, type Slot } from "./plan";
 
 // Leftovers in a plan (PP-180, designs/leftovers.html). A planned recipe is a
 // cook or a leftovers meal eating from an earlier cook, in this plan or the
 // plan just before. What a cook has left is the recipe's servings less its
 // own and its leftovers meals' (each counted with its own plan's people).
+
+/**
+ * The most days after its cook leftovers can be planned for. Meals in the
+ * same plan, or in the next of two weekly plans, are never further apart; it
+ * keeps out a cook from long ago when there's been a gap between plans.
+ */
+export const MAX_LEFTOVER_DAYS = 14;
 
 /** Where a cook's leftovers go, as getPlan returns them. */
 export type LeftoversMeal = { entryId: string; planId: string; date: string; dayIndex: number; slot: Slot; servings: number };
@@ -116,7 +123,6 @@ export function overPlanned(n: number): string {
  * 2 days), else null.
  */
 export function daysOld(cookDate: string, mealDate: string): number | null {
-  let days = 0;
-  while (addDays(cookDate, days) < mealDate) days++;
+  const days = daysBetween(cookDate, mealDate);
   return days >= 2 ? days : null;
 }

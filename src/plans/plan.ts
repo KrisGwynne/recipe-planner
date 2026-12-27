@@ -54,6 +54,11 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Days from one date to another: 0 the same day, below 0 when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
+}
+
 /** The plan's last day. */
 export function planEnd(plan: { startDate: string; days: number }): string {
   return addDays(plan.startDate, plan.days - 1);

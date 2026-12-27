@@ -13,6 +13,7 @@ import { MAX_FROZEN, frozenLabel } from "@/plans/freezer";
 import { cx } from "@/lib/cx";
 import { approx } from "@/lib/format";
 import {
+  MAX_LEFTOVER_DAYS,
   maxCookPortions,
   maxLeftoverPortions,
   overPlanned,
@@ -24,6 +25,7 @@ import { andList, entryNutrition, grams, whole } from "@/plans/nutrition";
 import {
   MIN_PORTIONS,
   SLOTS,
+  daysBetween,
   formatDay,
   formatPortions,
   formatShortDate,
@@ -160,7 +162,11 @@ export function EntrySheet({
         grid={toPlanGrid({ ...plan, entries })}
         plans={next ? [plan, next] : undefined}
         portions={{ serves: entry.recipe.serves, each: portions }}
-        blocked={(grid, cell) => grid.id === plan.id && order(cell) <= order(entry)}
+        blocked={(grid, cell) => {
+          // Up to the cook, or too long after it, by date: the next plan can start before this one ends.
+          const days = daysBetween(planDay(plan, entry.dayIndex), planDay(grid, cell.dayIndex));
+          return days < 0 || days > MAX_LEFTOVER_DAYS || (days === 0 && SLOTS.indexOf(cell.slot) <= SLOTS.indexOf(entry.slot));
+        }}
         marker={(grid, cell) => (grid.id === plan.id && order(cell) === order(entry) ? "Cook" : undefined)}
         leftovers={{ left: notPlanned }}
         onChoose={async (grid, to, each) => {

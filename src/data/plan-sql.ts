@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
+import { MAX_LEFTOVER_DAYS } from "@/plans/leftovers";
 import { MAX_DAYS, SLOTS, type Slot } from "@/plans/plan";
 
 // SQL shared by meal plans (plans.ts) and the freezer (freezer.ts). Aliases
@@ -18,6 +19,16 @@ export function rows<T>(result: unknown): T[] {
 }
 
 const SLOT_ORDER = "array['breakfast','lunch','dinner','snack']::text[]";
+
+/** Entry `e`'s meal in the order of the day: breakfast, lunch, dinner, snack. */
+export function slotOrder(e: string) {
+  return sql.raw(`array_position(${SLOT_ORDER}, ${e}.slot)`);
+}
+
+/** The target meal is soon enough after cook `c` (in plan `cp`) for its leftovers (MAX_LEFTOVER_DAYS). */
+export function soonEnough(c: string, cp: string, p: string, day: number) {
+  return sql`${sql.raw(p)}.start_date + ${day}::int - (${sql.raw(cp)}.start_date + ${sql.raw(c)}.day_index) <= ${MAX_LEFTOVER_DAYS}::int`;
+}
 
 /** A meal's place in time: its date, then breakfast, lunch, dinner, snack. */
 export function position(e: string, p: string) {

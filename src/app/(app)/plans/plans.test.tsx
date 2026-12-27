@@ -649,6 +649,16 @@ describe("leftovers (PP-180)", () => {
     expect(screen.queryByRole("region", { name: "Leftovers" })).not.toBeInTheDocument();
   });
 
+  it("explains why a start date that puts leftovers before their cook isn't saved (K)", async () => {
+    const next = await createPlan(h.a, { ...thisWeek, name: "Next week", startDate: "2026-10-19" });
+    const late = (await addEntry(h.a, id, { dayIndex: 6, slot: "dinner", recipeId: tuna }))!;
+    await addLeftovers(h.a, next, { dayIndex: 0, slot: "lunch", cookId: late });
+    const state = await updatePlanAction({}, form({ ...thisWeek, planId: id, startDate: "2026-10-26" }));
+    expect(state.saved).toBeUndefined();
+    expect(state.errors?.startDate).toMatch(/^Leftovers would come before the meal they're from/);
+    expect(await getPlan(h.a, id)).toMatchObject({ startDate: "2026-10-12" });
+  });
+
   it("warns that deleting a plan removes leftovers planned from it in another plan (L)", async () => {
     const next = await createPlan(h.a, { ...thisWeek, name: "Next week", startDate: "2026-10-19" });
     await addLeftovers(h.a, next, { dayIndex: 0, slot: "lunch", cookId: cook });

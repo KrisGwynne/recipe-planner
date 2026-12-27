@@ -481,6 +481,11 @@ Built from recipe design D and foundations' timer states. **The details the desi
 
 **"Cooked today" is unchanged**: the recipe page still offers it from a leftovers meal, and it's still up to you.
 
+**From reviewing the PR** (2026-12-27; Kris asked for all the fixes, the details are Claude's and open to change):
+
+- **A plan's start date can't move leftovers before their cook.** When the two are in different plans, Edit plan says so under the date and saves nothing.
+- **Leftovers can be planned up to 14 days after their cook.** That never limits a plan or two weekly plans in a row; it stops a cook from months ago being offered when there's been a gap between plans.
+
 **How it works.** `meal_plan_entries.leftovers_of` points a leftovers meal at its cook (migration 0008, additive); it keeps the cook's recipe, so nutrition and the plan list need no changes, and deleting the cook (or its plan, or the days it's on) deletes its leftovers meals by cascade. Each rule (earlier cook, this plan or the one before, never more than is left, a cook's portions and moves) is checked inside the one SQL statement that makes the change, since the Neon HTTP driver has no transactions (`src/data/plans.ts`). What a cook has left is the recipe's servings less its own and its leftovers meals', each counted with its own plan's people. `getPlan` gives each cook its `leftoversTo` and each leftovers meal its `leftoversOf`; `availableLeftovers` feeds the picker and `nextPlan` the Plan them sheet. The sums and labels are in `src/plans/leftovers.ts`. Copy to a new plan doesn't yet say how many leftovers meals it left out (the copy opens straight away).
 
 ## 2026-10-18: the freezer (PP-189)
