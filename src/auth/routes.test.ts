@@ -8,6 +8,11 @@ describe("isPublicPath", () => {
     }
   });
 
+  it("lets AI apps reach the MCP server, at its exact address only", () => {
+    expect(isPublicPath("/api/mcp")).toBe(true);
+    for (const path of ["/api/mcp/", "/api/mcp/x", "/api/mcpx"]) expect(isPublicPath(path), path).toBe(false);
+  });
+
   it("protects everything else", () => {
     for (const path of ["/recipes", "/recipes/lemony-tuna", "/plans", "/import", "/compare", "/household", "/invite", "/sign-inx", "/api/recipes"]) {
       expect(isPublicPath(path), path).toBe(false);

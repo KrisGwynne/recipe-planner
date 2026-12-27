@@ -1,16 +1,18 @@
+import { isAiAppPath } from "@/mcp/paths";
+
 // Which pages need a signed-in user. Used by src/proxy.ts.
 
 /**
  * Pages anyone can see: the landing page (PP-159), sign-in and its error
  * page, privacy and terms (PP-159), invite links (the invite page shows who
  * invited you before asking you to sign in, PP-146 design D), and Auth.js's
- * own routes.
+ * own routes. AI apps' addresses (PP-364) check a key instead of a session.
  */
 const publicPaths = ["/", "/sign-in", "/privacy", "/terms"];
 const publicPrefixes = ["/sign-in/", "/invite/", "/api/auth/"];
 
 export function isPublicPath(pathname: string): boolean {
-  return publicPaths.includes(pathname) || publicPrefixes.some((prefix) => pathname.startsWith(prefix));
+  return isAiAppPath(pathname) || publicPaths.includes(pathname) || publicPrefixes.some((prefix) => pathname.startsWith(prefix));
 }
 
 // Auth.js's session cookie: __Secure- prefixed over HTTPS.

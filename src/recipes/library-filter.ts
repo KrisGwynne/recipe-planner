@@ -276,7 +276,7 @@ function matchesAll(recipe: LibraryRecipe, f: Filters, words: string[], except?:
 }
 
 /** The recipes the state finds, sorted. */
-export function applyState(recipes: LibraryRecipe[], state: LibraryState): LibraryRecipe[] {
+export function applyState<R extends LibraryRecipe>(recipes: R[], state: LibraryState): R[] {
   const words = searchWords(state.q);
   return sortRecipes(
     recipes.filter((r) => matchesAll(r, state.filters, words)),
@@ -294,7 +294,7 @@ export function countMatching(recipes: LibraryRecipe[], filters: Filters, q: str
 const byName = (a: LibraryRecipe, b: LibraryRecipe) =>
   a.name.localeCompare(b.name, "en-GB", { sensitivity: "base" });
 
-export function sortRecipes(recipes: LibraryRecipe[], sort: SortKey): LibraryRecipe[] {
+export function sortRecipes<R extends LibraryRecipe>(recipes: R[], sort: SortKey): R[] {
   const time = (r: LibraryRecipe) => new Date(r.createdAt).getTime();
   const compare: Record<SortKey, (a: LibraryRecipe, b: LibraryRecipe) => number> = {
     name: byName,

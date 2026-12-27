@@ -11,6 +11,8 @@ const HOUR = 60 * 60;
 export const RATE_LIMITS = {
   /** Making keys and letting apps in. */
   "connect-ai": { max: 20, seconds: 24 * HOUR },
+  /** Messages from someone's AI apps, all of them together. */
+  mcp: { max: 600, seconds: HOUR },
 } as const satisfies Record<string, { max: number; seconds: number }>;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;
