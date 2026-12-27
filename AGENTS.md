@@ -52,8 +52,18 @@ All household data goes through the data-access layer in `src/data` (PP-155). It
 - Get the signed-in user's household with `requireHousehold()`, which returns `{ user, household, ctx }`. Every household-scoped function takes that `ctx` (a `HouseholdContext`) and filters on `ctx.householdId`. Never take a household id from the client. Ids the client sends (a recipe or plan id) are looked up within `ctx.householdId`, so another household's id finds nothing.
 - Owner-only actions call `requireOwner(ctx)`.
 - The one exception to `ctx`: invite links (`src/data/invites.ts`). Someone opening a link isn't in the household yet, so `getInvite` and `acceptInvite` take the link's token, and `getInvite` returns only what the invite page may show.
+- The other way to a `ctx` is an AI app's key (see Connect your AI).
 - Every file in `src/data` (except tests and `test-*.ts` helpers) starts with `import "server-only"`, so the build fails if browser code imports it. ESLint checks this.
 - **Every new household table** (recipes, recipe data, meal plans, invites...) gets its functions in `src/data/<area>.ts`, and **isolation tests** using `twoHouseholds()` from `src/data/test-fixtures.ts`: acting as household A, try to read, change and delete B's rows by id, and check that nothing is returned or changed.
+
+## Connect your AI (MCP)
+
+The MCP server (PP-361) is in `src/mcp`, served at `/api/mcp`. It acts for whoever the key belongs to (`callerForAccessKey` in `src/data`, which gives a `ctx`), never the browser's session; ESLint stops `src/mcp` importing auth, actions, `requireHousehold` or the database.
+
+- **Every tool is made with `defineTool`** (`src/mcp/define-tool.ts`) and listed in `src/mcp/tools/index.ts`. It checks the scope and input, checks the answer against a strict schema, strips invisible characters and hides unexpected errors. Throw `ToolError` for anything the AI should be told.
+- Never put notes, plans, freezer, members or emails in an answer: the connect page and privacy policy promise that. Nothing may delete.
+- Never log recipe text: use `errorKind(error)`, not the error or its message.
+- Tests: `src/mcp/test-client.ts` calls the real route. Every tool needs a test that another household's recipe can't be reached.
 
 ## Secrets
 

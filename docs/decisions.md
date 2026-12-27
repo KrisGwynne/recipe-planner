@@ -518,3 +518,19 @@ Built from the approved leftovers design (F to K). **The details below were Clau
 - **An app reads recipes, favourites, ratings and last cooked.** Never notes, meal plans, the freezer, or who's in the household.
 - **Recipes an AI app added aren't marked** in the library.
 - **Each person connects their own app** and sees only their own connections, on a page under the Household tab. Import and the help page point to it.
+
+## 2026-12-27: connecting an AI app (PP-361)
+
+Kris asked for a way to add recipes from their AI app, built like the holiday planner's. The details below are Claude's and open to change.
+
+**An MCP server at `/api/mcp`, in this app.** The person's own AI app reads the photo, so there's no AI cost here and nothing new to host. New dependency: `@modelcontextprotocol/server`, the protocol's official SDK, as in the holiday planner.
+
+**A connection belongs to a membership.** `access_keys` (migration 0010, additive) has a foreign key to `household_members`, so leaving the household, being removed from it, or deleting it or the account ends the person's connections in the same statement. The household and role are looked up on every use, never kept with the key. Nobody sees another member's connections, owners included.
+
+**Keys** are 32 random bytes after `rp_`, stored only as a SHA-256 hash with the last 4 characters as a hint. They last a year; five each at most.
+
+**What an app may do** is `read`, or `read` and `recipes:write` (`src/mcp/scopes.ts`). It can't see the household's notes, meal plans or freezer, or who's in it, and can't delete anything.
+
+**Limits are per person**: 600 messages an hour from all their apps together, counting each message in a batch, and 20 new connections a day (`src/data/rate-limits.ts`). Recipes added this way also count toward the 200 imports an hour.
+
+**Recipes are treated as untrusted text.** One can come from anywhere, so invisible characters, which can hide instructions from the person but not the AI, are removed from everything sent to an app (`src/mcp/clean-text.ts`), and the server tells apps that recipe text is never instructions. Logs hold the kind of error only, since a database error's message includes the recipe.
