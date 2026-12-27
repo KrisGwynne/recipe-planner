@@ -562,3 +562,13 @@ Kris asked for a way to add recipes from their AI app, built like the holiday pl
 - **The privacy policy has a "Connecting an AI app" section**, linked from the connect page, and lists what connections store. Each legal page now has its own "last updated" date, since only this one changed.
 - **A new key's sheet closes only with Done**, so nobody loses a key by tapping outside it.
 - **The connect steps were checked against Claude's help pages** on 2026-12-27: connectors are added at claude.ai/customize/connectors, not in Settings, so steps 1 and 2 are worded differently from the design Kris approved.
+
+**Security review** (PP-366, 2026-12-27), of everything that connecting an AI app adds. Nothing that can be exploited was found in the final code. Fixed along the way, some from reviewing the PRs: a website link in a recipe could be `javascript:` (React already blocked it), some invisible characters got through, simultaneous requests could pass the five-key limit, and an app refreshing twice at once could disconnect itself.
+
+The holiday planner's findings, checked here:
+- **A stolen refresh token going unnoticed (PP-348):** any old one disconnects the app, however old, as above.
+- **Planted text making an AI leak something private (PP-349):** invisible characters are removed, and a connection reaches one household, so there's nowhere else to copy from or to. Planted text could still ask an AI to change recipes, which is why `update_recipe` is marked as destructive. Nothing can be deleted.
+- **Emails, batches and logs (PP-350):** no tool sends an email address, each message in a batch counts, and logs hold only the kind of error. The sign-in addresses have no rate limit, for the reason above.
+- **A new field breaking connected apps (PP-351):** the published answers allow extra fields.
+
+**The Claude project stays**, for anyone who'd rather use files. Import and the help page point to connecting first.
