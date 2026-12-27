@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, arrayContains, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { connectedAppCodes, connectedApps, householdMembers } from "@/db/schema";
@@ -39,6 +39,8 @@ export async function createAppCode(
   const db = getDb();
   const code = newSecret("rpc_");
   await db.delete(connectedAppCodes).where(lt(connectedAppCodes.expiresAt, now));
+  // Apps that ran out aren't listed, so nobody could remove them by hand.
+  await db.delete(connectedApps).where(lt(connectedApps.expiresAt, now));
   await db.insert(connectedAppCodes).values({
     ...request,
     scopes: [...request.scopes],
@@ -78,7 +80,8 @@ export async function exchangeAppCode(
     name,
     clientId,
     scopes,
-    ...accessColumns(accessToken, now),
+    accessHashes: [hashSecret(accessToken)],
+    ...lasts(now),
     familyHash: hashSecret(refreshFamily(refreshToken)!),
     refreshHashes: [hashSecret(refreshToken)],
     refreshedAt: now,
@@ -95,8 +98,7 @@ export async function exchangeAppCode(
   return { accessToken, refreshToken, scopes: knownScopes(scopes) };
 }
 
-const accessColumns = (accessToken: string, now: Date) => ({
-  accessHash: hashSecret(accessToken),
+const lasts = (now: Date) => ({
   accessExpiresAt: after(now, ACCESS_LASTS_MS),
   expiresAt: after(now, CONNECTION_LASTS_MS),
 });
@@ -124,17 +126,26 @@ export async function refreshAppTokens(
 
   const [swapped] = await db
     .update(connectedApps)
-    .set({ ...accessColumns(accessToken, now), refreshHashes: [hashSecret(refreshToken)], previousRefreshHash: hash, refreshedAt: now })
+    .set({
+      accessHashes: [hashSecret(accessToken)],
+      refreshHashes: [hashSecret(refreshToken)],
+      previousRefreshHashes: sql`${connectedApps.refreshHashes}`,
+      refreshedAt: now,
+      ...lasts(now),
+    })
     .where(and(connected, sql`${hash} = any(${connectedApps.refreshHashes})`))
     .returning({ scopes: connectedApps.scopes });
   if (swapped) return tokens(swapped.scopes);
 
-  // Both the first answer's tokens and this one's work until one is used.
-  const retrying = and(eq(connectedApps.previousRefreshHash, hash), gt(connectedApps.refreshedAt, after(now, -RETRY_WITHIN_MS)));
+  // Every answer's tokens work until one of them is swapped. Two parts of an
+  // app may each keep their own, so for a moment after that the others can
+  // still be swapped too.
+  const retrying = and(sql`${hash} = any(${connectedApps.previousRefreshHashes})`, gt(connectedApps.refreshedAt, after(now, -RETRY_WITHIN_MS)));
   const [retried] = await db
     .update(connectedApps)
     .set({
-      ...accessColumns(accessToken, now),
+      ...lasts(now),
+      accessHashes: sql`array_append(${connectedApps.accessHashes}, ${hashSecret(accessToken)})`,
       refreshHashes: sql`array_append(${connectedApps.refreshHashes}, ${hashSecret(refreshToken)})`,
     })
     .where(and(connected, retrying, lt(sql`cardinality(${connectedApps.refreshHashes})`, MAX_RETRIES)))
@@ -162,7 +173,7 @@ export async function callerForAppToken(token: string, now = new Date()): Promis
       householdMembers,
       and(eq(householdMembers.userId, connectedApps.userId), eq(householdMembers.householdId, connectedApps.householdId)),
     )
-    .where(and(eq(connectedApps.accessHash, hashSecret(token)), gt(connectedApps.accessExpiresAt, now)));
+    .where(and(arrayContains(connectedApps.accessHashes, [hashSecret(token)]), gt(connectedApps.accessExpiresAt, now)));
   if (!found) return null;
 
   await db
