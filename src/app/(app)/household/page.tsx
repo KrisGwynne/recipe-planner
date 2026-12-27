@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signOut } from "@/auth";
 import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icon";
 import { Page } from "@/components/page";
-import { householdCounts, listInvites, listMembers, requireHousehold } from "@/data";
+import { householdCounts, listConnections, listInvites, listMembers, requireHousehold } from "@/data";
+import { connectedLine } from "./connect-ai/wording";
 import { HouseholdSettings, type Member } from "./household-settings";
 
 export const metadata: Metadata = { title: "Household" };
@@ -12,10 +15,11 @@ export const metadata: Metadata = { title: "Household" };
 export default async function HouseholdPage() {
   const { user, household, ctx } = await requireHousehold();
   const owner = household.role === "owner";
-  const [members, invites, counts] = await Promise.all([
+  const [members, invites, counts, connections] = await Promise.all([
     listMembers(ctx),
     owner ? listInvites(ctx) : Promise.resolve([]),
     householdCounts(ctx),
+    listConnections(ctx),
   ]);
 
   return (
@@ -41,6 +45,16 @@ export default async function HouseholdPage() {
                 <span className="block text-sm text-ink-muted truncate">Signed in with Google as {user.email}</span>
               </span>
             </div>
+            <Link
+              href="/household/connect-ai"
+              className="px-4 py-3 flex items-center gap-3 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            >
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold">Connect your AI</span>
+                <span className="block text-sm text-ink-muted truncate">{connectedLine(connections)}</span>
+              </span>
+              <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />
+            </Link>
             <form
               action={async () => {
                 "use server";

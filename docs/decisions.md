@@ -556,3 +556,9 @@ Kris asked for a way to add recipes from their AI app, built like the holiday pl
 - **Apps that nobody has used for 90 days are deleted** when someone next connects one. They aren't listed, so nobody could remove them by hand.
 
 **Vercel previews can't be tried from an AI app**, since they're behind Vercel's sign-in: it can only be connected for real on production.
+
+**The page and the approval screen** (PP-363, PP-367) are `/household/connect-ai` and `/oauth/authorize`. Someone who isn't signed in signs in and comes back to the approval; someone with no household creates one first and has to press Connect again.
+
+- **The privacy policy has a "Connecting an AI app" section**, linked from the connect page, and lists what connections store. Each legal page now has its own "last updated" date, since only this one changed.
+- **A new key's sheet closes only with Done**, so nobody loses a key by tapping outside it.
+- **The connect steps were checked against Claude's help pages** on 2026-12-27: connectors are added at claude.ai/customize/connectors, not in Settings, so steps 1 and 2 are worded differently from the design Kris approved.

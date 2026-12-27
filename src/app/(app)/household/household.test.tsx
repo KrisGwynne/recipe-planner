@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
+import { connectedLine } from "./connect-ai/wording";
 import { expiresIn, madeBy } from "./household-settings";
 
 const mocks = vi.hoisted(() => ({
@@ -8,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   listMembers: vi.fn(),
   listInvites: vi.fn(),
   householdCounts: vi.fn(),
+  listConnections: vi.fn(),
   refresh: vi.fn(),
   actions: {
     renameAction: vi.fn(),
@@ -24,6 +26,7 @@ vi.mock("@/data", () => ({
   listMembers: mocks.listMembers,
   listInvites: mocks.listInvites,
   householdCounts: mocks.householdCounts,
+  listConnections: mocks.listConnections,
 }));
 vi.mock("@/auth", () => ({ signOut: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
@@ -60,6 +63,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   mocks.householdCounts.mockResolvedValue({ recipes: 42, plans: 3 });
+  mocks.listConnections.mockResolvedValue([]);
   mocks.listInvites.mockResolvedValue([
     { id: "i1", createdAt: daysAgo(2), expiresAt: new Date(NOW.getTime() + 4.5 * 24 * 60 * 60 * 1000), createdBy: "Kris Gwynne", createdById: "kris" },
   ]);
@@ -69,6 +73,25 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
+});
+
+describe("Connect your AI (PP-363)", () => {
+  const app = { id: "c1", kind: "app", name: "Claude", canWrite: true, createdAt: daysAgo(1), lastUsedAt: null };
+
+  it("links members and owners to the page, and says what's connected", async () => {
+    as("sam", "member");
+    await show();
+    const link = screen.getByRole("link", { name: /Connect your AI/ });
+    expect(link).toHaveAttribute("href", "/household/connect-ai");
+    expect(link).toHaveTextContent("Let Claude add recipes for you.");
+  });
+
+  it("names one connection, counts more, and ignores keys that have expired", () => {
+    const key = { ...app, kind: "key" as const, name: "Script" };
+    expect(connectedLine([app as never])).toBe("Claude is connected");
+    expect(connectedLine([app, key, key] as never)).toBe("3 apps connected");
+    expect(connectedLine([{ ...key, expiresAt: daysAgo(1) }] as never)).toBe("Let Claude add recipes for you.");
+  });
 });
 
 describe("invite link wording", () => {

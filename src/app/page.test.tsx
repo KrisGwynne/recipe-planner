@@ -51,6 +51,14 @@ describe("the privacy policy (legal design A)", () => {
     expect(page).toContain("Delete my account");
   });
 
+  it("says what connecting an AI app shares, where the connect page links to (PP-366)", () => {
+    const { container } = render(<PrivacyPage />);
+    const section = container.querySelector("#connect-ai")!;
+    for (const text of ["every recipe in the household", "It can't delete anything", "notes, meal plans, the freezer", "What it has already read stays with that company"]) {
+      expect(section).toHaveTextContent(text);
+    }
+  });
+
   it("names nobody and gives no email address (Kris, 2026-10-17)", () => {
     render(<PrivacyPage />);
     render(<TermsPage />);

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms" };
 // are no backups; nutrition is a guide, not advice.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms">
+    <LegalPage title="Terms" updated="17 October 2026">
       <p className="mt-4">
         Recipe planner is a free personal project run from the UK. By signing in you agree to these terms. They&apos;re
         short on purpose.
