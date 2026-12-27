@@ -45,13 +45,24 @@ export async function addRecipe(ctx: HouseholdContext, recipe: Recipe): Promise<
   return row ?? null;
 }
 
-/** Replaces the household's recipe with this id (slug), never adding one: null if there isn't one. */
-export async function updateRecipe(ctx: HouseholdContext, recipe: Recipe): Promise<{ id: string } | null> {
+/**
+ * Replaces the household's recipe with this id (slug), never adding one. Null
+ * if there isn't one, or it has been saved since `version` (its updatedAt when
+ * it was read), so an old copy can't undo a newer change.
+ */
+export async function updateRecipe(ctx: HouseholdContext, recipe: Recipe, version: Date): Promise<{ updatedAt: Date } | null> {
   const [row] = await getDb()
     .update(recipes)
     .set({ data: recipe, ...deriveColumns(recipe), updatedBy: ctx.userId, updatedAt: sql`now()` })
-    .where(and(eq(recipes.householdId, ctx.householdId), eq(recipes.slug, recipe.id)))
-    .returning({ id: recipes.id });
+    .where(
+      and(
+        eq(recipes.householdId, ctx.householdId),
+        eq(recipes.slug, recipe.id),
+        // A Date holds milliseconds, Postgres microseconds.
+        sql`date_trunc('milliseconds', ${recipes.updatedAt}) = ${version.toISOString()}::timestamptz`,
+      ),
+    )
+    .returning({ updatedAt: recipes.updatedAt });
   return row ?? null;
 }
 
