@@ -7,8 +7,8 @@ const INVISIBLE = new RegExp(
   [
     // Control characters, except tab and new lines.
     "[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]",
-    // Direction marks and overrides, zero-width spaces, invisible operators, blank fillers.
-    "[\\u00AD\\u061C\\u115F\\u1160\\u180B-\\u180F\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u206F\\u3164\\uFEFF\\uFFA0\\uFFF9-\\uFFFB]",
+    // Direction marks and overrides, zero-width spaces, invisible operators and vowels, blank fillers, hidden music marks.
+    "[\\u00AD\\u034F\\u061C\\u115F\\u1160\\u17B4\\u17B5\\u180B-\\u180F\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u206F\\u3164\\uFEFF\\uFFA0\\uFFF9-\\uFFFB\\u{1D173}-\\u{1D17A}]",
     // Tag characters and the extra variation selectors: a whole alphabet nobody can see.
     "[\\u{E0000}-\\u{E0FFF}]",
     // The first variation selectors, but for the one that makes an emoji colourful after an emoji.
@@ -21,7 +21,11 @@ const INVISIBLE = new RegExp(
   "gu",
 );
 
-export const cleanText = (text: string): string => text.replace(INVISIBLE, "");
+/** Repeated until nothing changes: taking one character out can leave a joiner with nothing to join. */
+export function cleanText(text: string): string {
+  const cleaned = text.replace(INVISIBLE, "");
+  return cleaned === text ? text : cleanText(cleaned);
+}
 
 /** The same data with every piece of text in it cleaned. */
 export function cleanDeep<T>(value: T): T {
