@@ -548,3 +548,5 @@ Kris asked for a way to add recipes from their AI app, built like the holiday pl
 - `connected_apps` and `connected_app_codes` (migration 0011, additive) belong to a membership, like keys, and hold only hashes.
 
 **Vercel previews can't be tried from an AI app**, since they're behind Vercel's sign-in: it can only be connected for real on production.
+
+**The page and the approval screen** (PP-363, PP-367) are `/household/connect-ai` and `/oauth/authorize`. Someone who isn't signed in signs in and comes back to the approval; someone with no household creates one first and has to press Connect again.
