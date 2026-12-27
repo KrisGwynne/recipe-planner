@@ -508,3 +508,17 @@ Built from the approved leftovers design (F to K). **The details below were Clau
 - **"Frozen on" goes back 5 years at most**, to catch a mistyped year.
 
 **How it works.** `freezer_items` (migration 0009, additive) holds each batch: servings put in, a correction by hand (`adjustment`), the day it went in and, when frozen from a cook, that cook (`from_entry`, one batch per cook). `meal_plan_entries.from_freezer` marks a meal eaten from a batch. Nothing is stored when a meal eats from it: what's in a batch is servings + adjustment less the meals planned from it whose day has passed (`src/data/plan-sql.ts`), and what's free is that less every meal planned from it. Frozen servings count against the cook's leftovers. A batch frozen from a cook follows the cook when it moves or its plan's dates change; removing the cook (or its days, or its plan) takes the batch off the list only if it hasn't gone in yet. The data functions are in `src/data/freezer.ts`, the wording in `src/plans/freezer.ts`, the page at `/plans/freezer`.
+
+## 2026-12-27: Connect your AI design approved (PP-362)
+
+**Kris approved it with every recommendation** (2026-12-27). Design: `designs/src/connect-ai.html`.
+
+- **Signing in from Claude is the main way to connect**, with access keys underneath for apps that can't sign in.
+- **One "add and update recipes" switch, which starts on.** Adding recipes is the point, and nothing can be deleted.
+- **An app reads recipes, favourites, ratings and last cooked.** Never notes, meal plans, the freezer, or who's in the household.
+- **Recipes an AI app added aren't marked** in the library.
+- **Each person connects their own app** and sees only their own connections, on a page under the Household tab. Import and the help page point to it.
+- **Only Claude, ChatGPT and apps on the person's own device can sign in.** Anyone can register an app called "Claude", so it's the address that counts. Other apps use a key.
+- **Keys last a year, five each at most**, and only a scrambled form is stored.
+- **Leaving the household, or being removed from it, ends that person's connections.**
+- **The approval page says all of what the connect page does** (added after review, 2026-12-27): nothing can be deleted, and what's read goes to the company behind the app.
