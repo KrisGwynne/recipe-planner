@@ -48,7 +48,7 @@ export default async function HelpPage({ searchParams }: Props) {
         <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />
       </Link>
 
-      <div className="mt-6 grid gap-7 lg:grid-cols-2 lg:gap-8 lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-8 lg:items-start">
         <section aria-labelledby="set-up">
           <div className="flex items-baseline justify-between">
             <SectionLabel>

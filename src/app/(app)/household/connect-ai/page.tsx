@@ -36,7 +36,7 @@ export default async function ConnectAiPage() {
         Send Claude a photo of a recipe and it adds it here for you. It uses your own Claude account.
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8 lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8 lg:items-start">
         <div className="space-y-6">
           {connections.length > 0 && (
             <section aria-labelledby="connected">
