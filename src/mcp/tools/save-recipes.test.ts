@@ -52,7 +52,8 @@ describe("what's offered", () => {
     const ajv = new Ajv2020({ strict: false });
     addFormats(ajv);
     for (const tool of (await listTools(key)).filter((t) => /^(add|update)_recipe$/.test(t.name))) {
-      const accepts = ajv.compile(tool.inputSchema);
+      const compiled = ajv.compile(tool.inputSchema);
+      const accepts = (input: object) => compiled({ ...input, ...(tool.name === "update_recipe" && { version: "2026-12-27T12:00:00.000Z" }) });
       expect(accepts({ recipe: pasta })).toBe(true);
       expect(accepts({ recipe: { ...pasta, carbs: ["none", "rice"] } })).toBe(false);
       // Inside a variation, `proteins` is a reference to the main recipe's.
@@ -98,6 +99,14 @@ describe("add_recipe", () => {
     expect(await listRecipes(h.a)).toEqual([]);
   });
 
+  it("says when text can't be saved, without counting it", async () => {
+    await reserveImports(h.a, IMPORTS_PER_HOUR - 1);
+    const { isError, content } = await callTool(key, "add_recipe", { recipe: { ...pasta, name: "Pasta\0" } });
+    expect(isError).toBe(true);
+    expect(content[0].text).toContain("can't be saved");
+    expect((await callTool(key, "add_recipe", { recipe: pasta })).isError).toBeFalsy();
+  });
+
   it("refuses a recipe over 256 KB", async () => {
     const { isError, content } = await callTool(key, "add_recipe", { recipe: { ...pasta, notes: "x".repeat(257 * 1024) } });
     expect(isError).toBe(true);
@@ -121,24 +130,46 @@ describe("add_recipe", () => {
 });
 
 describe("update_recipe", () => {
+  const version = async () => (await callTool(key, "get_recipe", { id: pasta.id })).structuredContent!.version;
+  const update = async (recipe: unknown) => callTool(key, "update_recipe", { recipe, version: await version() });
+
   it("replaces the recipe, keeps the household's own data and says what changed", async () => {
     const { id } = await saveRecipe(h.a, pasta);
     await setFavourite(h.a, id, true);
-    const { structuredContent } = await callTool(key, "update_recipe", { recipe: { ...pasta, serves: 6 } });
+    const { structuredContent } = await update({ ...pasta, serves: 6 });
     expect(structuredContent).toMatchObject({ status: "updated", changes: [`Serves: ${pasta.serves} → 6`] });
     expect(await listRecipes(h.a)).toEqual([expect.objectContaining({ id, serves: 6, favourite: true })]);
+  });
+
+  it("refuses a change to an out-of-date copy, so it can't undo a newer one", async () => {
+    await saveRecipe(h.a, pasta);
+    const old = await version();
+    const { structuredContent } = await callTool(key, "update_recipe", { recipe: { ...pasta, serves: 6 }, version: old });
+    const { isError, content } = await callTool(key, "update_recipe", { recipe: { ...pasta, name: "Tuna pasta" }, version: old });
+    expect(isError).toBe(true);
+    expect(content[0].text).toContain("has changed since you read it");
+    expect(await saved()).toEqual({ ...pasta, serves: 6 });
+    // The answer's version works for the next change.
+    expect(structuredContent!.version).toBe(await version());
+  });
+
+  it("two at once from the same copy save one", async () => {
+    await saveRecipe(h.a, pasta);
+    const copy = await version();
+    const results = await Promise.all([{ serves: 6 }, { name: "Tuna pasta" }].map((change) => callTool(key, "update_recipe", { recipe: { ...pasta, ...change }, version: copy })));
+    expect(results.filter((r) => r.isError)).toHaveLength(1);
   });
 
   it("says when nothing changed, without counting it", async () => {
     await saveRecipe(h.a, pasta);
     await reserveImports(h.a, IMPORTS_PER_HOUR);
-    const { structuredContent } = await callTool(key, "update_recipe", { recipe: pasta });
+    const { structuredContent } = await update(pasta);
     expect(structuredContent).toMatchObject({ status: "unchanged", changes: [] });
   });
 
   it("only updates this household's recipes, and never adds one", async () => {
     await saveRecipe(h.b, pasta);
-    const { isError, content } = await callTool(key, "update_recipe", { recipe: { ...pasta, serves: 9 } });
+    const { isError, content } = await callTool(key, "update_recipe", { recipe: { ...pasta, serves: 9 }, version: new Date().toISOString() });
     expect(isError).toBe(true);
     expect(content[0].text).toContain("There's no recipe");
     expect(await saved(h.b)).toEqual(pasta);
@@ -147,7 +178,7 @@ describe("update_recipe", () => {
 
   it("refuses a recipe with problems", async () => {
     await saveRecipe(h.a, pasta);
-    expect((await callTool(key, "update_recipe", { recipe: { ...pasta, serves: 0 } })).isError).toBe(true);
+    expect((await update({ ...pasta, serves: 0 })).isError).toBe(true);
     expect(await saved()).toEqual(pasta);
   });
 });
