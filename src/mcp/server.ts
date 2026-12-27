@@ -1,9 +1,10 @@
 import "server-only";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { callerForAccessKey, withinRateLimit } from "@/data";
+import { callerForAccessKey, callerForAppToken, withinRateLimit } from "@/data";
 import { originFrom } from "@/lib/request-origin";
 import { errorKind, type McpTool, type ToolCaller } from "./define-tool";
+import { MCP_PATH, PROTECTED_RESOURCE_PATH } from "./paths";
 import { MCP_TOOLS } from "./tools";
 
 // The MCP server (PP-364): how someone's AI app reaches their recipes. Every
@@ -24,7 +25,8 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   const caller = await callerOf(request);
   if (!caller) {
     return refuse(401, "Not connected, or not any more. Connect again in Recipe planner, under Household → Connect your AI.", {
-      "WWW-Authenticate": "Bearer",
+      // Tells the app where to send its user to sign in.
+      "WWW-Authenticate": `Bearer resource_metadata="${originFrom(request.headers)}${PROTECTED_RESOURCE_PATH}${MCP_PATH}"`,
     });
   }
 
@@ -54,10 +56,12 @@ function messagesIn(body: string): number {
   }
 }
 
-/** From `Authorization: Bearer <key>`, or the bare value some apps send when asked for a header's value. */
+/** The key or an app's access token, from `Authorization: Bearer <key>`, or the bare value some apps send when asked for a header's value. */
 async function callerOf(request: Request): Promise<ToolCaller | null> {
   const header = request.headers.get("authorization") ?? request.headers.get("x-api-key") ?? "";
-  const found = await callerForAccessKey(header.replace(/^Bearer\s+/i, "").trim());
+  const secret = header.replace(/^Bearer\s+/i, "").trim();
+  // Each only looks up its own kind.
+  const found = (await callerForAccessKey(secret)) ?? (await callerForAppToken(secret));
   return found && { ...found, origin: originFrom(request.headers) };
 }
 

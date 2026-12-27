@@ -538,3 +538,13 @@ Kris asked for a way to add recipes from their AI app, built like the holiday pl
 **Adding and updating are separate tools** (PP-365). `add_recipe` never replaces a recipe: if the id is taken it saves nothing and says how the two differ, so the person can choose. `update_recipe` only replaces, and is marked as destructive so apps ask first, since the old version isn't kept. Both use the import's schema, 256 KB limit and hourly limit. Recipes added this way aren't marked in the library.
 
 **One copy of the recipe rules.** `get_recipe_format` gives AI apps the "The file" section of `claude-project/instructions.md` and one example, so the Claude project and connected apps follow the same rules.
+
+**Signing in instead of pasting a key** (PP-367; Kris moved it into scope, 2026-12-27, since it works for the holiday planner). The app is its own small OAuth 2.1 server (`src/mcp/oauth`): an AI app sends its user to `/oauth/authorize`, they say yes, and it swaps a one-time code for tokens at `/oauth/token`. PKCE is required.
+
+- **Only Claude, ChatGPT and apps on the person's own device may get a code.** Anyone can register an app called "Claude", so the address it returns to is what's checked. Other apps use a key.
+- **Registering saves nothing**: the client id is the registration, encoded. So neither it nor the token address has a rate limit: neither looks anything up unless it's sent something shaped like one of ours, and AI companies call from a few shared addresses, so a limit by address would stop everyone at once.
+- **Access lasts an hour, and the connection 90 days after it was last renewed.** 20 connected apps at most; the ones used longest ago make way.
+- **Any old refresh token disconnects the app**, however old, because a used one turning up again means it was copied. Each token carries a part that stays the same for the connection, so all of them are recognised. The latest one can be retried for 2 minutes, for an app that didn't hear back or asked twice at once.
+- `connected_apps` and `connected_app_codes` (migration 0011, additive) belong to a membership, like keys, and hold only hashes.
+
+**Vercel previews can't be tried from an AI app**, since they're behind Vercel's sign-in: it can only be connected for real on production.

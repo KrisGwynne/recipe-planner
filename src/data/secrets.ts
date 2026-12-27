@@ -5,8 +5,8 @@ import { createHash, randomBytes } from "node:crypto";
 // says what they are, so a leaked one can be spotted. Only hashSecret of one
 // is ever stored.
 
-/** An access key. */
-export type SecretPrefix = "rp_";
+/** An access key, and an app's access token and one-time code. */
+export type SecretPrefix = "rp_" | "rpa_" | "rpc_";
 
 const PART = /^[A-Za-z0-9_-]{43}$/;
 
@@ -19,3 +19,13 @@ export const isSecret = (prefix: SecretPrefix, value: string): boolean =>
 
 /** SHA-256 is enough: there's nothing to guess in 32 random bytes. */
 export const hashSecret = (secret: string): string => createHash("sha256").update(secret).digest("hex");
+
+// A refresh token is two random parts: one that stays the same for as long as
+// the app is connected, and one that changes each time it's used. The first
+// is how an old token is recognised however long ago it was replaced.
+const REFRESH = /^rpr_([A-Za-z0-9_-]{43})([A-Za-z0-9_-]{43})$/;
+
+export const newRefreshToken = (family = randomPart()): string => `rpr_${family}${randomPart()}`;
+
+/** The part that stays the same, or null when it isn't a refresh token. */
+export const refreshFamily = (token: string): string | null => REFRESH.exec(token)?.[1] ?? null;
