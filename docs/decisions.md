@@ -518,6 +518,10 @@ Built from the approved leftovers design (F to K). **The details below were Clau
 - **An app reads recipes, favourites, ratings and last cooked.** Never notes, meal plans, the freezer, or who's in the household.
 - **Recipes an AI app added aren't marked** in the library.
 - **Each person connects their own app** and sees only their own connections, on a page under the Household tab. Import and the help page point to it.
+- **Only Claude, ChatGPT and apps on the person's own device can sign in.** Anyone can register an app called "Claude", so it's the address that counts. Other apps use a key.
+- **Keys last a year, five each at most**, and only a scrambled form is stored.
+- **Leaving the household, or being removed from it, ends that person's connections.**
+- **The approval page says all of what the connect page does** (added after review, 2026-12-27): nothing can be deleted, and what's read goes to the company behind the app.
 
 ## 2026-12-27: connecting an AI app (PP-361)
 

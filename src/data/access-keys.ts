@@ -32,6 +32,7 @@ export async function createAccessKey(
   { name, scopes }: { name: string; scopes: readonly Scope[] },
   now = new Date(),
 ): Promise<string | null> {
+  const validName = accessKeyName.parse(name);
   const db = getDb();
   if ((await db.$count(accessKeys, mine(ctx))) >= MAX_ACCESS_KEYS) return null;
 
@@ -41,7 +42,7 @@ export async function createAccessKey(
   await db.insert(accessKeys).values({
     householdId: ctx.householdId,
     userId: ctx.userId,
-    name,
+    name: validName,
     keyHash: hashSecret(key),
     keyHint: key.slice(-4),
     scopes: [...scopes],
