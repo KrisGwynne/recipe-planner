@@ -10,6 +10,7 @@ import {
   availableFromFreezer,
   freezeLeftovers,
   listFreezer,
+  recipeFrozenServings,
   removeFromFreezer,
   setFreezerCount,
   unfreezeLeftovers,
@@ -66,7 +67,7 @@ describe("freezing leftovers (F)", () => {
     expect(await freezeLeftovers(h.a, cook, 6.5)).toBeNull();
     const item = await freezeLeftovers(h.a, cook, 4);
     expect(item).not.toBeNull();
-    expect((await entry(cook)).frozen).toEqual({ itemId: item, frozenOn: "2026-10-13", servings: 4 });
+    expect((await entry(cook)).frozen).toEqual({ itemId: item, frozenOn: "2026-10-13", servings: 4, meals: [] });
     // 6 left, 4 frozen: 2 for leftovers.
     expect((await availableLeftovers(h.a, plan, { dayIndex: 3, slot: "lunch" }))[0].left).toBe(2);
     expect(await addLeftovers(h.a, plan, { dayIndex: 3, slot: "lunch", cookId: cook, portionsPerPerson: 1.5 })).toBeNull();
@@ -138,7 +139,7 @@ describe("the freezer list (H)", () => {
     // After the meal: 3 − 3 eaten leaves nothing.
     expect(await listFreezer(h.a, "2026-10-15")).toEqual([]);
 
-    expect(await removeFromFreezer(h.a, item)).toBe(true);
+    expect(await removeFromFreezer(h.a, item, MON)).toBe(true);
     // The meal planned from it becomes an ordinary cook.
     expect((await entry(meal)).fromFreezer).toBeNull();
   });
@@ -218,6 +219,121 @@ describe("removing a cook with frozen leftovers (L)", () => {
   });
 });
 
+describe("what past meals ate", () => {
+  let item: string;
+
+  beforeEach(async () => {
+    item = (await addToFreezer(h.a, { recipeId: recipe, servings: 6, frozenOn: "2026-10-01" }, MON))!;
+    // 2 each on Mon, and on Sat.
+    await addFromFreezer(h.a, plan, { dayIndex: 0, slot: "dinner", itemId: item });
+    await addFromFreezer(h.a, plan, { dayIndex: 5, slot: "dinner", itemId: item });
+  });
+
+  it("stays out of the freezer when the plan is deleted; what wasn't eaten yet is free again", async () => {
+    expect(await deletePlan(h.a, plan, "2026-10-14")).toBe(true);
+    expect(await listFreezer(h.a, "2026-10-14")).toMatchObject([{ inFreezer: 4, planned: [] }]);
+  });
+
+  it("stays out when the days are cut off", async () => {
+    expect(await updatePlan(h.a, plan, { ...thisWeek, days: 5 }, "2026-11-01")).toEqual({ removedEntries: 1 });
+    expect(await listFreezer(h.a, "2026-11-01")).toMatchObject([{ inFreezer: 2 }]);
+    // Cut off before its day: not eaten.
+    await addFromFreezer(h.a, plan, { dayIndex: 4, slot: "dinner", itemId: item });
+    await updatePlan(h.a, plan, { ...thisWeek, days: 4 }, "2026-10-14");
+    expect(await listFreezer(h.a, "2026-11-01")).toMatchObject([{ inFreezer: 2 }]);
+  });
+
+  it("counts portions and people as they were when the same edit changes them", async () => {
+    await updatePlan(h.a, plan, { ...thisWeek, days: 5, people: 1 }, "2026-11-01");
+    // Sat's 2 for two people are gone; Mon's meal is now for one.
+    expect(await listFreezer(h.a, "2026-11-01")).toMatchObject([{ inFreezer: 3 }]);
+  });
+
+  it("stays out when a batch's cook stays and a meal eating it is cut off", async () => {
+    const own = (await freezeLeftovers(h.a, cook, 6))!;
+    await addFromFreezer(h.a, plan, { dayIndex: 6, slot: "lunch", itemId: own });
+    await updatePlan(h.a, plan, { ...thisWeek, days: 5 }, "2026-11-01");
+    expect((await listFreezer(h.a, "2026-11-01")).find((i) => i.id === own)).toMatchObject({ inFreezer: 4, frozenOn: "2026-10-13" });
+  });
+
+  it("goes back in when one meal is removed by hand", async () => {
+    const mon = (await getPlan(h.a, plan))!.entries.find((e) => e.dayIndex === 0)!;
+    await removeEntry(h.a, mon.id, "2026-10-14");
+    expect(await listFreezer(h.a, "2026-10-14")).toMatchObject([{ inFreezer: 6 }]);
+  });
+
+  it("isn't turned into a cook with leftovers by taking the rest out", async () => {
+    expect(await removeFromFreezer(h.a, item, "2026-10-14")).toBe(true);
+    expect(await listFreezer(h.a, "2026-10-14")).toEqual([]);
+    expect(await availableFromFreezer(h.a, plan, { dayIndex: 3, slot: "lunch" })).toEqual([]);
+    const entries = (await getPlan(h.a, plan))!.entries;
+    expect(entries.find((e) => e.dayIndex === 0)!.fromFreezer).toMatchObject({ itemId: item });
+    // Sat's is still to come, so it's cooked instead.
+    expect(entries.find((e) => e.dayIndex === 5)!.fromFreezer).toBeNull();
+    expect((await availableLeftovers(h.a, plan, { dayIndex: 3, slot: "lunch" })).map((l) => l.cookId)).toEqual([cook]);
+    // Nothing comes back once Sat has passed, either.
+    expect(await listFreezer(h.a, "2026-11-01")).toEqual([]);
+  });
+});
+
+it("a cook's frozen leftovers taken out aren't left over again", async () => {
+  const item = (await freezeLeftovers(h.a, cook, 6))!;
+  expect(await removeFromFreezer(h.a, item, "2026-10-15")).toBe(true);
+  expect(await listFreezer(h.a, "2026-10-15")).toEqual([]);
+  expect(await availableLeftovers(h.a, plan, { dayIndex: 4, slot: "lunch" })).toEqual([]);
+  // Not in yet: nothing was frozen, so they're left over.
+  await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-10-19" });
+  expect(await removeFromFreezer(h.a, item, "2026-10-15")).toBe(true);
+  expect(await availableLeftovers(h.a, plan, { dayIndex: 4, slot: "lunch" })).toMatchObject([{ left: 6 }]);
+});
+
+it("undoing a cook's removal gives it its frozen leftovers back", async () => {
+  const item = (await freezeLeftovers(h.a, cook, 6))!;
+  await removeEntry(h.a, cook, "2026-10-14");
+  const at = { dayIndex: 1, slot: "dinner" as const, recipeId: recipe };
+  // Only for the day they were frozen.
+  await removeEntry(h.a, (await addEntry(h.a, plan, { ...at, dayIndex: 2, frozenItemId: item }))!, "2026-10-14");
+  const back = (await addEntry(h.a, plan, { ...at, frozenItemId: item }))!;
+  expect((await entry(back)).frozen).toMatchObject({ itemId: item, servings: 6 });
+  expect(await availableLeftovers(h.a, plan, { dayIndex: 3, slot: "lunch" })).toEqual([]);
+  expect(await listFreezer(h.a, "2026-10-14")).toMatchObject([{ id: item, inFreezer: 6 }]);
+  // A batch that already has its cook keeps it.
+  const other = (await addEntry(h.a, plan, { ...at, frozenItemId: item }))!;
+  expect((await entry(other)).frozen).toBeNull();
+});
+
+it("doesn't let a new start date put a meal before its batch goes in", async () => {
+  const next = await createPlan(h.a, { ...thisWeek, name: "Next", startDate: "2026-10-19" });
+  const own = (await freezeLeftovers(h.a, cook, 6))!;
+  const meal = (await addFromFreezer(h.a, next, { dayIndex: 0, slot: "dinner", itemId: own }))!;
+  // Tue 13's cook to Mon 19 dinner, the same meal, or later.
+  expect(await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-10-18" }, MON)).toBe("frozen-too-late");
+  expect(await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-10-26" }, MON)).toBe("frozen-too-late");
+  expect((await entry(cook)).frozen).toMatchObject({ frozenOn: "2026-10-13", meals: [{ entryId: meal, planId: next, date: "2026-10-19" }] });
+  expect(await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-10-17" }, MON)).toEqual({ removedEntries: 0 });
+  expect((await entry(cook)).frozen?.frozenOn).toBe("2026-10-18");
+
+  // Added by hand: a plan can't start before it was frozen.
+  const byHand = (await addToFreezer(h.a, { recipeId: recipe, servings: 2, frozenOn: MON }, MON))!;
+  const third = await createPlan(h.a, { ...thisWeek, name: "Third", startDate: "2026-10-26" });
+  await addFromFreezer(h.a, third, { dayIndex: 0, slot: "lunch", itemId: byHand });
+  expect(await updatePlan(h.a, third, { ...thisWeek, startDate: "2026-10-11" }, MON)).toBe("frozen-too-late");
+  expect(await updatePlan(h.a, third, { ...thisWeek, startDate: MON }, MON)).toEqual({ removedEntries: 0 });
+});
+
+it("counts a recipe's servings on the freezer list", async () => {
+  expect(await recipeFrozenServings(h.a, recipe, MON)).toBe(0);
+  await freezeLeftovers(h.a, cook, 4);
+  await addToFreezer(h.a, { recipeId: recipe, servings: 1.5, frozenOn: "2026-10-01" }, MON);
+  expect(await recipeFrozenServings(h.a, recipe, MON)).toBe(5.5);
+  expect(await recipeFrozenServings(h.a, "nope", MON)).toBe(0);
+});
+
+it("refuses a date over 5 years ago, such as a mistyped year", async () => {
+  expect(await addToFreezer(h.a, { recipeId: recipe, servings: 1, frozenOn: "0202-10-01" }, MON)).toBeNull();
+  expect(await addToFreezer(h.a, { recipeId: recipe, servings: 1, frozenOn: "2021-10-14" }, MON)).not.toBeNull();
+});
+
 describe("household isolation", () => {
   let bItem: string;
   let bPlan: string;
@@ -238,6 +354,25 @@ describe("household isolation", () => {
     expect(await freezeLeftovers(h.a, bCook, 1)).toBeNull();
     expect(await unfreezeLeftovers(h.a, bCook)).toBe(false);
     expect(await listFreezer(h.b, MON)).toMatchObject([{ id: bItem, inFreezer: 4 }]);
+  });
+
+  it("doesn't count B's servings, take B's batch for A's cook, or change it through A's plans", async () => {
+    const bRecipe = (await getPlan(h.b, bPlan))!.entries[0].recipe.id;
+    expect(await recipeFrozenServings(h.a, bRecipe, MON)).toBe(0);
+    await freezeLeftovers(h.b, bCook, 2);
+    await removeEntry(h.b, bCook, "2026-10-14");
+    const [, batch] = await listFreezer(h.b, "2026-10-14");
+    const mine = (await addEntry(h.a, plan, { dayIndex: 0, slot: "dinner", recipeId: recipe, frozenItemId: batch.id }))!;
+    expect((await entry(mine)).frozen).toBeNull();
+    expect(await updatePlan(h.a, bPlan, { ...thisWeek, days: 1 }, "2026-11-01")).toBeNull();
+    expect(await deletePlan(h.a, bPlan, "2026-11-01")).toBe(false);
+    expect(await listFreezer(h.b, "2026-10-14")).toMatchObject([{ inFreezer: 4 }, { id: batch.id, inFreezer: 2 }]);
+  });
+
+  it("deleting a plan A doesn't own leaves what B's past meals ate alone", async () => {
+    await addFromFreezer(h.b, bPlan, { dayIndex: 1, slot: "dinner", itemId: bItem });
+    expect(await deletePlan(h.a, bPlan, "2026-11-01")).toBe(false);
+    expect(await listFreezer(h.b, "2026-11-01")).toMatchObject([{ id: bItem, inFreezer: 2 }]);
   });
 
   it("doesn't plan from B's freezer, or put A's recipe in it", async () => {

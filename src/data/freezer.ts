@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { MAX_FROZEN } from "@/plans/freezer";
+import { MAX_FROZEN, earliestFrozen } from "@/plans/freezer";
 import { MAX_PORTIONS, MIN_PORTIONS, today, type Slot } from "@/plans/plan";
 import type { ProteinType } from "@/recipes/derive";
 import type { DietaryFlag, Recipe } from "@/types/recipe";
@@ -143,7 +143,7 @@ export async function listFreezer(ctx: HouseholdContext, todayDate: string = tod
   type MealRow = { id: string; from_freezer: string; plan_id: string; plan_name: string; date: string; day_index: number; slot: Slot; servings: number };
   const mealRows = rows<MealRow>(meals);
   return rows<ItemRow>(items)
-    .filter((row) => row.going_in || row.in_freezer > 0)
+    .filter((row) => row.in_freezer > 0)
     .map((row) => ({
       id: row.id,
       recipe: toRecipe(row),
@@ -203,7 +203,20 @@ export async function unfreezeLeftovers(ctx: HouseholdContext, cookId: string): 
   return rows(result).length > 0;
 }
 
-/** Adds servings of a recipe to the freezer by hand (design J), frozen today or earlier. The new item's id, or null. */
+/** Servings of a recipe on the household's freezer list, in it or still to go in, for the warning before deleting the recipe. */
+export async function recipeFrozenServings(ctx: HouseholdContext, recipeId: string, todayDate: string = today()): Promise<number> {
+  if (!uuid.safeParse(recipeId).success) return 0;
+  const result = await getDb().execute(sql`
+    select coalesce(sum(greatest(${inFreezer("f", todayDate)}, 0)), 0)::float8 as servings
+    from freezer_items f where f.recipe_id = ${recipeId} and f.household_id = ${ctx.householdId}
+  `);
+  return rows<{ servings: number }>(result)[0].servings;
+}
+
+/**
+ * Adds servings of a recipe to the freezer by hand (design J), frozen today
+ * or earlier, in the last 5 years. The new item's id, or null.
+ */
 export async function addToFreezer(
   ctx: HouseholdContext,
   item: { recipeId: string; servings: number; frozenOn: string },
@@ -212,7 +225,7 @@ export async function addToFreezer(
   if (!uuid.safeParse(item.recipeId).success) return null;
   const amount = frozenServings.parse(item.servings);
   const frozenOn = z.iso.date().parse(item.frozenOn);
-  if (frozenOn > todayDate) return null;
+  if (frozenOn > todayDate || frozenOn < earliestFrozen(todayDate)) return null;
   const result = await getDb().execute(sql`
     insert into freezer_items (household_id, recipe_id, servings, frozen_on, created_by)
     select ${ctx.householdId}, r.id, ${amount}::float8, ${frozenOn}::date, ${ctx.userId}
@@ -246,13 +259,38 @@ export async function setFreezerCount(
 
 /**
  * Takes a batch out of the freezer altogether (design I's "Take it all
- * out"); meals planned from it become ordinary cooks (the sheet asks first).
- * False if there's no such item in the household.
+ * out"); meals planned from it, today or later, become ordinary cooks (the
+ * sheet asks first). A batch that past meals ate from, or that a cook's
+ * leftovers went into, is kept with nothing in it, which takes it off the
+ * list: without it those meals would turn into cooks, and the cook's frozen
+ * servings into leftovers again. False if there's no such item in the
+ * household.
  */
-export async function removeFromFreezer(ctx: HouseholdContext, itemId: string): Promise<boolean> {
+export async function removeFromFreezer(
+  ctx: HouseholdContext,
+  itemId: string,
+  todayDate: string = today(),
+): Promise<boolean> {
   if (!uuid.safeParse(itemId).success) return false;
   const result = await getDb().execute(sql`
-    delete from freezer_items where id = ${itemId} and household_id = ${ctx.householdId} returning id
+    with item as (
+      select f.id, ${inFreezer("f", todayDate)} as in_freezer,
+        f.frozen_on <= ${todayDate}::date and (f.from_entry is not null or exists (
+          select 1 from meal_plan_entries m join meal_plans mp on mp.id = m.plan_id
+          where m.from_freezer = f.id and mp.start_date + m.day_index < ${todayDate}::date
+        )) as keep
+      from freezer_items f where f.id = ${itemId} and f.household_id = ${ctx.householdId}
+    ), cooked_instead as (
+      update meal_plan_entries m set from_freezer = null from item, meal_plans mp
+      where m.from_freezer = item.id and mp.id = m.plan_id and mp.start_date + m.day_index >= ${todayDate}::date
+    ), emptied as (
+      update freezer_items f set adjustment = f.adjustment - item.in_freezer from item where f.id = item.id and item.keep
+      returning f.id
+    ), deleted as (
+      delete from freezer_items f using item where f.id = item.id and not item.keep
+      returning f.id
+    )
+    select id from emptied union all select id from deleted
   `);
   return rows(result).length > 0;
 }

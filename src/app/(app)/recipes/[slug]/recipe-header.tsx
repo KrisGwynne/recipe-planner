@@ -6,6 +6,7 @@ import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { chooseHref } from "@/compare/compare";
+import { servings } from "@/plans/plan";
 import { recipeFileText } from "@/recipes/file";
 import type { Recipe } from "@/types/recipe";
 import { Sheet } from "@/components/ui/sheet";
@@ -27,12 +28,15 @@ export function RecipeHeader({
   recipe,
   recipeId,
   plans,
+  frozen,
   freezer,
   today,
 }: {
   recipe: Recipe;
   recipeId: string;
   plans: { name: string; meals: string[] }[];
+  /** Servings of it on the freezer list, which deleting it takes off. */
+  frozen: number;
   freezer: FreezerRecipe;
   today: string;
 }) {
@@ -133,7 +137,7 @@ export function RecipeHeader({
       )}
       {freezing && <AddToFreezerSheet recipe={freezer} today={today} onClose={() => setFreezing(false)} />}
       {deleting && (
-        <DeleteRecipeSheet name={recipe.name} recipeId={recipeId} plans={plans} onClose={() => setDeleting(false)} />
+        <DeleteRecipeSheet name={recipe.name} recipeId={recipeId} plans={plans} frozen={frozen} onClose={() => setDeleting(false)} />
       )}
     </>
   );
@@ -147,11 +151,13 @@ function DeleteRecipeSheet({
   name,
   recipeId,
   plans,
+  frozen,
   onClose,
 }: {
   name: string;
   recipeId: string;
   plans: { name: string; meals: string[] }[];
+  frozen: number;
   onClose: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -186,6 +192,7 @@ function DeleteRecipeSheet({
         </>
       )}
       <p className={plans.length > 0 ? "text-ink-muted mt-3 text-sm" : "text-ink-muted"}>
+        {frozen > 0 && `${servings(frozen)} in the freezer ${frozen <= 1 ? "comes" : "come"} off the list. `}
         Your notes, rating and cooking history for it are deleted too. To keep a copy, download the recipe file first.
       </p>
       {failed && (

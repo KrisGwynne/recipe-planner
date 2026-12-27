@@ -122,7 +122,7 @@ export function EntrySheet({
           ? addLeftoversAction(plan.id, { ...at, cookId: from.entryId })
           : freezer
             ? addFromFreezerAction(plan.id, { ...at, itemId: freezer.itemId })
-            : addEntryAction(plan.id, { ...at, recipeId: entry.recipe.id })),
+            : addEntryAction(plan.id, { ...at, recipeId: entry.recipe.id, frozenItemId: entry.frozen?.itemId })),
     });
   }
 
@@ -203,6 +203,9 @@ export function EntrySheet({
         <p className="text-ink-muted">
           {sentence.charAt(0).toUpperCase() + sentence.slice(1)}. Removing the {entry.recipe.name.toLowerCase()} removes{" "}
           {meals.length + (goingIn ? 1 : 0) === 1 ? "that" : "those"} too.
+          {goingIn &&
+            goingIn.meals.length > 0 &&
+            ` ${andList(goingIn.meals.map(dayAndMeal))} ${goingIn.meals.length === 1 ? "was" : "were"} planned from the freezer and will be cooked instead.`}
         </p>
         <button type="button" onClick={remove} className={buttonClasses("danger", "mt-5 w-full")}>
           Remove all

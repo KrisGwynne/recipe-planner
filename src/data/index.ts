@@ -74,6 +74,7 @@ export {
   availableFromFreezer,
   freezeLeftovers,
   listFreezer,
+  recipeFrozenServings,
   removeFromFreezer,
   setFreezerCount,
   unfreezeLeftovers,

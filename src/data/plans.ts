@@ -9,6 +9,7 @@ import { MAX_PORTIONS, MIN_PORTIONS, SLOTS, planInput, portions, today, type Pla
 import type { HouseholdContext } from "./context";
 import {
   dayIndex,
+  eatenMeals,
   freeSql,
   frozenFrom,
   inFreezerBy,
@@ -56,6 +57,26 @@ function leftoversTooEarly(id: string, startDate: string, days: number) {
     where l.plan_id <> c.plan_id
       and ((l.plan_id = ${id} and l.day_index < ${days}) or (c.plan_id = ${id} and c.day_index < ${days}))
       and (${start("cp")} + c.day_index, ${slotOrder("c")}) >= (${start("lp")} + l.day_index, ${slotOrder("l")})
+  )`;
+}
+
+/**
+ * Whether starting plan `id` on `startDate` with `days` days would put a meal
+ * from the freezer before its batch goes in (PP-189): the batch's date
+ * follows its cook, if it has one. A meal in its batch's cook's plan moves
+ * with it, and meals on days cut off don't count.
+ */
+function frozenTooLate(id: string, startDate: string, days: number) {
+  const mealDay = sql`((case when mp.id = ${id} then ${startDate}::date else mp.start_date end) + m.day_index)`;
+  const frozenOn = sql`(case when c.plan_id = ${id} then ${startDate}::date + c.day_index else f.frozen_on end)`;
+  return sql`exists (
+    select 1 from meal_plan_entries m
+    join meal_plans mp on mp.id = m.plan_id
+    join freezer_items f on f.id = m.from_freezer
+    left join meal_plan_entries c on c.id = f.from_entry
+    where ((m.plan_id = ${id} and m.day_index < ${days}) or (c.plan_id = ${id} and c.day_index < ${days}))
+      and c.plan_id is distinct from m.plan_id
+      and (${frozenOn} > ${mealDay} or (${frozenOn} = ${mealDay} and c.id is not null and ${slotOrder("c")} >= ${slotOrder("m")}))
   )`;
 }
 
@@ -144,7 +165,7 @@ export async function getPlan(ctx: HouseholdContext, id: string) {
     .from(mealPlans)
     .where(and(eq(mealPlans.householdId, ctx.householdId), eq(mealPlans.id, id)));
   if (!plan) return null;
-  const [found, links, freezer] = await Promise.all([
+  const [found, links, freezer, fromFrozen] = await Promise.all([
     db
       .select({
         id: mealPlanEntries.id,
@@ -198,9 +219,20 @@ export async function getPlan(ctx: HouseholdContext, id: string) {
       from meal_plan_entries e join freezer_items f on f.id = e.from_freezer or f.from_entry = e.id
       where e.plan_id = ${plan.id} and f.household_id = ${ctx.householdId}
     `),
+    // Meals planned from those cooks' frozen leftovers, in any plan.
+    db.execute(sql`
+      select f.from_entry as cook_id, m.id as "entryId", m.plan_id as "planId",
+        to_char(mp.start_date + m.day_index, 'YYYY-MM-DD') as date, m.day_index as "dayIndex", m.slot,
+        (mp.people * m.portions_per_person)::float8 as servings
+      from meal_plan_entries c join freezer_items f on f.from_entry = c.id
+      join meal_plan_entries m on m.from_freezer = f.id join meal_plans mp on mp.id = m.plan_id
+      where c.plan_id = ${plan.id} and f.household_id = ${ctx.householdId} and mp.household_id = ${ctx.householdId}
+      order by ${position("m", "mp")}, m.created_at
+    `),
   ]);
   const linkRows = rows<LinkRow>(links);
   const freezerRows = rows<{ entry_id: string; item_id: string; eats: boolean; frozen_on: string; servings: number; free: number }>(freezer);
+  const fromFrozenRows = rows<LeftoversMeal & { cook_id: string }>(fromFrozen);
   const entries = found.map((entry) => {
     const from = linkRows.find((link) => link.leftover_id === entry.id);
     const leftoversOf: LeftoversSource | null = from
@@ -219,7 +251,16 @@ export async function getPlan(ctx: HouseholdContext, id: string) {
     const eats = freezerRows.find((row) => row.entry_id === entry.id && row.eats);
     const fromFreezer: FreezerSource | null = eats ? { itemId: eats.item_id, frozenOn: eats.frozen_on, free: eats.free } : null;
     const into = freezerRows.find((row) => row.entry_id === entry.id && !row.eats);
-    const frozen: Frozen | null = into ? { itemId: into.item_id, frozenOn: into.frozen_on, servings: into.servings } : null;
+    const frozen: Frozen | null = into
+      ? {
+          itemId: into.item_id,
+          frozenOn: into.frozen_on,
+          servings: into.servings,
+          meals: fromFrozenRows
+            .filter((meal) => meal.cook_id === entry.id)
+            .map(({ entryId, planId, date, dayIndex, slot, servings }) => ({ entryId, planId, date, dayIndex, slot, servings })),
+        }
+      : null;
     return { ...entry, leftoversOf, leftoversTo, fromFreezer, frozen };
   });
   return { ...plan, entries };
@@ -258,14 +299,16 @@ export async function createPlan(ctx: HouseholdContext, input: PlanInput): Promi
  * their cook's new date; ones from removed days that haven't gone in yet are
  * taken off the freezer list (PP-189). A start date that
  * would put leftovers in one plan before their cook in another changes
- * nothing and returns "leftovers-too-early". Null if there's no such plan.
+ * nothing and returns "leftovers-too-early", or "frozen-too-late" for a meal
+ * before its batch is in the freezer. Servings already eaten on the days cut
+ * off stay out of the freezer. Null if there's no such plan.
  */
 export async function updatePlan(
   ctx: HouseholdContext,
   id: string,
   input: PlanInput,
   todayDate: string = today(),
-): Promise<{ removedEntries: number } | "leftovers-too-early" | null> {
+): Promise<{ removedEntries: number } | "leftovers-too-early" | "frozen-too-late" | null> {
   if (!uuid.safeParse(id).success) return null;
   const { name, startDate, days, people } = planInput.parse(input);
   const result = await getDb().execute(sql`
@@ -273,31 +316,44 @@ export async function updatePlan(
       update meal_plans
       set name = ${name}, start_date = ${startDate}, days = ${days}, people = ${people}, updated_at = now()
       where id = ${id} and household_id = ${ctx.householdId}
-        and (start_date = ${startDate}::date or not ${leftoversTooEarly(id, startDate, days)})
+        and (start_date = ${startDate}::date or not (${leftoversTooEarly(id, startDate, days)} or ${frozenTooLate(id, startDate, days)}))
       returning id, days, start_date
     ), not_going_in as (
       delete from freezer_items f using meal_plan_entries e, updated u
       where f.from_entry = e.id and e.plan_id = u.id and e.day_index >= u.days and f.frozen_on > ${todayDate}::date
-    ), moved_freezing as (
-      update freezer_items f set frozen_on = u.start_date + e.day_index
-      from meal_plan_entries e, updated u
-      where f.from_entry = e.id and e.plan_id = u.id and e.day_index < u.days
+      returning f.id
+    ), kept_cooks as (
+      select e.id, u.start_date + e.day_index as day from meal_plan_entries e join updated u on u.id = e.plan_id
+      where e.day_index < u.days
+    ), eaten as (
+      ${eatenMeals(id, todayDate, sql`m.day_index >= ${days}`)}
+    ), changed_items as (
+      -- One update for both, since a statement can only change a row once.
+      update freezer_items f
+      set frozen_on = coalesce((select k.day from kept_cooks k where k.id = f.from_entry), f.frozen_on),
+        adjustment = f.adjustment - coalesce((select x.servings from eaten x where x.item_id = f.id), 0)
+      where f.household_id = ${ctx.householdId} and exists (select 1 from updated)
+        and (f.from_entry in (select id from kept_cooks) or f.id in (select item_id from eaten))
+        and f.id not in (select id from not_going_in)
     ), removed as (
       delete from meal_plan_entries e using updated u
       where e.plan_id = u.id and e.day_index >= u.days
       returning e.id
     )
     select (select count(*) from updated)::int as updated, (select count(*) from removed)::int as removed,
-      exists (select 1 from meal_plans where id = ${id} and household_id = ${ctx.householdId}) as found
+      exists (select 1 from meal_plans where id = ${id} and household_id = ${ctx.householdId}) as found,
+      ${leftoversTooEarly(id, startDate, days)} as leftovers_too_early
   `);
-  const [row] = rows<{ updated: number; removed: number; found: boolean }>(result);
+  const [row] = rows<{ updated: number; removed: number; found: boolean; leftovers_too_early: boolean }>(result);
   if (!row.found) return null;
-  return row.updated === 0 ? "leftovers-too-early" : { removedEntries: row.removed };
+  if (row.updated > 0) return { removedEntries: row.removed };
+  return row.leftovers_too_early ? "leftovers-too-early" : "frozen-too-late";
 }
 
 /**
  * Deletes a plan and its entries. Frozen leftovers from it that haven't gone
  * in yet are taken off the freezer list; ones already in stay (PP-189).
+ * Servings its past meals ate stay out of the freezer.
  * False if there's none (or it's another household's).
  */
 export async function deletePlan(ctx: HouseholdContext, id: string, todayDate: string = today()): Promise<boolean> {
@@ -307,6 +363,13 @@ export async function deletePlan(ctx: HouseholdContext, id: string, todayDate: s
       delete from freezer_items f using meal_plan_entries e, meal_plans p
       where f.from_entry = e.id and e.plan_id = p.id and p.id = ${id} and p.household_id = ${ctx.householdId}
         and f.frozen_on > ${todayDate}::date
+      returning f.id
+    ), eaten as (
+      ${eatenMeals(id, todayDate)}
+    ), changed_items as (
+      update freezer_items f set adjustment = f.adjustment - x.servings
+      from eaten x
+      where f.id = x.item_id and f.household_id = ${ctx.householdId} and f.id not in (select id from not_going_in)
     )
     delete from meal_plans where id = ${id} and household_id = ${ctx.householdId}
     returning id
@@ -354,23 +417,34 @@ export async function copyPlan(ctx: HouseholdContext, id: string, input: PlanInp
 /**
  * Adds a recipe to a meal on one day of a plan, with 1 portion each unless
  * given. Both the plan and the recipe must be the household's, and the day
- * inside the plan. Returns the entry's id, or null.
+ * inside the plan. Undoing the removal of a cook whose leftovers were already
+ * in the freezer passes that batch as `frozenItemId`, which makes them the new
+ * cook's again (PP-189). Returns the entry's id, or null.
  */
 export async function addEntry(
   ctx: HouseholdContext,
   planId: string,
-  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number },
+  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; frozenItemId?: string },
 ): Promise<string | null> {
   if (!uuid.safeParse(planId).success || !uuid.safeParse(entry.recipeId).success) return null;
   const day = dayIndex.parse(entry.dayIndex);
   const meal = slot.parse(entry.slot);
   const amount = portions.parse(entry.portionsPerPerson ?? 1);
+  const frozenItemId = uuid.safeParse(entry.frozenItemId).data ?? null;
   const result = await getDb().execute(sql`
-    insert into meal_plan_entries (plan_id, day_index, slot, recipe_id, portions_per_person)
-    select p.id, ${day}, ${meal}, r.id, ${amount}
-    from meal_plans p join recipes r on r.household_id = p.household_id
-    where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${day} < p.days
-    returning id
+    with added as (
+      insert into meal_plan_entries (plan_id, day_index, slot, recipe_id, portions_per_person)
+      select p.id, ${day}, ${meal}, r.id, ${amount}
+      from meal_plans p join recipes r on r.household_id = p.household_id
+      where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${day} < p.days
+      returning id, plan_id, recipe_id, day_index
+    ), frozen_again as (
+      update freezer_items f set from_entry = a.id
+      from added a join meal_plans p on p.id = a.plan_id
+      where f.id = ${frozenItemId}::uuid and f.household_id = ${ctx.householdId} and f.from_entry is null
+        and f.recipe_id = a.recipe_id and f.frozen_on = p.start_date + a.day_index
+    )
+    select id from added
   `);
   return rows<{ id: string }>(result)[0]?.id ?? null;
 }

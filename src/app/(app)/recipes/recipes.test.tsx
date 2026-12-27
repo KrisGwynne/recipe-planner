@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   getRecipeHousehold: vi.fn(),
   listPlans: vi.fn(),
   recipePlanUses: vi.fn(),
+  recipeFrozenServings: vi.fn(),
   cookie: undefined as string | undefined,
   actions: {
     setFavouriteAction: vi.fn(),
@@ -29,6 +30,7 @@ vi.mock("@/data", () => ({
   getRecipeHousehold: mocks.getRecipeHousehold,
   listPlans: mocks.listPlans,
   recipePlanUses: mocks.recipePlanUses,
+  recipeFrozenServings: mocks.recipeFrozenServings,
 }));
 vi.mock("./actions", () => mocks.actions);
 vi.mock("next/headers", () => ({
@@ -96,6 +98,7 @@ beforeEach(() => {
   mocks.requireHousehold.mockResolvedValue({ ctx, user: { name: "Kris Gwynne" } });
   mocks.listPlans.mockResolvedValue([]);
   mocks.recipePlanUses.mockResolvedValue([]);
+  mocks.recipeFrozenServings.mockResolvedValue(0);
   mocks.getRecipeHousehold.mockResolvedValue({ favourite: false, rating: null, notes: null, cooked: [] });
   for (const action of Object.values(mocks.actions)) action.mockResolvedValue(true);
   mocks.actions.markCookedAction.mockResolvedValue("2026-10-14");
@@ -236,6 +239,13 @@ describe("the recipe page", () => {
       const sheet = await openDelete();
       expect(within(sheet).queryByRole("list", { name: "Meal plans it's in" })).not.toBeInTheDocument();
       expect(sheet).toHaveTextContent("Your notes, rating and cooking history for it are deleted too.");
+    });
+
+    it("says how many servings come off the freezer list (PP-189)", async () => {
+      mocks.recipeFrozenServings.mockResolvedValue(4);
+      const sheet = await openDelete();
+      expect(mocks.recipeFrozenServings).toHaveBeenCalledWith(ctx, "r1");
+      expect(sheet).toHaveTextContent("4 servings in the freezer come off the list. Your notes, rating");
     });
 
     it("says so when it fails, and stays open", async () => {

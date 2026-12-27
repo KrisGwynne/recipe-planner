@@ -46,6 +46,15 @@ export default async function PlanPage({ params }: Props) {
       .reduce((sum, e) => sum + e.leftoversTo.filter((m) => m.planId !== plan.id).length, 0),
   );
 
+  // Servings from each day's cooks still to go in the freezer, and meals in other plans eating from them, for the same warnings.
+  const freezing = Array.from({ length: plan.days }, (_, day) => {
+    const goingIn = plan.entries.flatMap((e) => (e.dayIndex === day && e.frozen && e.frozen.frozenOn > todayDate ? [e.frozen] : []));
+    return {
+      servings: goingIn.reduce((sum, f) => sum + f.servings, 0),
+      mealsElsewhere: goingIn.reduce((sum, f) => sum + f.meals.filter((m) => m.planId !== plan.id).length, 0),
+    };
+  });
+
   return (
     <main className="mx-auto max-w-xl pb-6 md:max-w-none">
       <div className="px-3 pt-3 flex items-center gap-1 md:pt-6">
@@ -71,6 +80,7 @@ export default async function PlanPage({ params }: Props) {
           plan={{ id: plan.id, name: plan.name, startDate: plan.startDate, days: plan.days, people: plan.people }}
           mealsByDay={mealsByDay}
           leftoversElsewhere={leftoversElsewhere}
+          freezing={freezing}
           copyStart={addDays(planEnd(plan), 1)}
           today={todayDate}
         />

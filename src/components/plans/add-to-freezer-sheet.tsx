@@ -9,7 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Stepper } from "@/components/ui/stepper";
 import { useToast } from "@/components/ui/toast";
 import { cx } from "@/lib/cx";
-import { MAX_FROZEN } from "@/plans/freezer";
+import { MAX_FROZEN, earliestFrozen } from "@/plans/freezer";
 import { MIN_PORTIONS, formatPortions, servings } from "@/plans/plan";
 
 export type FreezerRecipe = { id: string; name: string; serves: number; category: Category };
@@ -43,7 +43,9 @@ export function AddToFreezerSheet({
   const [saving, startSaving] = useTransition();
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const found = (recipes ?? []).filter((r) => words.every((w) => r.name.toLowerCase().includes(w)));
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(frozenOn) && frozenOn <= today;
+  const earliest = earliestFrozen(today);
+  const tooEarly = frozenOn !== "" && frozenOn < earliest;
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(frozenOn) && frozenOn <= today && !tooEarly;
 
   function choose(next: FreezerRecipe) {
     setRecipe(next);
@@ -135,8 +137,8 @@ export function AddToFreezerSheet({
         />
         <label className="block">
           <span className="text-sm font-medium">Frozen on</span>
-          <input type="date" value={frozenOn} max={today} onChange={(e) => setFrozenOn(e.target.value)} className={cx(field, "h-12")} />
-          {!validDate && <span className="mt-1 block text-sm text-danger">Choose today or an earlier day</span>}
+          <input type="date" value={frozenOn} min={earliest} max={today} onChange={(e) => setFrozenOn(e.target.value)} className={cx(field, "h-12")} />
+          {!validDate && <span className="mt-1 block text-sm text-danger">{tooEarly ? "Check the year: that's over 5 years ago" : "Choose today or an earlier day"}</span>}
         </label>
       </div>
       <button

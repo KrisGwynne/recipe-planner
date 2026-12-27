@@ -723,6 +723,60 @@ describe("the freezer (PP-189)", () => {
     await waitFor(async () => expect(await listFreezer(h.a)).toEqual([]));
   });
 
+  it("says which meals will be cooked instead when a cook's frozen leftovers go with it (L)", async () => {
+    const item = (await freezeLeftovers(h.a, cook, 2))!;
+    const next = await createPlan(h.a, { ...thisWeek, name: "Next week", startDate: "2026-10-19" });
+    await addFromFreezer(h.a, next, { dayIndex: 0, slot: "dinner", itemId: item });
+    await openPlan(id);
+    fireEvent.click(within(dayCard(2)).getByRole("button", { name: /Lemony tuna/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(screen.getByRole("dialog", { name: "Remove Wed dinner?" })).toHaveTextContent(
+      "removes that too. Mon 19 dinner was planned from the freezer and will be cooked instead.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    // Deleting the plan, or cutting the day off, says so too.
+    const lost = "2 servings won't go in the freezer. 1 meal in another plan was planned from the freezer and will be cooked instead.";
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete plan" }));
+    expect(screen.getByRole("dialog", { name: 'Delete "This week"?' })).toHaveTextContent(`It has 1 meal planned. ${lost} The recipes stay`);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Edit/ }));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Fewer days" }));
+    expect(screen.getByRole("dialog", { name: "Edit plan" })).toHaveTextContent(`Wed 14 Oct has 1 meal planned. ${lost}`);
+  });
+
+  it("gives a cook its frozen leftovers back when Undo puts it back (B)", async () => {
+    const mon = (await addEntry(h.a, id, { dayIndex: 0, slot: "dinner", recipeId: tuna }))!;
+    const item = (await freezeLeftovers(h.a, mon, 2))!;
+    await openPlan(id);
+    fireEvent.click(within(dayCard(0)).getByRole("button", { name: /Lemony tuna/ }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    await waitFor(() => expect(screen.getByText("Removed from Mon dinner")).toBeInTheDocument());
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+    await waitFor(async () => {
+      expect((await getPlan(h.a, id))!.entries.find((e) => e.dayIndex === 0)?.frozen).toMatchObject({ itemId: item, servings: 2 });
+    });
+  });
+
+  it("explains why a start date that puts a meal before its batch isn't saved (K)", async () => {
+    const item = (await addToFreezer(h.a, { recipeId: tuna, servings: 2, frozenOn: "2026-10-10" }))!;
+    await addFromFreezer(h.a, id, { dayIndex: 0, slot: "dinner", itemId: item });
+    const state = await updatePlanAction({}, form({ ...thisWeek, planId: id, startDate: "2026-10-05" }));
+    expect(state.errors?.startDate).toMatch(/^A meal from the freezer would come before it's frozen/);
+  });
+
+  it("asks to check a mistyped year when adding by hand (J)", async () => {
+    await openFreezer();
+    fireEvent.click(screen.getByRole("button", { name: "Add to freezer" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Add to freezer" })).getByRole("button", { name: /Lemony tuna/ }));
+    fireEvent.change(screen.getByLabelText("Frozen on"), { target: { value: "0202-10-04" } });
+    expect(screen.getByText("Check the year: that's over 5 years ago")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add 4 servings" })).toBeDisabled();
+  });
+
   it("lists the freezer in the recipe picker, oldest first, the rest behind Show more (D)", async () => {
     await addToFreezer(h.a, { recipeId: tuna, servings: 4, frozenOn: "2026-09-21" });
     await addToFreezer(h.a, { recipeId: tuna, servings: 2, frozenOn: "2026-10-04" });

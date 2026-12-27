@@ -1,5 +1,5 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { MAX_LEFTOVER_DAYS } from "@/plans/leftovers";
 import { MAX_DAYS, SLOTS, type Slot } from "@/plans/plan";
@@ -75,6 +75,21 @@ function eatenFrom(f: string, { before, except }: { before?: string; except?: st
       ${before ? sql`and mp.start_date + m.day_index < ${before}::date` : sql``}
       ${except ? sql`and m.id <> ${sql.raw(except)}.id` : sql``}
   ), 0)::float8`;
+}
+
+/**
+ * Servings plan `id`'s meals before `today` ate from each freezer item
+ * (item_id, servings), as the plan is before the statement. Deleting those
+ * meals takes this off the item, or the servings would be back in the
+ * freezer. `where` narrows down the meals, `m`.
+ */
+export function eatenMeals(id: string, today: string, where: SQL = sql`true`) {
+  return sql`
+    select m.from_freezer as item_id, sum(mp.people * m.portions_per_person) as servings
+    from meal_plan_entries m join meal_plans mp on mp.id = m.plan_id
+    where m.plan_id = ${id} and m.from_freezer is not null and mp.start_date + m.day_index < ${today}::date and ${where}
+    group by m.from_freezer
+  `;
 }
 
 /** What's in freezer item `f` now: what went in, corrected by hand, less meals eaten before today. */

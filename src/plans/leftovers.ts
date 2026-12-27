@@ -21,8 +21,8 @@ export type LeftoversSource = { entryId: string; planId: string; date: string; s
 /** The freezer item a meal eats from (PP-189), and what it has that no meal is planned to eat. */
 export type FreezerSource = { itemId: string; frozenOn: string; free: number };
 
-/** A cook's leftovers frozen (PP-189): the freezer item and how many went in. */
-export type Frozen = { itemId: string; frozenOn: string; servings: number };
+/** A cook's leftovers frozen (PP-189): the freezer item, how many went in, and the meals planned from it in any plan. */
+export type Frozen = { itemId: string; frozenOn: string; servings: number; meals: LeftoversMeal[] };
 
 type Cook = {
   portionsPerPerson: number;

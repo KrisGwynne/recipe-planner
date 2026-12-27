@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, frozenLabel } from "./freezer";
+import { ago, earliestFrozen, frozenLabel } from "./freezer";
 
 describe("ago", () => {
   it("says how long ago, in days, weeks, months or years", () => {
@@ -11,6 +11,12 @@ describe("ago", () => {
     expect(ago("2026-09-21", today)).toBe("3 weeks ago");
     expect(ago("2026-08-01", today)).toBe("2 months ago");
     expect(ago("2025-10-01", today)).toBe("1 year ago");
+  });
+});
+
+describe("earliestFrozen", () => {
+  it("is 5 years back", () => {
+    expect(earliestFrozen("2026-10-12")).toBe("2021-10-13");
   });
 });
 

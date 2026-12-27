@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { RecipeView } from "@/components/recipe/recipe-view";
 import { categoryOf } from "@/components/ui/badge";
-import { getRecipeBySlug, getRecipeHousehold, listPlans, recipePlanUses, requireHousehold } from "@/data";
+import { getRecipeBySlug, getRecipeHousehold, listPlans, recipeFrozenServings, recipePlanUses, requireHousehold } from "@/data";
 import { defaultPlanName, defaultStartDate, mealName, plansToAddTo, today } from "@/plans/plan";
 import { browsingCategory } from "@/recipes/derive";
 import type { DietaryFlag } from "@/types/recipe";
@@ -39,7 +39,11 @@ export default async function RecipePage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const [row, plans] = await Promise.all([findRecipe(slug), listPlans(ctx)]);
   if (!row) notFound();
-  const [household, uses] = await Promise.all([getRecipeHousehold(ctx, row.id), recipePlanUses(ctx, row.id)]);
+  const [household, uses, frozen] = await Promise.all([
+    getRecipeHousehold(ctx, row.id),
+    recipePlanUses(ctx, row.id),
+    recipeFrozenServings(ctx, row.id),
+  ]);
   if (!household) notFound();
   const todayDate = today();
   const startDate = defaultStartDate(plans, todayDate);
@@ -53,6 +57,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
               recipe={row.data}
               recipeId={row.id}
               plans={uses.map((use) => ({ name: use.name, meals: use.meals.map((m) => mealName(use, m.dayIndex, m.slot)) }))}
+              frozen={frozen}
               freezer={{
                 id: row.id,
                 name: row.name,

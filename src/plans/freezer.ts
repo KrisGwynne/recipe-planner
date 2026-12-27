@@ -1,15 +1,19 @@
-import { addDays, formatDay, formatPortions } from "./plan";
+import { addDays, daysBetween, formatDay, formatPortions } from "./plan";
 
 // The freezer's rules and wording (PP-189, designs/leftovers.html F to K).
 
 /** Servings in the freezer go in halves, up to 50 a batch (the add sheet's stepper, design J). */
 export const MAX_FROZEN = 50;
 
+/** The earliest date something can have been frozen: 5 years ago, so a mistyped year (0202, 2006) is caught. */
+export function earliestFrozen(today: string): string {
+  return addDays(today, -5 * 365);
+}
+
 /** "today", "yesterday", "5 days ago", "1 week ago", "3 weeks ago", "2 months ago", "1 year ago". */
 export function ago(date: string, today: string): string {
-  let days = 0;
-  while (addDays(date, days) < today) days++;
-  if (days === 0) return "today";
+  const days = daysBetween(date, today);
+  if (days <= 0) return "today";
   if (days === 1) return "yesterday";
   if (days < 7) return `${days} days ago`;
   if (days < 56) return days < 14 ? "1 week ago" : `${Math.floor(days / 7)} weeks ago`;
