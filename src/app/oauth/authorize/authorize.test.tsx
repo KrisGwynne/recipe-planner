@@ -52,7 +52,7 @@ describe("the approval page", () => {
     render(await open({ scope: "read" }));
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.getByText("Delete anything")).toBeInTheDocument();
-    expect(screen.getByText(/goes to the company behind it/)).toBeInTheDocument();
+    expect(screen.getByText(/goes to the company behind the app/)).toBeInTheDocument();
   });
 
   it("says when it didn't work, and lets them try again", async () => {
