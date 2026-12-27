@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { mealPlanEntries, mealPlans, recipes } from "@/db/schema";
-import type { LeftoversMeal, LeftoversSource } from "@/plans/leftovers";
+import { MAX_LEFTOVER_DAYS, type LeftoversMeal, type LeftoversSource } from "@/plans/leftovers";
 import type { ProteinType } from "@/recipes/derive";
 import type { DietaryFlag } from "@/types/recipe";
 import { MAX_DAYS, MAX_PORTIONS, MIN_PORTIONS, SLOTS, planInput, portions, type PlanInput, type Slot } from "@/plans/plan";
@@ -41,6 +41,16 @@ function targetPosition(p: string, day: number, meal: Slot) {
   return sql`(${sql.raw(p)}.start_date + ${day}::int, array_position(array['breakfast','lunch','dinner','snack']::text[], ${meal}::text))`;
 }
 
+/** Entry `e`'s meal in the order of the day: breakfast, lunch, dinner, snack. */
+function slotOrder(e: string) {
+  return sql.raw(`array_position(array['breakfast','lunch','dinner','snack']::text[], ${e}.slot)`);
+}
+
+/** The target meal is soon enough after cook `c` (in plan `cp`) for its leftovers (MAX_LEFTOVER_DAYS). */
+function soonEnough(c: string, cp: string, p: string, day: number) {
+  return sql`${sql.raw(p)}.start_date + ${day}::int - (${sql.raw(cp)}.start_date + ${sql.raw(c)}.day_index) <= ${MAX_LEFTOVER_DAYS}::int`;
+}
+
 /** Servings planned as leftovers of cook `c`, leaving out entry `except` if given. */
 function plannedFrom(c: string, except?: string) {
   return sql`coalesce((
@@ -57,6 +67,24 @@ function leftSql(c: string, cp: string, r: string, except?: string) {
 /** The plan just before plan `p`: the latest one in the household starting earlier. */
 function previousPlan(p: string) {
   return sql`(select pp.id from meal_plans pp where pp.household_id = ${sql.raw(p)}.household_id and pp.start_date < ${sql.raw(p)}.start_date order by pp.start_date desc, pp.created_at desc limit 1)`;
+}
+
+/**
+ * Whether starting plan `id` on `startDate` with `days` days would put a
+ * leftovers meal at or before its cook, when they're in different plans (in
+ * the same plan they move together). Meals on days cut off don't count.
+ */
+function leftoversTooEarly(id: string, startDate: string, days: number) {
+  const start = (p: string) => sql`(case when ${sql.raw(p)}.id = ${id} then ${startDate}::date else ${sql.raw(p)}.start_date end)`;
+  return sql`exists (
+    select 1 from meal_plan_entries l
+    join meal_plans lp on lp.id = l.plan_id
+    join meal_plan_entries c on c.id = l.leftovers_of
+    join meal_plans cp on cp.id = c.plan_id
+    where l.plan_id <> c.plan_id
+      and ((l.plan_id = ${id} and l.day_index < ${days}) or (c.plan_id = ${id} and c.day_index < ${days}))
+      and (${start("cp")} + c.day_index, ${slotOrder("c")}) >= (${start("lp")} + l.day_index, ${slotOrder("l")})
+  )`;
 }
 
 const planColumns = {
@@ -240,13 +268,15 @@ export async function createPlan(ctx: HouseholdContext, input: PlanInput): Promi
 /**
  * Changes a plan's name, dates or people. Entries are stored by day number,
  * so a new start date moves them with it; fewer days removes the entries on
- * the days cut off (the edit sheet warns first). Null if there's no such plan.
+ * the days cut off (the edit sheet warns first). A start date that would put
+ * leftovers in one plan before their cook in another changes nothing and
+ * returns "leftovers-too-early". Null if there's no such plan.
  */
 export async function updatePlan(
   ctx: HouseholdContext,
   id: string,
   input: PlanInput,
-): Promise<{ removedEntries: number } | null> {
+): Promise<{ removedEntries: number } | "leftovers-too-early" | null> {
   if (!uuid.safeParse(id).success) return null;
   const { name, startDate, days, people } = planInput.parse(input);
   const result = await getDb().execute(sql`
@@ -254,16 +284,19 @@ export async function updatePlan(
       update meal_plans
       set name = ${name}, start_date = ${startDate}, days = ${days}, people = ${people}, updated_at = now()
       where id = ${id} and household_id = ${ctx.householdId}
+        and (start_date = ${startDate}::date or not ${leftoversTooEarly(id, startDate, days)})
       returning id, days
     ), removed as (
       delete from meal_plan_entries e using updated u
       where e.plan_id = u.id and e.day_index >= u.days
       returning e.id
     )
-    select (select count(*) from updated)::int as updated, (select count(*) from removed)::int as removed
+    select (select count(*) from updated)::int as updated, (select count(*) from removed)::int as removed,
+      exists (select 1 from meal_plans where id = ${id} and household_id = ${ctx.householdId}) as found
   `);
-  const [row] = rows<{ updated: number; removed: number }>(result);
-  return row.updated === 0 ? null : { removedEntries: row.removed };
+  const [row] = rows<{ updated: number; removed: number; found: boolean }>(result);
+  if (!row.found) return null;
+  return row.updated === 0 ? "leftovers-too-early" : { removedEntries: row.removed };
 }
 
 /** Deletes a plan and its entries. False if there's none (or it's another household's). */
@@ -402,7 +435,7 @@ export async function moveEntry(
 /**
  * Plans leftovers from a cook for a meal (leftovers design C and D): the cook
  * must be the household's, in this plan or the plan just before, earlier than
- * the meal, and not itself leftovers; and it must have enough left for the
+ * the meal by no more than MAX_LEFTOVER_DAYS, and not itself leftovers; and it must have enough left for the
  * plan's people × portions each. Portions each default to 1, or less when
  * fewer are left (½ at least). Returns the new entry's id, or null.
  */
@@ -429,6 +462,7 @@ export async function addLeftovers(
     where p.id = ${planId} and p.household_id = ${ctx.householdId} and ${day} < p.days
       and (cp.id = p.id or cp.id = ${previousPlan("p")})
       and ${sql.raw(position("c", "cp"))} < ${targetPosition("p", day, meal)}
+      and ${soonEnough("c", "cp", "p", day)}
       and x.amount >= ${MIN_PORTIONS}::float8 and x.amount <= ${MAX_PORTIONS}::float8
       and p.people * x.amount <= rest.left_over
     returning id
@@ -458,7 +492,8 @@ export type AvailableLeftovers = {
 
 /**
  * Cooks with leftovers still to plan before a meal (leftovers design D): in
- * this plan or the plan just before, with enough left for everyone to have
+ * this plan or the plan just before, no more than MAX_LEFTOVER_DAYS before
+ * the meal, with enough left for everyone to have
  * ½, oldest first.
  */
 export async function availableLeftovers(
@@ -479,6 +514,7 @@ export async function availableLeftovers(
     cross join lateral (select ${leftSql("c", "cp", "r")} as left_over) rest
     where p.id = ${planId} and p.household_id = ${ctx.householdId}
       and ${sql.raw(position("c", "cp"))} < ${targetPosition("p", day, meal)}
+      and ${soonEnough("c", "cp", "p", day)}
       and rest.left_over >= p.people * ${MIN_PORTIONS}::float8
     order by ${sql.raw(position("c", "cp"))}, c.created_at
   `);

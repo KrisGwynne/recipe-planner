@@ -384,6 +384,36 @@ describe("leftovers (PP-180)", () => {
     expect((await getPlan(h.a, next))?.entries).toEqual([]);
   });
 
+  it("doesn't let a new start date put leftovers before their cook in another plan", async () => {
+    const next = await createPlan(h.a, { ...thisWeek, name: "Next", startDate: "2026-10-19" });
+    const late = (await addEntry(h.a, plan, { dayIndex: 6, slot: "dinner", recipeId: tuna }))!;
+    const meal = (await addLeftovers(h.a, next, { dayIndex: 0, slot: "lunch", cookId: late }))!;
+
+    // The cook's plan later, or the leftovers' plan earlier: Sun 18 dinner would be after Sun 18 lunch.
+    expect(await updatePlan(h.a, plan, { ...thisWeek, name: "Moved", startDate: "2026-10-13" })).toBe("leftovers-too-early");
+    expect(await updatePlan(h.a, next, { ...thisWeek, startDate: "2026-10-18" })).toBe("leftovers-too-early");
+    expect(await getPlan(h.a, plan)).toMatchObject({ name: "This week", startDate: "2026-10-12" });
+    // Still in order: fine. So is anything else about the plan, and cutting the cook off.
+    expect(await updatePlan(h.a, next, { ...thisWeek, startDate: "2026-10-20" })).toEqual({ removedEntries: 0 });
+    expect(await updatePlan(h.a, plan, { ...thisWeek, name: "Renamed" })).toEqual({ removedEntries: 0 });
+    expect((await getPlan(h.a, next))!.entries.map((e) => e.id)).toEqual([meal]);
+    expect(await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-11-09", days: 6 })).toEqual({ removedEntries: 1 });
+  });
+
+  it("moves leftovers and their cook together when the plan they share starts later", async () => {
+    await addLeftovers(h.a, plan, { dayIndex: 2, slot: "lunch", cookId: cook });
+    expect(await updatePlan(h.a, plan, { ...thisWeek, startDate: "2026-11-09" })).toEqual({ removedEntries: 0 });
+  });
+
+  it("only comes from a cook up to 14 days before", async () => {
+    // Mon 12 Oct's plan is the one just before, after a gap: Mon 26 is 14 days on, Tue 27 is 15.
+    const later = await createPlan(h.a, { ...thisWeek, name: "Later", startDate: "2026-10-26" });
+    expect(await availableLeftovers(h.a, later, { dayIndex: 0, slot: "dinner" })).toHaveLength(1);
+    expect(await availableLeftovers(h.a, later, { dayIndex: 1, slot: "breakfast" })).toEqual([]);
+    expect(await addLeftovers(h.a, later, { dayIndex: 1, slot: "breakfast", cookId: cook })).toBeNull();
+    expect(await addLeftovers(h.a, later, { dayIndex: 0, slot: "dinner", cookId: cook })).not.toBeNull();
+  });
+
   it("copies leftovers meals with their cooks, but not ones from the plan before", async () => {
     const before = await createPlan(h.a, { ...thisWeek, startDate: "2026-10-05" });
     const old = (await addEntry(h.a, before, { dayIndex: 6, slot: "dinner", recipeId: tuna }))!;

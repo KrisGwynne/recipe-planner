@@ -76,9 +76,12 @@ export async function updatePlanAction(_previous: PlanFormState, formData: FormD
   const { input, state } = parse(formData);
   if (state) return state;
   const id = String(formData.get("planId"));
-  if (!(await updatePlan(ctx, id, input))) return gone;
-  revalidatePath("/plans");
-  revalidatePath(`/plans/${id}`);
+  const updated = await updatePlan(ctx, id, input);
+  if (!updated) return gone;
+  if (updated === "leftovers-too-early") {
+    return { errors: { startDate: "Leftovers would come before the meal they're from. Move or remove them, or choose another date." } };
+  }
+  changed();
   return { saved: true };
 }
 
