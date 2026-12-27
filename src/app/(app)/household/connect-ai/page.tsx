@@ -54,7 +54,17 @@ export default async function ConnectAiPage() {
             <ol className="mt-2 space-y-3">
               <Step n={1} title="Add a custom connector">
                 <p className="mt-1 text-sm text-ink-muted">
-                  In Claude&apos;s settings, open Connectors and add a custom connector with this address:
+                  On{" "}
+                  <a
+                    href="https://claude.ai/customize/connectors"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Claude&apos;s Connectors page
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  , press Add, then Add custom connector, and give it this address:
                 </p>
                 <p className="mt-3 rounded-control bg-surface-2 px-3 py-2.5 font-mono text-sm break-all select-all">{address}</p>
                 <CopyButton
@@ -65,7 +75,7 @@ export default async function ConnectAiPage() {
               </Step>
               <Step n={2} title="Say yes here">
                 <p className="mt-1 text-sm text-ink-muted">
-                  Press Connect in Claude. It brings you back here to choose what Claude can do.
+                  If Claude shows Connect, press it. It brings you back here to choose what Claude can do.
                 </p>
               </Step>
               <Step n={3} title="Send it a recipe">
@@ -95,7 +105,7 @@ export default async function ConnectAiPage() {
               <p className="mt-4 border-t border-line pt-4 text-ink-muted">
                 What it reads goes to the company behind your AI app, under its terms. Removing a connection stops it reading more, but
                 doesn&apos;t delete what it already has.{" "}
-                <Link href="/privacy" className="text-primary font-semibold hover:underline">
+                <Link href="/privacy#connect-ai" className="text-primary font-semibold hover:underline">
                   Privacy policy
                 </Link>
               </p>

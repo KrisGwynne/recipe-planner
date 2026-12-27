@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 // with what the app really stores.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy">
+    <LegalPage title="Privacy policy" updated="27 December 2026">
       <p className="mt-4">
         Recipe planner is a personal project run from the UK. This page says what it stores about you, who can see it, and
         how to delete it.
@@ -29,8 +29,13 @@ export default function PrivacyPage() {
             ratings, notes, cooking history and meal plans.
           </li>
           <li>
+            <b className="font-semibold">AI apps you connect:</b> each one&apos;s name, what you let it do, and when it was
+            connected and last used. Its keys are stored only in a scrambled form.
+          </li>
+          <li>
             <b className="font-semibold">To keep it working:</b> a sign-in cookie (it lasts 30 days), how many recipes
-            you&apos;ve imported in the last hour (to stop the app being flooded), and the name of the household you last
+            you&apos;ve imported and requests your AI apps have made in the last hour, and how many you&apos;ve connected in
+            the last day (to stop the app being flooded), and the name of the household you last
             left, to tell you you&apos;re no longer in it.
           </li>
           <li>
@@ -43,9 +48,38 @@ export default function PrivacyPage() {
       <Section title="Who can see it">
         <p className="mt-2">
           The people in your household see its recipes, plans and notes, and each other&apos;s names, email addresses and
-          photos. Nobody outside your household does. Nothing is sold or shared, and there are no adverts, analytics or
-          trackers.
+          photos. Nobody outside your household does, unless someone in it connects an AI app (see below). Nothing is sold,
+          and there are no adverts, analytics or trackers.
         </p>
+      </Section>
+
+      <Section title="Connecting an AI app" id="connect-ai">
+        <p className="mt-2">
+          Nothing goes to an AI company unless you, or someone else in your household, connects an AI app such as Claude.
+        </p>
+        <Points>
+          <li>
+            <b className="font-semibold">What it can read:</b> every recipe in the household, whoever added it, with its
+            favourite, rating and when it was last cooked.
+          </li>
+          <li>
+            <b className="font-semibold">What it can change:</b> it can add recipes and replace ones you have, if the person
+            connecting it allows that. It can&apos;t delete anything.
+          </li>
+          <li>
+            <b className="font-semibold">What it never sees:</b> notes, meal plans, the freezer, who&apos;s in your household,
+            or anyone&apos;s name or email address.
+          </li>
+          <li>
+            <b className="font-semibold">Who gets it:</b> the company behind the app, such as Anthropic for Claude, under its
+            own terms and privacy policy.
+          </li>
+          <li>
+            <b className="font-semibold">Stopping:</b> remove it on the Household tab, under Connect your AI, and it can read
+            nothing more. What it has already read stays with that company, so delete it there too. Each person sees and
+            removes only their own connections.
+          </li>
+        </Points>
       </Section>
 
       <Section title="Where it's kept">
@@ -57,7 +91,9 @@ export default function PrivacyPage() {
 
       <Section title="How long it's kept">
         <p className="mt-2">
-          Until you delete it. Sign-ins end after 30 days without use, and the import count after an hour. There are no
+          Until you delete it. Sign-ins end after 30 days without use, and the counts of imports, requests and connections start
+          again after an hour or a day. A connected AI app stops working after 90 days without use, and a key after a year.
+          There are no
           backups, so anything deleted is gone for good.
         </p>
       </Section>
@@ -70,12 +106,12 @@ export default function PrivacyPage() {
             one.
           </li>
           <li>
-            <b className="font-semibold">Delete my account</b> deletes your Google details, sign-ins and membership. Recipes,
+            <b className="font-semibold">Delete my account</b> deletes your Google details, sign-ins, membership and connected AI apps. Recipes,
             notes and plans you added to a shared household stay with it, without your name.
           </li>
           <li>
-            <b className="font-semibold">Delete household</b> (owners) deletes its recipes, plans, notes and invite links for
-            everyone.
+            <b className="font-semibold">Delete household</b> (owners) deletes its recipes, plans, notes, invite links and connected AI
+            apps for everyone.
           </li>
         </Points>
       </Section>

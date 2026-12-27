@@ -113,7 +113,8 @@ function CreateKeySheet({ nameMax, onClose }: { nameMax: number; onClose: () => 
 
   if (key) {
     return (
-      <Sheet title="Copy your key now" onClose={onClose}>
+      // Closing it by accident would lose the key, so only Done does.
+      <Sheet key="created" title="Copy your key now" onClose={null}>
         <p className="text-ink-muted">
           This is the only time you&apos;ll see it. Paste it into your app, and don&apos;t share it: anyone who has it can do what your
           app can.
@@ -128,7 +129,8 @@ function CreateKeySheet({ nameMax, onClose }: { nameMax: number; onClose: () => 
   }
 
   return (
-    <Sheet title="Create a key" onClose={onClose}>
+    // Not while it's being made: that would leave a key nobody has seen.
+    <Sheet title="Create a key" onClose={busy ? null : onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

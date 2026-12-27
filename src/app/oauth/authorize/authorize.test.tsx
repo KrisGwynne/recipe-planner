@@ -51,6 +51,8 @@ describe("the approval page", () => {
   it("has no switch when the app only asked to read", async () => {
     render(await open({ scope: "read" }));
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.getByText("Delete anything")).toBeInTheDocument();
+    expect(screen.getByText(/goes to the company behind it/)).toBeInTheDocument();
   });
 
   it("says when it didn't work, and lets them try again", async () => {

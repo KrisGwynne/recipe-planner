@@ -109,6 +109,26 @@ describe("creating a key", () => {
     expect(screen.queryByText("rp_secret")).not.toBeInTheDocument();
   });
 
+  it("can't be closed by accident while the key is being made or shown", async () => {
+    let made!: (result: { key: string }) => void;
+    mocks.createKeyAction.mockReturnValue(new Promise((resolve) => (made = resolve)));
+    await show();
+    await click("Create a key");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Script" } });
+    await click("Create key");
+    const stays = () => {
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    };
+    stays();
+    await act(async () => made({ key: "rp_secret" }));
+    expect(screen.getByRole("dialog", { name: "Copy your key now" })).toHaveFocus();
+    stays();
+    await click("Done");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("shows why it couldn't", async () => {
     mocks.createKeyAction.mockResolvedValue({ error: "Not today" });
     await show();
