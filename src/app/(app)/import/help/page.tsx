@@ -36,8 +36,19 @@ export default async function HelpPage({ searchParams }: Props) {
         The app doesn&apos;t read photos. A Claude.ai project does: set it up once, then send it a photo of any recipe
         and it gives you a file to import.
       </p>
+      <Link
+        href="/household/connect-ai"
+        className="mt-5 max-w-2xl rounded-card bg-primary-soft p-4 flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <Icon name="plug" className="size-6 shrink-0 text-primary" />
+        <span className="flex-1">
+          <span className="block font-semibold">Quicker: connect Claude</span>
+          <span className="block text-sm text-ink-muted">It adds recipes for you, with no project to set up and no files.</span>
+        </span>
+        <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />
+      </Link>
 
-      <div className="mt-6 grid gap-7 lg:grid-cols-2 lg:gap-8 lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-2 lg:gap-8 lg:items-start">
         <section aria-labelledby="set-up">
           <div className="flex items-baseline justify-between">
             <SectionLabel>

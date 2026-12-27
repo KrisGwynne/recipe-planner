@@ -2,6 +2,8 @@
 
 The app never reads photos itself: a Claude.ai project turns a photo of a recipe into a JSON file, and the app imports that file (Import tab). This folder holds what the project needs (PP-175).
 
+There's a quicker way that needs no project or files: connect Claude to the app (Household → Connect your AI), and it adds recipes itself.
+
 ## Set it up (once)
 
 1. In Claude.ai, create a project called "Recipe planner".

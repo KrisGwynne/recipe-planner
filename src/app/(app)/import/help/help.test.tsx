@@ -22,6 +22,8 @@ describe("help: turning a photo into a recipe file (PP-179)", () => {
     await renderHelp();
     expect(screen.getByRole("heading", { level: 1, name: "Turn a photo into a recipe file" })).toBeInTheDocument();
 
+    expect(screen.getByRole("link", { name: /Quicker: connect Claude/ })).toHaveAttribute("href", "/household/connect-ai");
+
     const setUp = screen.getByRole("region", { name: "Set up once" });
     expect(within(setUp).getByText(/Easiest on a computer/)).toBeInTheDocument();
     expect(within(setUp).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([

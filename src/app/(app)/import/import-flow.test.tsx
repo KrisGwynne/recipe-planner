@@ -67,6 +67,7 @@ describe("import flow", () => {
     expect(screen.getByRole("button", { name: /Choose recipe files/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check recipe" })).toBeDisabled();
     expect(screen.getByRole("link", { name: /New here\?/ })).toHaveAttribute("href", "/import/help");
+    expect(screen.getByRole("link", { name: /Skip the files/ })).toHaveAttribute("href", "/household/connect-ai");
   });
 
   it("reviews a mixed batch, then imports the ticked ones (B, F)", async () => {

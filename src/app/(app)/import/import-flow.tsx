@@ -277,17 +277,29 @@ function Start({
         {busy ? "Checking…" : "Check recipe"}
       </button>
       {error}
-      <Link
-        href="/import/help"
-        className="mt-6 flex items-center justify-between gap-3 rounded-control bg-surface-2 hover:bg-line/40 px-4 py-3 text-sm focus-visible:outline-2 focus-visible:outline-primary"
-      >
-        <span>
-          <span className="font-semibold">New here?</span>{" "}
-          <span className="text-ink-muted">How to turn a photo into a recipe file</span>
-        </span>
-        <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />
-      </Link>
+      <div className="mt-6 overflow-hidden rounded-control bg-surface-2 divide-y divide-line text-sm">
+        <HelpRow href="/household/connect-ai" title="Skip the files.">
+          Connect Claude and it adds recipes for you
+        </HelpRow>
+        <HelpRow href="/import/help" title="New here?">
+          How to turn a photo into a recipe file
+        </HelpRow>
+      </div>
     </main>
+  );
+}
+
+function HelpRow({ href, title, children }: { href: string; title: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between gap-3 hover:bg-line/40 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+    >
+      <span>
+        <span className="font-semibold">{title}</span> <span className="text-ink-muted">{children}</span>
+      </span>
+      <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />
+    </Link>
   );
 }
 

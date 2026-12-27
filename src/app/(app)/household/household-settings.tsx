@@ -159,7 +159,7 @@ export function HouseholdSettings({
     );
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 max-w-5xl">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 max-w-5xl">
       {/* The household and its people */}
       <div>
         {owner ? (
