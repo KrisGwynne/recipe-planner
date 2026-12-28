@@ -611,3 +611,27 @@ Claude's own way of passing files to connectors only works for ones in its direc
 **The privacy policy** covers photos: what's kept, who sees them, where, that the location is removed, and that they're not in the recipe download.
 
 **Security review** (2026-12-28) of everything photos add. Checked with a production build against stand-ins for the database and the store: another household gets the same 404 as for no photo, someone signed out goes to sign-in, and deleting a recipe leaves no files. Fixed along the way: a preview could have deleted production's files, and the photo's own Content-Security-Policy was overwritten by the app's, so it was removed. What stops a file being run as a page is that it's always sent as WebP or JPEG, with `nosniff`.
+
+## 2026-12-28: shopping list (PP-187)
+
+**Kris asked Claude to review and approve the design and its questions** (2026-12-28), so everything here is Claude's and open to change. Design: `designs/src/shopping.html`.
+
+**Each plan has one shopping list**, opened from the plan (`/plans/<id>/shopping`). It isn't a tab, and it isn't stored: it's worked out from the plan's recipes each time, so it always follows the plan. Only ticks are saved, shared by the household.
+
+**It buys what's cooked.** Each cook adds its whole recipe, since that's what a cook makes (2026-10-18); leftovers meals and meals from the freezer add nothing. When the meal, its leftovers and what's frozen come to more than the recipe serves, the amounts go up to cover it, in whole servings.
+
+**Ingredients are only added together when they're surely the same thing**, because buying the wrong thing is worse than reading one more line. They need the same section and the same name, ignoring capitals, accents, hyphens, plurals and a short list of words and spellings that make no difference ("fresh" in fruit and veg, "tinned" in tins and jars, "dried" oregano, "ground" cumin, veg stock). Chopped and plum tomatoes, or jarred and tinned chickpeas, stay on two lines, sorted next to each other. Tapping an item's arrow shows each recipe's own name and amount for it.
+
+- **Amounts add up where units convert** (g and kg, ml and l, tsp and tbsp); otherwise both are shown ("1 bunch + 15 g"). Cans keep their weight when every recipe gives one ("3 cans (1.2 kg)").
+- **Things bought whole are rounded up** after adding: half a lemon is one lemon, and two halves are still one.
+- **Tap water is left out**, which some recipes list.
+
+**Sections go round the supermarket**, fruit and veg first and frozen last. After them, **Check the cupboard** has the spices, oils, sauces, tins, dry goods and drinks needed only by the spoonful (6 tbsp at most) or with no amount. They're probably in already, but leaving them out would mean finding out while cooking.
+
+**Needing more of something unticks it**, with an amber note of what was ticked ("More needed: you ticked 700 g"). Needing less doesn't.
+
+**Ticks show straight away and come off with a message if they can't be saved.** Everyone else's ticks arrive when you tick something or come back to the page; there's no constant checking, which would keep the database awake.
+
+**Left for later:** adding your own items (milk, washing-up liquid), and ticking with no signal. AI apps can't see the list, like the rest of meal plans.
+
+**How it works.** The rules are in `src/plans/shopping.ts`, and `src/data/shopping.ts` reads what the plan cooks and the ticks. `shopping_ticks` (migration 0015, additive) holds a plan, an item's key (section and plain name) and the amounts it was ticked at. It's deleted with the plan. Changing the naming rules changes keys, so ticks on affected items are lost, nothing more.

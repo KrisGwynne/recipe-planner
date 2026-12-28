@@ -7,3 +7,4 @@ export * from "./recipe-household";
 export * from "./limits";
 export * from "./connections";
 export * from "./recipe-photos";
+export * from "./shopping";

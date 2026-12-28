@@ -9,8 +9,10 @@ import {
   addLeftovers,
   addToFreezer,
   createPlan,
+  deletePlan,
   freezeLeftovers,
   getPlan,
+  getShoppingList,
   listFreezer,
   listPlans,
   saveRecipe,
@@ -58,6 +60,7 @@ const { default: PlansPage } = await import("./page");
 const { default: PlanPage } = await import("./[id]/page");
 const { default: AddRecipePage } = await import("./[id]/add/page");
 const { default: NutritionPage } = await import("./[id]/nutrition/page");
+const { default: ShoppingListPage } = await import("./[id]/shopping/page");
 const { default: FreezerPage } = await import("./freezer/page");
 const { default: RecipePage } = await import("../recipes/[slug]/page");
 const {
@@ -69,6 +72,7 @@ const {
   planGridAction,
   removeEntryAction,
   setPortionsAction,
+  setShoppingTickAction,
   updatePlanAction,
 } = await import("./actions");
 
@@ -885,6 +889,94 @@ describe("the freezer (PP-189)", () => {
     await addToFreezer(h.b, { recipeId: bRecipe, servings: 3, frozenOn: "2026-10-04" });
     await openFreezer();
     expect(screen.getByText("Nothing in the freezer")).toBeInTheDocument();
+  });
+});
+
+describe("shopping list (PP-187)", () => {
+  const page = async (id: string) => <ToastProvider>{await ShoppingListPage({ params: Promise.resolve({ id }) })}</ToastProvider>;
+  let plan: string;
+
+  beforeEach(async () => {
+    plan = await createPlan(h.a, thisWeek);
+    await addEntry(h.a, plan, { dayIndex: 0, slot: "dinner", recipeId: tuna });
+  });
+
+  it("opens from a plan with something in it (A)", async () => {
+    const { unmount } = await openPlan(plan);
+    // One in the page on phones, one in the header on wide screens.
+    for (const link of screen.getAllByRole("link", { name: "Shopping list" })) expect(link).toHaveAttribute("href", `/plans/${plan}/shopping`);
+    unmount();
+    await openPlan(await createPlan(h.a, { ...thisWeek, name: "Empty" }));
+    expect(screen.queryByRole("link", { name: "Shopping list" })).not.toBeInTheDocument();
+  });
+
+  it("lists sections in order, with amounts added up and how many are left (B)", async () => {
+    const noodles = (await saveRecipe(h.a, tofoo)).id;
+    await addEntry(h.a, plan, { dayIndex: 1, slot: "dinner", recipeId: noodles });
+    await addEntry(h.a, plan, { dayIndex: 2, slot: "dinner", recipeId: tuna });
+    render(await page(plan));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h2) => h2.textContent)).toEqual([
+      "Fruit & veg", "Dairy & eggs", "Chilled", "Tins & jars", "Dried goods", "Check the cupboard",
+    ]);
+    const veg = screen.getByRole("region", { name: "Fruit & veg" });
+    expect(within(veg).getByRole("checkbox", { name: /^Cherry tomatoes 1.kg/ })).not.toBeChecked();
+    expect(within(veg).getByText("5 to get")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Check the cupboard" })).getByRole("checkbox", { name: /^Olive oil 4.tbsp/ })).toBeInTheDocument();
+  });
+
+  it("ticks something straight away and saves it for the household (C)", async () => {
+    const view = render(await page(plan));
+    const mascarpone = () => screen.getByRole("checkbox", { name: /^Mascarpone/ });
+    fireEvent.click(mascarpone());
+    expect(mascarpone()).toBeChecked();
+    expect(screen.getByText(/^1 of 11 ticked$/)).toBeInTheDocument();
+    await waitFor(async () => expect((await getShoppingList(h.aMember, plan))!.sections.flatMap((s) => s.items).filter((i) => i.ticked)).toHaveLength(1));
+    view.rerender(await page(plan));
+    expect(mascarpone()).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Parmesan/ }));
+    expect(within(screen.getByRole("region", { name: "Dairy & eggs" })).getByText("Done")).toBeInTheDocument();
+  });
+
+  it("unticks something when the plan needs more of it, saying what was ticked (C)", async () => {
+    await setShoppingTickAction(plan, "dairy-eggs:parmesan", { g: 30 });
+    await addEntry(h.a, plan, { dayIndex: 2, slot: "dinner", recipeId: tuna });
+    render(await page(plan));
+    expect(screen.getByRole("checkbox", { name: /^Parmesan 60.g/ })).not.toBeChecked();
+    expect(screen.getByText(/^More needed: you ticked 30/)).toBeInTheDocument();
+  });
+
+  it("takes a tick off again when it can't be saved (F)", async () => {
+    render(await page(plan));
+    await deletePlan(h.a, plan);
+    const parmesan = screen.getByRole("checkbox", { name: /^Parmesan/ });
+    fireEvent.click(parmesan);
+    expect(await screen.findByText("Couldn't save that. Check your signal and try again.")).toBeInTheDocument();
+    await waitFor(() => expect(parmesan).not.toBeChecked());
+  });
+
+  it("says what an item is for, opening the recipe at the servings bought (D)", async () => {
+    await addEntry(h.a, plan, { dayIndex: 3, slot: "lunch", recipeId: tuna, portionsPerPerson: 3 });
+    render(await page(plan));
+    fireEvent.click(screen.getByRole("button", { name: "Cherry tomatoes: what it's for" }));
+    const sheet = screen.getByRole("dialog", { name: "Cherry tomatoes" });
+    // 500 g for 4, and 750 g for 6.
+    expect(within(sheet).getByText(/^1.25.kg, for 2 meals$/)).toBeInTheDocument();
+    const links = within(sheet).getAllByRole("link");
+    expect(links[0]).toHaveTextContent(/Mon 12 Oct dinner · makes 4.*500.g/);
+    expect(links[1]).toHaveTextContent(/Thu 15 Oct lunch · makes 6.*in step 3 \(for 4\).*750.g/);
+    expect(links[1]).toHaveAttribute("href", "/recipes/lemony-tuna-tomato-caper-pasta?servings=6");
+  });
+
+  it("has nothing to buy for an empty plan (E)", async () => {
+    render(await page(await createPlan(h.a, { ...thisWeek, name: "Empty" })));
+    expect(screen.getByText("Nothing to buy yet")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Back to the plan" })).toHaveLength(2);
+  });
+
+  it("is a 404 for another household's plan", async () => {
+    const theirs = await createPlan(h.b, thisWeek);
+    await expect(ShoppingListPage({ params: Promise.resolve({ id: theirs }) })).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(await setShoppingTickAction(theirs, "dairy-eggs:parmesan", { g: 30 })).toBe(false);
   });
 });
 
