@@ -635,3 +635,10 @@ Claude's own way of passing files to connectors only works for ones in its direc
 **Left for later:** adding your own items (milk, washing-up liquid), and ticking with no signal. AI apps can't see the list, like the rest of meal plans.
 
 **How it works.** The rules are in `src/plans/shopping.ts`, and `src/data/shopping.ts` reads what the plan cooks and the ticks. `shopping_ticks` (migration 0015, additive) holds a plan, an item's key (section and plain name) and the amounts it was ticked at. It's deleted with the plan. Changing the naming rules changes keys, so ticks on affected items are lost, nothing more.
+
+## 2026-12-28: opening a recipe's photo (PP-377)
+
+**Tapping the photo on a recipe's page opens the whole of it**, uncropped, over the page (design screens P to R in `designs/src/photos.html`; Kris approved every recommendation). It's dark in both themes. Library cards don't change: tapping one opens the recipe.
+
+- **Zooming is the phone's own pinch**, nothing hints that the photo opens, and Change and Remove stay in the ⋯ menu.
+- **Back closes it**, since that's what people press on a phone. Opening it adds a step to the browser's history, and every way of closing it takes that step away again.

@@ -10,7 +10,16 @@
 
 :root {
   color-scheme: light dark;
+}
 
+/*
+ * Set again on `scheme-dark`, the class for something that's dark in both
+ * themes, such as an opened photo. The app's build turns light-dark() into
+ * variables that are settled where the token is set, so inheriting them from
+ * :root would give the page's colours.
+ */
+:root,
+.scheme-dark {
   /* Surfaces and text */
   --bg: light-dark(#fbf8f3, #171411);
   --surface: light-dark(#ffffff, #211d19);

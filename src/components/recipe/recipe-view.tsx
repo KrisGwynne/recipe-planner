@@ -90,7 +90,7 @@ export function RecipeView({
     };
   }, []);
 
-  // The top bar is see-through while the photo is behind it.
+  // The top bar is see-through while the photo is behind it, and taps between its buttons reach the photo.
   useEffect(() => {
     if (!hasPhoto || !hero.current || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => setPastPhoto(!entry.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
@@ -134,9 +134,9 @@ export function RecipeView({
     <div className={cx("mx-auto max-w-2xl", hasPhoto && "md:pt-5")}>
       <div
         data-over-photo={overPhoto || undefined}
-        className={cx("group/bar sticky top-0 z-30", !overPhoto && "bg-bg/95 backdrop-blur")}
+        className={cx("group/bar sticky top-0 z-30", overPhoto ? "pointer-events-none" : "bg-bg/95 backdrop-blur")}
       >
-        <div className={cx("px-3 pt-3 flex items-center", overPhoto ? "gap-2 md:px-8" : "gap-1")}>
+        <div className={cx("px-3 pt-3 flex items-center", overPhoto ? "gap-2 md:px-8 [&_button]:pointer-events-auto" : "gap-1")}>
           {header}
         </div>
         <p
