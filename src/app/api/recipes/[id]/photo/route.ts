@@ -5,8 +5,8 @@ import { PHOTO_FORMAT_TYPES } from "@/photos/photo";
  * A recipe's photo (PP-373), for its household only: the files are private,
  * so this is the only way to one. `?size=small` is the one for cards. `v` is
  * the photo's version: while it's the recipe's current one the browser may
- * keep the photo, since a new photo gets a new version. The other headers make sure
- * it's only ever shown as a picture, never run as a page.
+ * keep the photo, since a new photo gets a new version. Its type is one of our two and
+ * nosniff holds browsers to it, so it's never run as a page.
  */
 export async function GET(request: Request, { params }: RouteContext<"/api/recipes/[id]/photo">) {
   const { ctx } = await requireHousehold();
@@ -20,7 +20,6 @@ export async function GET(request: Request, { params }: RouteContext<"/api/recip
       "Content-Type": PHOTO_FORMAT_TYPES[photo.format],
       "Cache-Control": query.get("v") === photo.version ? "private, max-age=31536000, immutable" : "private, no-cache",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
       "Cross-Origin-Resource-Policy": "same-origin",
     },
   });

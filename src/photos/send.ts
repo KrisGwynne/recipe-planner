@@ -20,6 +20,7 @@ export async function sendPhoto(
   let timer = setTimeout(() => stalled.abort(), STALLED_MS);
   const total = files.full.size + files.small.size;
   const sent = { full: 0, small: 0 };
+  let finished = false;
 
   const send = (size: PhotoSize) =>
     put(to[size].pathname, files[size], {
@@ -28,6 +29,8 @@ export async function sendPhoto(
       contentType: PHOTO_FORMAT_TYPES[format],
       abortSignal: AbortSignal.any([signal, stalled.signal]),
       onUploadProgress: ({ loaded }) => {
+        // The Blob client holds some of these back and can send one after it has finished.
+        if (finished) return;
         clearTimeout(timer);
         timer = setTimeout(() => stalled.abort(), STALLED_MS);
         sent[size] = Math.min(loaded, files[size].size);
@@ -37,6 +40,7 @@ export async function sendPhoto(
   try {
     await Promise.all([send("full"), send("small").catch(() => null)]);
   } finally {
+    finished = true;
     clearTimeout(timer);
   }
 }

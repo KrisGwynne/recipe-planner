@@ -16,7 +16,7 @@ export function PhotoThumb({ src, className }: { src: string; className: string 
   const [failed, setFailed] = useState<string | null>(null);
   if (failed === src) return null;
   return (
-    <span className={cx("relative shrink-0 overflow-hidden bg-surface-2", className)}>
+    <span data-photo className={cx("block relative shrink-0 overflow-hidden bg-surface-2", className)}>
       {/* Already the right size, and private: Next's image service couldn't load it. */}
       <Image src={src} alt="" fill unoptimized className="object-cover" onError={() => setFailed(src)} />
     </span>

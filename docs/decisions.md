@@ -572,3 +572,36 @@ The holiday planner's findings, checked here:
 - **A new field breaking connected apps (PP-351):** the published answers allow extra fields.
 
 **The Claude project stays**, for anyone who'd rather use files. Import and the help page point to connecting first.
+
+## 2026-12-28: recipe photos (PP-371)
+
+**A recipe can have one photo of the dish** (design PP-372, `designs/src/photos.html`; Kris approved every recommendation). This replaces "No photos or other files are stored" (handover section 4) and the foundations' "No photos". What was chosen is in the design's Decisions section.
+
+**The holiday planner's way of storing them** (PP-373): private files in Vercel Blob, drawn again by the browser and sent straight to the store, and loaded only through the app, which checks the household (`/api/recipes/<id>/photo`). New dependencies: `@vercel/blob` (2.9, the line the holiday planner uses; 3.0 was days old) and `sharp`, which redraws photos from AI apps. Different from the holiday planner:
+
+- **The server names the files**, and the database keeps only a version and a format, never an address. So there's no address from a browser to check, and nothing outside a recipe's own folder can be saved, shown or deleted.
+- **A photo the browser can't redraw is refused.** The holiday planner sends the original, but that could hold where it was taken, which the privacy policy says is removed.
+- **Two sizes**, 640 and 1600 pixels on the longest side, since these are shown smaller than the holiday planner's covers.
+- **Each environment has its own folder.** Previews share production's store and start from a copy of its database, so without this, deleting a recipe on a preview would delete production's photo. A preview can show production's photos but never change them.
+
+**Files are deleted with whatever they belong to**, by the data layer, so no page can forget: changing or removing a photo, or deleting the recipe, the household, or the account of the only person in it. If the store can't be reached the person's change still happens; a leftover file can't be opened by anyone, and is tidied the next time that recipe's photo changes. Files from uploads that were never finished are tidied the same way, after an hour.
+
+**Without a store the app has no photos and says nothing about them**, so it can be deployed before `BLOB_READ_WRITE_TOKEN` is set.
+
+**The browser may connect to `https://vercel.com/api/blob/`** as well as this site (Content-Security-Policy), to send photos. Only that path.
+
+**100 photos an hour each**, added by hand or by their AI apps.
+
+**AI apps** (PP-375) get one new tool, `add_recipe_photo`, covered by the existing "add and update recipes" permission. Apps that already have it can use the tool without connecting again. It only ever adds a photo to a recipe with none, and no tool shows photos or says whether a recipe has one until the app tries to add one. Three ways, in order:
+
+- **A picture's web address**, which our server fetches. The address could have been planted in a recipe, so it's treated as hostile: https only, on the usual port, never a numeric address, and only to a public internet address, checked on the connection itself and again for each redirect. 10 MB and 15 seconds at most. The app isn't told why a connection failed, since that would say what our server can reach.
+- **The file itself**, sent to `/api/recipe-photo` with a secret that works once, for one recipe, for 15 minutes. The secret isn't the app's own key, so it's safe in a command the app runs, and it stops working if the person leaves the household. It goes in a header, not the address, to stay out of logs. Up to 4 MB, because Vercel refuses more. **Not tried with Claude yet**: its sandbox may not be allowed to reach us. Kris tries it on production (PP-376); until then the connect page doesn't mention it.
+- **A link** (`/recipes/<id>?photo=add`) that opens the recipe with "Add a photo" highlighted.
+
+Claude's own way of passing files to connectors only works for ones in its directory, and ours is added by address.
+
+**Photos from AI apps are always redrawn by the server**, whatever they claim to be: only files that start like a JPEG, PNG or WebP reach the image library, and only the picture survives.
+
+**The privacy policy** covers photos: what's kept, who sees them, where, that the location is removed, and that they're not in the recipe download.
+
+**Security review** (2026-12-28) of everything photos add. Checked with a production build against stand-ins for the database and the store: another household gets the same 404 as for no photo, someone signed out goes to sign-in, and deleting a recipe leaves no files. Fixed along the way: a preview could have deleted production's files, and the photo's own Content-Security-Policy was overwritten by the app's, so it was removed. What stops a file being run as a page is that it's always sent as WebP or JPEG, with `nosniff`.

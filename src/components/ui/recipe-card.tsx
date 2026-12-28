@@ -60,53 +60,54 @@ export function RecipeCard({
 }) {
   const estimated = recipe.nutritionSource === "estimated";
   return (
-    <article className="relative h-full rounded-card bg-surface border border-line p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary">
-      <div className="flex items-start gap-3">
-        {recipe.photo && <PhotoThumb src={recipe.photo} className="size-[88px] rounded-control" />}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start gap-3">
-            <h3 className="flex-1 font-display text-xl font-semibold leading-snug">
-              <Link href={recipe.href} className="outline-none after:absolute after:inset-0 after:rounded-card">
-                <Highlighted text={recipe.name} words={recipe.highlight} />
-              </Link>
-            </h3>
-            {onToggleFavourite && (
-              <button
-                type="button"
-                onClick={onToggleFavourite}
-                aria-pressed={favourite}
-                aria-label="Favourite"
-                className={cx(
-                  "relative size-11 -mr-2 -mt-2 grid place-items-center rounded-full",
-                  "focus-visible:outline-2 focus-visible:outline-primary",
-                  favourite ? "text-primary" : "text-ink-subtle",
-                )}
-              >
-                <Icon name="heart" className="size-6" filled={favourite} />
-              </button>
-            )}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="clock" className="size-4" />
-              <span className="tabular-nums">{formatMinutes(recipe.totalMins)}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="flame" className="size-4" />
-              <span className={cx("tabular-nums", !estimated && "text-ink font-medium")}>
-                {approx(`${recipe.kcal} kcal`, estimated)}
-              </span>
-            </span>
-            <span className="tabular-nums">
-              {estimated ? (
-                `~${recipe.proteinG}g protein`
-              ) : (
-                <>
-                  <span className="text-ink font-medium">{recipe.proteinG}g</span> protein
-                </>
+    <article className="@container relative h-full rounded-card bg-surface border border-line p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary">
+      {/* With a photo, two columns; a narrow card (three across beside the filters) gives the numbers the full width. */}
+      <div className="has-data-photo:grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 items-start">
+        {recipe.photo && (
+          <PhotoThumb src={recipe.photo} className="size-16 @[17rem]:size-[88px] @[17rem]:row-span-2 rounded-control" />
+        )}
+        <div className="min-w-0 flex items-start gap-3">
+          <h3 className="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">
+            <Link href={recipe.href} className="outline-none after:absolute after:inset-0 after:rounded-card">
+              <Highlighted text={recipe.name} words={recipe.highlight} />
+            </Link>
+          </h3>
+          {onToggleFavourite && (
+            <button
+              type="button"
+              onClick={onToggleFavourite}
+              aria-pressed={favourite}
+              aria-label="Favourite"
+              className={cx(
+                "relative size-11 -mr-2 -mt-2 grid place-items-center rounded-full",
+                "focus-visible:outline-2 focus-visible:outline-primary",
+                favourite ? "text-primary" : "text-ink-subtle",
               )}
+            >
+              <Icon name="heart" className="size-6" filled={favourite} />
+            </button>
+          )}
+        </div>
+        <div className="col-span-2 @[17rem]:col-span-1 @[17rem]:col-start-2 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <Icon name="clock" className="size-4" />
+            <span className="tabular-nums">{formatMinutes(recipe.totalMins)}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Icon name="flame" className="size-4" />
+            <span className={cx("tabular-nums", !estimated && "text-ink font-medium")}>
+              {approx(`${recipe.kcal} kcal`, estimated)}
             </span>
-          </div>
+          </span>
+          <span className="tabular-nums">
+            {estimated ? (
+              `~${recipe.proteinG}g protein`
+            ) : (
+              <>
+                <span className="text-ink font-medium">{recipe.proteinG}g</span> protein
+              </>
+            )}
+          </span>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">

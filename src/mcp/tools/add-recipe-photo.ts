@@ -20,7 +20,8 @@ export const addRecipePhotoTool = defineTool({
   title: "Add a photo to a recipe",
   description:
     "Adds a photo of the finished dish to a saved recipe that has none. It can't replace, remove or show photos. " +
-    "Only use a photo the user gave you, or one from the web page the recipe came from; never a photo of a cookbook page, and never one you made. " +
+    "Only use a photo the user gave you, or one from the web page the recipe came from, never one you made. " +
+    "If the user's photo also shows the recipe's text, crop it to the dish first, and don't send a page that has no picture of the dish. " +
     "If the picture is on the web, send its own address as picture_url (the image, not the page it's on). " +
     "If the user sent the photo in the chat and you can run commands with the file, leave picture_url out: the answer says where to send the file. " +
     "If you can't do either, or it doesn't work, give the user add_link, which opens the recipe ready for them to add it themselves.",

@@ -16,7 +16,6 @@ it("sends the household's photo as a picture and nothing else", async () => {
     "content-type": "image/jpeg",
     "cache-control": "private, max-age=31536000, immutable",
     "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'none'; sandbox",
     "cross-origin-resource-policy": "same-origin",
   });
 });

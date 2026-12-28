@@ -330,7 +330,7 @@
 </section>
 
 <section>
-  <h2 class="font-display text-2xl font-semibold">Settled, unless you object</h2>
+  <h2 class="font-display text-2xl font-semibold">Also settled</h2>
   <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
     <li>Stored as the holiday planner stores cover photos: private files that only people in the household can load, through the app.</li>
     <li>Changing or removing a photo, or deleting the recipe, household or account that owns it, deletes the file.</li>
@@ -340,15 +340,17 @@
 </section>
 
 <section class="pb-10">
-  <h2 class="font-display text-2xl font-semibold">Questions for review</h2>
-  <ol class="mt-3 list-decimal pl-5 space-y-3 max-w-3xl">
-    <li><span class="font-semibold">Cards (A or B)?</span> <span class="text-ink-muted">A, the small photo. It keeps about three recipes on a phone screen and lines up when only some have photos. B looks richer, but fits about two.</span></li>
-    <li><span class="font-semibold">Show “Add a photo” on every recipe without one (D)?</span> <span class="text-ink-muted">Yes. It's one quiet row, and otherwise people would have to find it under ⋯. The alternative is ⋯ only.</span></li>
-    <li><span class="font-semibold">How should Claude get photos to us (J, K, L)?</span> <span class="text-ink-muted">All three: the picture from a recipe's web page, a one-use address for photos in the chat, and a link as the fallback. The first and last need no setup. The middle one depends on Claude's own settings and hasn't been tried, so I'd test it on production first, and leave it and its setup steps in M out if it doesn't work.</span></li>
-    <li><span class="font-semibold">Can an AI app replace a photo?</span> <span class="text-ink-muted">No. It can only add one where there's none, so it can't overwrite a photo you took. Changing and removing stay in the app.</span></li>
-    <li><span class="font-semibold">Choose which part of the photo shows?</span> <span class="text-ink-muted">Not yet. Photos are cropped around the middle, which suits a plate of food. The holiday planner's version can be added later.</span></li>
-    <li><span class="font-semibold">Should “Download all recipes” include photos?</span> <span class="text-ink-muted">Not yet. It stays a zip of recipe files, which is what Import reads. The delete warning would say the photo goes too.</span></li>
-  </ol>
+  <h2 class="font-display text-2xl font-semibold">Decisions</h2>
+  <p class="text-sm text-ink-muted mt-1">Approved by Kris on 28 December 2026, going with every recommendation.</p>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>Cards have the small photo beside the name (A), not the wide one (B). A card without a photo is the same as before, and the list view doesn't show photos.</li>
+    <li>Every recipe page without a photo shows "Add a photo" (D).</li>
+    <li>An AI app can add a photo in all three ways (J, K, L). K is built but hasn't been tried with Claude, so M's "Photos of the dish" box is left out until it has been, on production (PP-376). If it doesn't work, K goes.</li>
+    <li>An AI app can only add a photo where there's none. It can't see, change or remove one.</li>
+    <li>Photos are cropped around the middle. There's no choosing which part shows yet.</li>
+    <li>"Download all recipes" stays a zip of recipe files, without photos.</li>
+    <li>Built differently: in a narrow card, such as three across beside the filters, the photo is smaller (64px) and the time, calories and protein go underneath it, so the name still has room.</li>
+  </ul>
 </section>
 </main>
 </body>

@@ -28,6 +28,18 @@ const tofoo: RecipeSummary = {
 };
 
 describe("RecipeCard", () => {
+  it("shows its photo beside the name, and is the same card without one or when it can't load", () => {
+    const { container, rerender } = render(<RecipeCard recipe={tuna} />);
+    const without = container.innerHTML;
+    rerender(<RecipeCard recipe={{ ...tuna, photo: "/api/recipes/r1/photo?v=v1&size=small" }} />);
+    const image = container.querySelector("img")!;
+    expect(image).toHaveAttribute("src", expect.stringContaining("/api/recipes/r1/photo?v=v1&size=small"));
+    // The name beside it says what it is.
+    expect(image).toHaveAttribute("alt", "");
+    fireEvent.error(image);
+    expect(container.innerHTML).toBe(without);
+  });
+
   it("links to the recipe and shows its numbers and badges", () => {
     render(<RecipeCard recipe={tuna} />);
     expect(screen.getByRole("link", { name: tuna.name })).toHaveAttribute("href", "/recipes/lemony-tuna");
