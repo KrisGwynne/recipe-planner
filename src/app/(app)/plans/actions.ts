@@ -13,9 +13,11 @@ import {
   removeEntry,
   requireHousehold,
   setEntryPortions,
+  setShoppingTick,
   updatePlan,
 } from "@/data";
 import { planInput, type PlanInput, type Slot } from "@/plans/plan";
+import type { Amounts } from "@/plans/shopping";
 import { toPlanGrid, type PlanGrid } from "@/plans/plan-grid";
 
 // The plan sheets (meal plans design C, J, K and L) and filling a plan (E, F,
@@ -156,4 +158,16 @@ export async function planGridAction(planId: string): Promise<PlanGrid | null> {
   const { ctx } = await requireHousehold();
   const plan = await getPlan(ctx, planId);
   return plan ? toPlanGrid(plan) : null;
+}
+
+/**
+ * Ticks something on a plan's shopping list, with the amounts shown, or
+ * unticks it with null (shopping design C). The page comes back with
+ * everyone's latest ticks.
+ */
+export async function setShoppingTickAction(planId: string, key: string, amounts: Amounts | null): Promise<boolean> {
+  const { ctx } = await requireHousehold();
+  const done = await setShoppingTick(ctx, planId, key, amounts);
+  if (done) revalidatePath(`/plans/${planId}/shopping`);
+  return done;
 }

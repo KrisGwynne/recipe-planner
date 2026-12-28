@@ -26,6 +26,13 @@ const paths = {
       <circle cx="12" cy="13" r="3" />
     </>
   ),
+  "cart": (
+    <>
+      <circle cx="8" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1" />
+    </>
+  ),
   "chart": <path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" />,
   "check": <path d="M20 6 9 17l-5-5" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
