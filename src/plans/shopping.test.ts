@@ -246,6 +246,16 @@ describe("ticks", () => {
     expect(item(oil, { ml: 20 }).ticked).toBe(false);
   });
 
+  it("lets spoonfuls cover ml", () => {
+    const oil = (ml: number) => [cook([ing("olive oil", ml, "ml", { aisle: "oils-sauces" })])];
+    const twoTbsp = shoppingList([cook([ing("olive oil", 2, "tbsp", { aisle: "oils-sauces" })])])[0].items[0].amounts;
+    expect(item(oil(20), twoTbsp).ticked).toBe(true);
+    expect(item(oil(30), twoTbsp).ticked).toBe(true);
+    expect(item(oil(40), twoTbsp)).toMatchObject({ ticked: false, moreThan: "2\u00a0tbsp" });
+    // Spoonfuls still don't cover a weight.
+    expect(item([cook([ing("olive oil", 20, "g", { aisle: "oils-sauces" })])], twoTbsp).ticked).toBe(false);
+  });
+
   it("ticks something with no amount", () => {
     expect(item([cook([ing("salt", null, null, { aisle: "herbs-spices" })])], {}).ticked).toBe(true);
   });
