@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -19,6 +19,7 @@ const { default: TermsPage } = await import("./terms/page");
 const params = (value: Record<string, string> = {}) => ({ searchParams: Promise.resolve(value) });
 
 beforeEach(() => vi.clearAllMocks());
+afterEach(() => vi.unstubAllGlobals());
 
 describe("the landing page (onboarding A)", () => {
   it("is the sign-in page for signed-out visitors, linking the terms and privacy policy", async () => {
@@ -75,7 +76,16 @@ describe("the terms (legal design B)", () => {
     expect(screen.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy");
   });
 
+  it("goes back to where you were in the app", () => {
+    vi.stubGlobal("navigation", { canGoBack: true });
+    render(<TermsPage />);
+    screen.getByRole("button", { name: "Back" }).click();
+    expect(mocks.back).toHaveBeenCalledOnce();
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
   it("goes back to the landing page when opened from outside the app", () => {
+    vi.stubGlobal("navigation", { canGoBack: false });
     render(<TermsPage />);
     screen.getByRole("button", { name: "Back" }).click();
     expect(mocks.push).toHaveBeenCalledWith("/");
