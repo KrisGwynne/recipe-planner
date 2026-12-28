@@ -235,14 +235,15 @@ function noBreak(text: string): string {
   return text.replaceAll(" ", "\u00a0");
 }
 
-/** Whether what was ticked still covers what's needed. */
+/** Spoonfuls and ml together, in ml. */
+function volume(of: Amounts): number {
+  return (of.ml ?? 0) + (of.tsp ?? 0) * TSP_ML;
+}
+
+/** Whether what was ticked still covers what's needed. Spoonfuls and ml can cover each other, since the plan can change which it's added up in. */
 function covers(had: Amounts, needed: Amounts): boolean {
-  return UNITS.every((unit) => {
-    const need = needed[unit] ?? 0;
-    // Spoonfuls are added to ml when there are both, so ml can cover them.
-    const have = (had[unit] ?? 0) + (unit === "tsp" ? (had.ml ?? 0) / TSP_ML : 0);
-    return have + EPSILON >= need;
-  });
+  if (volume(had) + EPSILON < volume(needed)) return false;
+  return UNITS.every((unit) => unit === "ml" || unit === "tsp" || (had[unit] ?? 0) + EPSILON >= (needed[unit] ?? 0));
 }
 
 /** Spices, sauces, dry goods and the like (a splash of sherry) needed only by the spoonful, or with no amount: probably in already. */
@@ -282,9 +283,9 @@ function displayName(items: string[]): string {
 function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>): ShoppingItem {
   const { totals } = line;
   const spoons = totals.get("tsp");
-  const volume = totals.get("ml");
-  if (spoons && volume) {
-    totals.set("ml", { qty: volume.qty + spoons.qty * TSP_ML });
+  const ml = totals.get("ml");
+  if (spoons && ml) {
+    totals.set("ml", { qty: ml.qty + spoons.qty * TSP_ML });
     totals.delete("tsp");
   }
   const needed: Amounts = {};
