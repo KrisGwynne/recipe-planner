@@ -76,6 +76,15 @@ export default async function PlanPage({ params }: Props) {
             <PlanAverage planId={plan.id} average={average} wide />
           </div>
         )}
+        {plan.entries.length > 0 && (
+          <Link
+            href={`/plans/${plan.id}/shopping`}
+            className="hidden lg:inline-flex shrink-0 ml-2 h-11 px-4 items-center gap-2 rounded-control border border-line bg-surface font-semibold hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Icon name="cart" className="size-5" />
+            Shopping list
+          </Link>
+        )}
         <PlanMenu
           plan={{ id: plan.id, name: plan.name, startDate: plan.startDate, days: plan.days, people: plan.people }}
           mealsByDay={mealsByDay}
@@ -89,6 +98,19 @@ export default async function PlanPage({ params }: Props) {
       {average && (
         <div className="px-5 pt-3 md:hidden">
           <PlanAverage planId={plan.id} average={average} />
+        </div>
+      )}
+
+      {plan.entries.length > 0 && (
+        <div className="px-5 pt-2 lg:hidden">
+          <Link
+            href={`/plans/${plan.id}/shopping`}
+            className="flex items-center gap-3 min-h-12 rounded-card bg-surface border border-line px-4 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Icon name="cart" className="size-5" />
+            <span className="flex-1 font-semibold">Shopping list</span>
+            <Icon name="chevron-right" className="size-5 text-ink-subtle" />
+          </Link>
         </div>
       )}
 

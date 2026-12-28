@@ -117,3 +117,4 @@ export {
   type FreezerItem,
   type FreezerMeal,
 } from "./freezer";
+export { getShoppingList, setShoppingTick } from "./shopping";
