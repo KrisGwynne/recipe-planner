@@ -611,3 +611,10 @@ Claude's own way of passing files to connectors only works for ones in its direc
 **The privacy policy** covers photos: what's kept, who sees them, where, that the location is removed, and that they're not in the recipe download.
 
 **Security review** (2026-12-28) of everything photos add. Checked with a production build against stand-ins for the database and the store: another household gets the same 404 as for no photo, someone signed out goes to sign-in, and deleting a recipe leaves no files. Fixed along the way: a preview could have deleted production's files, and the photo's own Content-Security-Policy was overwritten by the app's, so it was removed. What stops a file being run as a page is that it's always sent as WebP or JPEG, with `nosniff`.
+
+## 2026-12-28: opening a recipe's photo (PP-377)
+
+**Tapping the photo on a recipe's page opens the whole of it**, uncropped, over the page (design screens P to R in `designs/src/photos.html`; Kris approved every recommendation). It's dark in both themes. Library cards don't change: tapping one opens the recipe.
+
+- **Zooming is the phone's own pinch**, nothing hints that the photo opens, and Change and Remove stay in the ⋯ menu.
+- **Back closes it**, since that's what people press on a phone. Opening it adds a step to the browser's history, and every way of closing it takes that step away again.

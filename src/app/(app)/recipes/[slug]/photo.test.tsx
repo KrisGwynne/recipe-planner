@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
 import type { Recipe } from "@/types/recipe";
 
-// The recipe page's photo (photos design C to H), with everything outside the
+// The recipe page's photo (photos design C to H, P to R), with everything outside the
 // page pretended: the actions, the browser's drawing and the store.
 
 const mocks = vi.hoisted(() => ({
@@ -197,5 +197,77 @@ describe("with a photo (C, G, H)", () => {
     render(<Page version="v1" />);
     fireEvent.click(openMenu().getByRole("button", { name: "Delete recipe…" }));
     expect(screen.getByText(/Its photo, your notes, rating and cooking history are deleted too\./)).toBeInTheDocument();
+  });
+});
+
+describe("opening the photo (P to R)", () => {
+  const button = () => screen.getByRole("button", { name: `Open the photo of ${recipe.name}` });
+  const viewer = () => screen.queryByRole("dialog", { name: `Photo of ${recipe.name}` });
+  const back = vi.spyOn(window.history, "back");
+  const open = () => {
+    render(<Page version="v1" />);
+    button().focus();
+    fireEvent.click(button());
+    return within(viewer()!);
+  };
+  const closed = () => waitFor(() => expect(viewer()).toBeNull());
+
+  beforeEach(() => void back.mockClear());
+
+  it("shows the whole photo, from the same file, and moves to the cross", async () => {
+    const opened = open();
+    expect(opened.getByRole("img")).toHaveAttribute("src", expect.stringContaining("/api/recipes/r1/photo?v=v1&size=full"));
+    expect(opened.getByRole("img")).toHaveClass("object-contain");
+    expect(opened.getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.click(opened.getByRole("button", { name: "Close" }));
+    await closed();
+    expect(button()).toHaveFocus();
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("closes with a tap anywhere or Escape", async () => {
+    fireEvent.click(open().getByRole("img"));
+    await closed();
+    fireEvent.click(button());
+    fireEvent.keyDown(window, { key: "Escape" });
+    await closed();
+  });
+
+  it("closes with the phone's Back, once, staying on the recipe", async () => {
+    const push = vi.spyOn(window.history, "pushState");
+    open();
+    expect(push).toHaveBeenCalledTimes(1);
+    push.mockRestore();
+    window.history.back();
+    await closed();
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back only once when tapped twice quickly", async () => {
+    const image = open().getByRole("img");
+    fireEvent.click(image);
+    fireEvent.click(image);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await closed();
+    expect(back).toHaveBeenCalledTimes(1);
+    // And it can be opened and closed again.
+    fireEvent.click(button());
+    fireEvent.keyDown(window, { key: "Escape" });
+    await closed();
+    expect(back).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps Tab off the page behind", () => {
+    open();
+    expect(fireEvent.keyDown(window, { key: "Tab" })).toBe(false);
+  });
+
+  it("isn't offered when there's no photo, or it can't load", () => {
+    const { rerender } = render(<Page />);
+    expect(screen.queryByRole("button", { name: /Open the photo/ })).toBeNull();
+    rerender(<Page version="v1" />);
+    fireEvent.error(hero()!);
+    expect(screen.queryByRole("button", { name: /Open the photo/ })).toBeNull();
   });
 });

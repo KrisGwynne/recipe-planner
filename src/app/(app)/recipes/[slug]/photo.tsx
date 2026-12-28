@@ -4,6 +4,7 @@ import Image from "next/image";
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { PhotoInput, PhotoProgress } from "@/components/recipe/photo-parts";
+import { PhotoViewer, usePhotoViewer } from "@/components/recipe/photo-viewer";
 import { RecipeView } from "@/components/recipe/recipe-view";
 import { useAddPhoto, type AddingPhoto } from "@/components/recipe/use-add-photo";
 import { buttonClasses } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { cx } from "@/lib/cx";
 import { photoSrc } from "@/photos/photo";
 import { removePhotoAction } from "../photo-actions";
 
-// The recipe page's photo (photos design C to H): the photo across the top,
+// The recipe page's photo (photos design C to H, P to R): the photo across the top,
 // or "Add a photo" under the source, with change and remove in the ⋯ menu.
 
 type Photo = {
@@ -87,20 +88,30 @@ export function RecipeWithPhoto({ highlightAdd, ...view }: ComponentProps<typeof
   );
 }
 
-/** Design C and O. */
+/** Design C and O: the middle of the photo. Tapping it opens the whole photo (P to R). */
 function Hero({ src, name, onError }: { src: string; name: string; onError: () => void }) {
+  const viewer = usePhotoViewer();
   return (
-    <div className="relative w-full aspect-[7/5] max-h-[300px] bg-surface-2 overflow-hidden md:rounded-card">
-      <Image
-        src={src}
-        alt={`Photo of ${name}`}
-        fill
-        unoptimized
-        loading="eager"
-        className="object-cover"
-        onError={onError}
-      />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={viewer.open}
+        aria-label={`Open the photo of ${name}`}
+        aria-haspopup="dialog"
+        className="block relative w-full aspect-[7/5] max-h-[300px] bg-surface-2 overflow-hidden cursor-zoom-in md:rounded-card focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary"
+      >
+        <Image
+          src={src}
+          alt={`Photo of ${name}`}
+          fill
+          unoptimized
+          loading="eager"
+          className="object-cover"
+          onError={onError}
+        />
+      </button>
+      {viewer.isOpen && <PhotoViewer src={src} name={name} onClose={viewer.close} />}
+    </>
   );
 }
 
