@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { householdDepartures, householdMembers, households, users } from "@/db/schema";
 import { requireOwner, type HouseholdContext, type Role } from "./context";
 import { isUniqueViolation } from "./errors";
+import { noteTidy } from "./photo-tidy";
 import { deleteHouseholdPhotos } from "@/photos/store";
 
 export type Membership = {
@@ -191,6 +192,7 @@ export async function deleteHousehold(ctx: HouseholdContext, confirmName: string
       where "id" = ${ctx.householdId} and lower(trim("name")) = lower(trim(${confirmName}))
       returning "name"
     ),
+    tidy as (${noteTidy(ctx.householdId, null, sql`deleted`)}),
     gone as (
       select "user_id" from ${householdMembers} where "household_id" = ${ctx.householdId} and exists (select 1 from deleted)
     )
@@ -233,7 +235,8 @@ export async function deleteAccount(ctx: HouseholdContext, confirmName = ""): Pr
         or ((select "people" from others) > 0 and ((select "role" from me) = 'member' or (select "owners" from others) > 0))
       )
       returning "id"
-    )
+    ),
+    tidy as (${noteTidy(ctx.householdId, null, sql`deleted_household`)})
     select "id", exists (select 1 from deleted_household) as "householdToo" from deleted_user
   `);
   const [deleted] = rows<{ householdToo: boolean }>(result);

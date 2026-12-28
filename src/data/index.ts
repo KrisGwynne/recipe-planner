@@ -78,6 +78,7 @@ export {
   claimPhotoUpload,
   type PhotoUploadGrant,
 } from "./recipe-photos";
+export { tidyPhotos } from "./photo-tidy";
 export { addRecipe, updateRecipe, deleteRecipe, getRecipe, getRecipeBySlug, getRecipesBySlugs, listRecipeFiles, listRecipes, saveRecipe } from "./recipes";
 export {
   addEntry,

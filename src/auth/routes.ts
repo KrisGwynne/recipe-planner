@@ -6,9 +6,10 @@ import { isAiAppPath } from "@/mcp/paths";
  * Pages anyone can see: the landing page (PP-159), sign-in and its error
  * page, privacy and terms (PP-159), invite links (the invite page shows who
  * invited you before asking you to sign in, PP-146 design D), and Auth.js's
- * own routes. AI apps' addresses (PP-364) check a key instead of a session.
+ * own routes. AI apps' addresses (PP-364) check a key instead of a session. The daily
+ * photo tidy (PP-373) is called by Vercel, and tells nobody anything.
  */
-const publicPaths = ["/", "/sign-in", "/privacy", "/terms"];
+const publicPaths = ["/", "/sign-in", "/privacy", "/terms", "/api/tidy-photos"];
 const publicPrefixes = ["/sign-in/", "/invite/", "/api/auth/"];
 
 export function isPublicPath(pathname: string): boolean {

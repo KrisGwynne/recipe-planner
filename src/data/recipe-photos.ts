@@ -6,13 +6,15 @@ import { householdMembers, recipePhotos, recipePhotoUploads, recipes } from "@/d
 import type { PhotoFormat, PhotoRef, PhotoSize } from "@/photos/photo";
 import { deletePhoto, photoArrived, photosAvailable, photoUpload, readPhoto, storePhoto, type PhotoUpload } from "@/photos/store";
 import { contextFor, type HouseholdContext } from "./context";
+import { noteTidy, tidyLater } from "./photo-tidy";
 import { withinRateLimit } from "./rate-limits";
 import { hashSecret, isSecret, newSecret } from "./secrets";
 
 // A recipe's photo (PP-373): one each, shared by the household, and anyone in
 // it can add, change or remove it. Recipe ids from the client are only found
 // within ctx.householdId. The files are in src/photos/store.ts; whatever
-// takes a photo away from a recipe deletes them.
+// takes a photo away from a recipe deletes them, and photo-tidy.ts finds any
+// that are left.
 
 export { photosAvailable };
 
@@ -53,6 +55,8 @@ export async function startRecipePhoto(ctx: HouseholdContext, recipeId: string, 
   const validFormat = photoRef.shape.format.parse(format);
   if (!photosAvailable() || (await getRecipePhoto(ctx, recipeId)) === undefined) return null;
   if (!(await withinRateLimit(ctx.userId, "photo"))) return "limit";
+  // For files that are never saved, and for the old photo if it can't be deleted when it's replaced.
+  await tidyLater(ctx.householdId, recipeId);
   return photoUpload(owner(ctx, recipeId), validFormat);
 }
 
@@ -70,7 +74,7 @@ export async function saveRecipePhoto(ctx: HouseholdContext, recipeId: string, p
     returning recipe_id
   `);
   if (rows(saved).length === 0) return false;
-  await deletePhoto(owner(ctx, recipeId), before?.version === valid.version ? null : before, valid);
+  if (before && before.version !== valid.version) await deletePhoto(owner(ctx, recipeId), before);
   return true;
 }
 
@@ -79,13 +83,17 @@ export async function removeRecipePhoto(ctx: HouseholdContext, recipeId: string)
   if (!uuid.safeParse(recipeId).success) return false;
   const [removed] = rows<PhotoRef>(
     await getDb().execute(sql`
-      delete from recipe_photos p using recipes r
-      where p.recipe_id = ${recipeId} and r.id = p.recipe_id and r.household_id = ${ctx.householdId}
-      returning p.version, p.format
+      with removed as (
+        delete from recipe_photos p using recipes r
+        where p.recipe_id = ${recipeId} and r.id = p.recipe_id and r.household_id = ${ctx.householdId}
+        returning p.version, p.format
+      ),
+      tidy as (${noteTidy(ctx.householdId, recipeId, sql`removed`)})
+      select version, format from removed
     `),
   );
   if (!removed) return false;
-  await deletePhoto(owner(ctx, recipeId), removed, null);
+  await deletePhoto(owner(ctx, recipeId), removed);
   return true;
 }
 
@@ -94,6 +102,7 @@ export async function removeRecipePhoto(ctx: HouseholdContext, recipeId: string)
 /** Adds a photo the server drew to a recipe that has none. False, keeping what's there, if it has one or isn't the household's. */
 export async function addRecipePhoto(ctx: HouseholdContext, recipeId: string, files: Record<PhotoSize, Buffer>): Promise<boolean> {
   if ((await getRecipePhoto(ctx, recipeId)) !== null) return false;
+  await tidyLater(ctx.householdId, recipeId);
   const photo = await storePhoto(owner(ctx, recipeId), files);
   const added = await getDb().execute(sql`
     insert into recipe_photos (recipe_id, version, format, added_by)
@@ -104,7 +113,7 @@ export async function addRecipePhoto(ctx: HouseholdContext, recipeId: string, fi
   `);
   if (rows(added).length > 0) return true;
   // Someone added one at the same moment, or deleted the recipe.
-  await deletePhoto(owner(ctx, recipeId), photo, (await getRecipePhoto(ctx, recipeId)) ?? null);
+  await deletePhoto(owner(ctx, recipeId), photo);
   return false;
 }
 

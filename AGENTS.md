@@ -61,7 +61,7 @@ All household data goes through the data-access layer in `src/data` (PP-155). It
 Private files in Vercel Blob (PP-371; decisions 2026-12-28). `src/data/recipe-photos.ts` decides who may do what, `src/photos/store.ts` is the only file that talks to the store (ESLint checks), and `src/photos/photo.ts` has the rules both sides share.
 
 - Files are named by the server from database ids. Never save, fetch or delete a file by an address or name the client sends.
-- Anything that deletes a recipe or household must delete its files too: use the functions in `src/data`, which do.
+- Anything that deletes a recipe or household must delete its files too: use the functions in `src/data`, which do. Anything that could leave a file behind notes its folder with `noteTidy` or `tidyLater` (`src/data/photo-tidy.ts`), and a daily Vercel cron job (`/api/tidy-photos`) deletes what nothing uses.
 - Every photo is redrawn before it's kept (`redraw.ts` in the browser, `process.ts` on the server), which removes the camera's location. Never keep an original.
 - Without `BLOB_READ_WRITE_TOKEN`, `photosAvailable()` is false and no screen mentions photos.
 - Fetching anything from an address someone gives us goes through `src/photos/fetch-picture.ts`, which refuses private addresses.

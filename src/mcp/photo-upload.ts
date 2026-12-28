@@ -30,7 +30,7 @@ export async function handlePhotoUpload(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof PictureError) return answer(400, error.message);
     console.error("Photo upload failed:", errorKind(error));
-    return answer(500, "Something went wrong and the photo wasn't added. Try again in a little while.");
+    return answer(500, "Something went wrong and the photo wasn't added. In a little while, call add_recipe_photo again for a new upload.");
   }
   return Response.json(
     { status: "added", url: `${originFrom(request.headers)}/recipes/${grant.slug}` },

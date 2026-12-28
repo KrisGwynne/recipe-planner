@@ -50,3 +50,18 @@ export const recipePhotoUploads = pgTable(
     index("recipe_photo_uploads_recipe").on(upload.recipeId),
   ],
 );
+
+// Folders of photo files to look through later, for files nothing uses any
+// more (src/data/photo-tidy.ts). No foreign keys, on purpose: a row has to
+// outlive the recipe or household it's about.
+export const recipePhotoTidies = pgTable(
+  "recipe_photo_tidies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    householdId: uuid("household_id").notNull(),
+    /** Null for everything the household had, once it's deleted. */
+    recipeId: uuid("recipe_id"),
+    dueAt: timestamp("due_at", { mode: "date", withTimezone: true }).notNull(),
+  },
+  (tidy) => [index("recipe_photo_tidies_due").on(tidy.dueAt)],
+);

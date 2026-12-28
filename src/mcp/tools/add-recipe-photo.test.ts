@@ -171,7 +171,11 @@ describe("sending the photo's file", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const response = await send(authorization);
     expect(response.status).toBe(500);
-    expect(await response.text()).not.toContain("store is down");
+    const { error: message } = await response.json();
+    expect(message).not.toContain("store is down");
+    // The secret is used up, so it says how to get another.
+    expect(message).toContain("call add_recipe_photo again");
+    expect((await send(authorization)).status).toBe(401);
     expect(JSON.stringify(error.mock.calls)).not.toContain("store is down");
     error.mockRestore();
     expect(await saved()).toBeNull();

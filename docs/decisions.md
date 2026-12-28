@@ -584,7 +584,13 @@ The holiday planner's findings, checked here:
 - **Two sizes**, 640 and 1600 pixels on the longest side, since these are shown smaller than the holiday planner's covers.
 - **Each environment has its own folder.** Previews share production's store and start from a copy of its database, so without this, deleting a recipe on a preview would delete production's photo. A preview can show production's photos but never change them.
 
-**Files are deleted with whatever they belong to**, by the data layer, so no page can forget: changing or removing a photo, or deleting the recipe, the household, or the account of the only person in it. If the store can't be reached the person's change still happens; a leftover file can't be opened by anyone, and is tidied the next time that recipe's photo changes. Files from uploads that were never finished are tidied the same way, after an hour.
+**Files are deleted with whatever they belong to**, by the data layer, so no page can forget: changing or removing a photo, or deleting the recipe, the household, or the account of the only person in it. If the store can't be reached the person's change still happens, and nobody can open a leftover file.
+
+**A daily job deletes files nothing uses** (from reviewing PR #61). The store may be down for a delete, an upload may be abandoned, or a file may arrive just after its recipe was deleted, and once a recipe or household is gone nothing would look in its folder again. So `recipe_photo_tidies` (migration 0014, additive) lists folders to look through, with no link to the recipe or household so that it outlives them. Deletes and removals add to it in the same statement, and adding a photo does before any file can arrive. Each folder waits 75 minutes, longer than an upload can take, and stays on the list until it's been done.
+
+- **It's a Vercel cron job** (`vercel.json`, `/api/tidy-photos`, between 3 and 4 in the morning UTC). Once a day is the most Vercel's free plan allows. Vercel is replacing cron jobs with Schedules, and says it will move existing ones itself.
+- **Its address has no secret**, so there's nothing to set up. It takes nothing from the request, says nothing back, and only does what's already due.
+- **Vercel only runs it on production.** A preview's leftover files stay in the previews' own folder.
 
 **Without a store the app has no photos and says nothing about them**, so it can be deployed before `BLOB_READ_WRITE_TOKEN` is set.
 

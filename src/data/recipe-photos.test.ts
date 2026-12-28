@@ -31,7 +31,6 @@ vi.mock("@vercel/blob", async () => (await import("@/photos/test-blob")).blobMod
 const example = (slug: string): Recipe => JSON.parse(readFileSync(new URL(`../../examples/${slug}.json`, import.meta.url), "utf8"));
 const pasta = example("lemony-tuna-tomato-caper-pasta");
 const noodles = example("char-siu-tofoo-noodles");
-const HOUR = 60 * 60 * 1000;
 const files = { full: Buffer.from("full"), small: Buffer.from("small") };
 
 let h: TwoHouseholds;
@@ -133,14 +132,6 @@ describe("deleting files", () => {
     const photo = await add();
     expect(await saveRecipePhoto(h.a, mine, ref(photo))).toBe(true);
     expect(blobs.size).toBe(2);
-  });
-
-  it("tidies uploads that were never finished, but not one that may be going on now", async () => {
-    const [old, recent] = [await start(), await start()];
-    upload(old.files.full.pathname, { age: 2 * HOUR });
-    upload(recent.files.full.pathname);
-    const saved = await add();
-    expect([...blobs.keys()].sort()).toEqual([recent.files.full.pathname, saved.files.full.pathname, saved.files.small.pathname].sort());
   });
 
   it("deletes a deleted recipe's files, and no other recipe's", async () => {

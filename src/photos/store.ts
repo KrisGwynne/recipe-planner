@@ -15,8 +15,6 @@ import { PHOTO_FORMAT_TYPES, type PhotoFormat, type PhotoRef, type PhotoSize } f
 const MAX_STORED_BYTES = 5 * 1024 * 1024;
 /** How long the browser has to send a photo's files. */
 const UPLOAD_MINUTES = 10;
-/** A file nothing points at is left this long, in case it's a photo being added now. */
-export const STRAY_AFTER_MS = 60 * 60 * 1000;
 /** The Blob client retries for many minutes; nobody waits that long. */
 const TIMEOUT_MS = 20_000;
 
@@ -91,27 +89,35 @@ export async function readPhoto(owner: PhotoOwner, photo: PhotoRef, size: PhotoS
   return null;
 }
 
-// Deleting never fails what the person did: the recipe or photo is already
-// gone from the database, so nobody can load the file, and the next tidy
-// tries again.
+// Deleting straight away never fails what the person did: the photo is already
+// gone from the database, so nobody can load the file. Anything left is found
+// by the daily tidy (src/data/photo-tidy.ts), which uses emptyFolder.
 
-/** Deletes a photo's files, and any others left in the recipe's folder by uploads that were never finished. */
-export async function deletePhoto(owner: PhotoOwner, photo: PhotoRef | null, keep: PhotoRef | null): Promise<void> {
-  await quietly("delete a photo", async () => {
-    if (photo) await del(bothSizes(owner, photo), options());
-    const kept = keep ? bothSizes(owner, keep) : [];
-    const cutoff = Date.now() - STRAY_AFTER_MS;
-    await deleteFolder(recipeFolder(owner), (file) => !kept.includes(file.pathname) && file.uploadedAt.getTime() <= cutoff);
-  });
-}
+/** Deletes a photo's files. */
+export const deletePhoto = (owner: PhotoOwner, photo: PhotoRef): Promise<void> =>
+  quietly("delete a photo", () => del(bothSizes(owner, photo), options()));
 
 /** Deletes every photo file of a deleted recipe. */
-export const deleteRecipePhotos = (owner: PhotoOwner): Promise<void> =>
-  quietly("delete a recipe's photos", () => deleteFolder(recipeFolder(owner)));
+export const deleteRecipePhotos = (owner: PhotoOwner): Promise<void> => quietly("delete a recipe's photos", () => emptyFolder(owner));
 
 /** Deletes every photo file of a deleted household. */
 export const deleteHouseholdPhotos = (householdId: string): Promise<void> =>
-  quietly("delete a household's photos", () => deleteFolder(householdFolder(householdId)));
+  quietly("delete a household's photos", () => emptyFolder({ householdId, recipeId: null }));
+
+/**
+ * Deletes the files of a recipe, or of a whole household when `recipeId` is
+ * null. `except` spares a recipe's photo and anything sent since a time.
+ * Unlike the others, throws if the store can't be reached.
+ */
+export async function emptyFolder(
+  { householdId, recipeId }: { householdId: string; recipeId: string | null },
+  except?: { photo: PhotoRef | null; sentAfter: Date },
+): Promise<void> {
+  if (recipeId === null) return deleteFolder(householdFolder(householdId));
+  const owner = { householdId, recipeId };
+  const kept = except?.photo ? bothSizes(owner, except.photo) : [];
+  await deleteFolder(recipeFolder(owner), (file) => !kept.includes(file.pathname) && !(except && file.uploadedAt > except.sentAfter));
+}
 
 async function deleteFolder(prefix: string, which: (file: { pathname: string; uploadedAt: Date }) => boolean = () => true) {
   // Listed in full first: deleting while paging could skip files.

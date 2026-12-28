@@ -7,6 +7,7 @@ import { deleteRecipePhotos } from "@/photos/store";
 import { deriveColumns } from "@/recipes/derive";
 import type { Recipe } from "@/types/recipe";
 import type { HouseholdContext } from "./context";
+import { noteTidy } from "./photo-tidy";
 
 // A household's recipes (PP-160). Members and owners alike can save and
 // delete (handover section 2). Ids and slugs from the client are only looked
@@ -153,11 +154,14 @@ export async function listRecipes(ctx: HouseholdContext) {
 /** Deletes the household's recipe with this id, and its photo's files. False if there's none (or it's another household's). */
 export async function deleteRecipe(ctx: HouseholdContext, id: string): Promise<boolean> {
   if (!isUuid(id)) return false;
-  const deleted = await getDb()
-    .delete(recipes)
-    .where(and(eq(recipes.householdId, ctx.householdId), eq(recipes.id, id)))
-    .returning({ id: recipes.id });
-  if (deleted.length === 0) return false;
+  const result = await getDb().execute(sql`
+    with deleted as (
+      delete from ${recipes} where "id" = ${id} and "household_id" = ${ctx.householdId} returning "id"
+    ),
+    tidy as (${noteTidy(ctx.householdId, id, sql`deleted`)})
+    select "id" from deleted
+  `);
+  if ((result as unknown as { rows: unknown[] }).rows.length === 0) return false;
   await deleteRecipePhotos({ householdId: ctx.householdId, recipeId: id });
   return true;
 }
