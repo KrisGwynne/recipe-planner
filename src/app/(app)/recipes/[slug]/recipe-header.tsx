@@ -6,6 +6,7 @@ import { useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { chooseHref } from "@/compare/compare";
+import { canGoBackInApp } from "@/lib/can-go-back";
 import { servings } from "@/plans/plan";
 import { recipeFileText } from "@/recipes/file";
 import type { Recipe } from "@/types/recipe";
@@ -49,8 +50,8 @@ export function RecipeHeader({
   const [freezing, setFreezing] = useState(false);
 
   function back() {
-    // Back to the filtered library if that's where we came from.
-    if (document.referrer.startsWith(window.location.origin)) router.back();
+    // Back to wherever we came from in the app: the library keeps its filters.
+    if (canGoBackInApp()) router.back();
     else router.push("/recipes");
   }
 
