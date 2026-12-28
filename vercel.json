@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/migrate.mjs && pnpm build"
+  "buildCommand": "node scripts/migrate.mjs && pnpm build",
+  "crons": [{ "path": "/api/tidy-photos", "schedule": "17 3 * * *" }]
 }

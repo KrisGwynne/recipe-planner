@@ -8,6 +8,7 @@ import type { ImportResponse } from "./actions";
 
 // An import big enough to need several requests, where a later one goes over
 // the hourly limit (PP-163). Each file is its own request here.
+vi.mock("@/app/(app)/recipes/photo-actions", () => ({}));
 vi.mock("@/recipes/review", async (original) => ({
   ...(await original<typeof import("@/recipes/review")>()),
   inRequests: <T,>(files: T[]) => files.map((f) => [f]),

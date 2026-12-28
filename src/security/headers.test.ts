@@ -34,10 +34,11 @@ describe("contentSecurityPolicy", () => {
     expect(csp["form-action"]).toEqual(["'self'", "https://accounts.google.com"]);
   });
 
-  it("loads images and connects to this site only (avatars come through /_next/image)", () => {
+  it("loads images from this site only, and connects to it and Blob's upload address (avatars come through /_next/image)", () => {
     const csp = parse(contentSecurityPolicy("n", production));
     expect(csp["img-src"]).toEqual(["'self'", "data:", "blob:"]);
-    expect(csp["connect-src"]).toEqual(["'self'"]);
+    // The path matters: the rest of vercel.com stays blocked.
+    expect(csp["connect-src"]).toEqual(["'self'", "https://vercel.com/api/blob/"]);
   });
 
   it("upgrades insecure requests, except in development", () => {
@@ -58,7 +59,7 @@ describe("contentSecurityPolicy", () => {
     expect(preview["frame-src"]).toContain("https://vercel.live");
 
     const policy = contentSecurityPolicy("n", production);
-    expect(policy).not.toContain("vercel");
+    expect(policy.replace("https://vercel.com/api/blob/", "")).not.toContain("vercel");
   });
 });
 

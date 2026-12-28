@@ -26,6 +26,7 @@ import {
   type LibraryRecipe,
   type SortKey,
 } from "@/recipes/library-filter";
+import { photoSrc } from "@/photos/photo";
 import { toRecipeSummary } from "@/recipes/summary";
 import { setFavouriteAction } from "./actions";
 import { viewCookie, type LibraryView } from "./view";
@@ -178,6 +179,7 @@ function Results({
   const summaries = recipes.map((r) => ({
     ...toRecipeSummary(r),
     id: r.id,
+    photo: r.photo ? photoSrc(r.id, r.photo, "small") : undefined,
     favourite: favourites.get(r.id) ?? false,
     highlight: words,
     matchedIngredient: matchedIngredient(r, words),

@@ -1,6 +1,9 @@
 /** Where the MCP server is: the address people paste into their AI app, so it can't change. */
 export const MCP_PATH = "/api/mcp";
 
+/** Where an AI app sends a photo, with the one-use secret add_recipe_photo gave it (PP-375). */
+export const RECIPE_PHOTO_PATH = "/api/recipe-photo";
+
 /** Signing in from an AI app (PP-367). */
 export const OAUTH_AUTHORIZE_PATH = "/oauth/authorize";
 export const OAUTH_TOKEN_PATH = "/oauth/token";
@@ -16,6 +19,7 @@ export const AUTHORIZATION_SERVER_PATH = "/.well-known/oauth-authorization-serve
  */
 const AI_APP_PATHS: readonly string[] = [
   MCP_PATH,
+  RECIPE_PHOTO_PATH,
   OAUTH_TOKEN_PATH,
   OAUTH_REGISTER_PATH,
   PROTECTED_RESOURCE_PATH,

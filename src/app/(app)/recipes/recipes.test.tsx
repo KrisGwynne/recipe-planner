@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   listPlans: vi.fn(),
   recipePlanUses: vi.fn(),
   recipeFrozenServings: vi.fn(),
+  getRecipePhoto: vi.fn(),
+  photosAvailable: vi.fn(),
   cookie: undefined as string | undefined,
   actions: {
     setFavouriteAction: vi.fn(),
@@ -31,8 +33,11 @@ vi.mock("@/data", () => ({
   listPlans: mocks.listPlans,
   recipePlanUses: mocks.recipePlanUses,
   recipeFrozenServings: mocks.recipeFrozenServings,
+  getRecipePhoto: mocks.getRecipePhoto,
+  photosAvailable: mocks.photosAvailable,
 }));
 vi.mock("./actions", () => mocks.actions);
+vi.mock("./photo-actions", () => ({}));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name === "recipes-view" && mocks.cookie ? { value: mocks.cookie } : undefined) }),
 }));
@@ -87,7 +92,7 @@ const row = (name: string, slug: string, extra: Partial<LibraryRecipe> = {}): Li
   ingredients: [{ item: "dried pasta", prep: null }],
   favourite: false,
   rating: null,
-  lastCooked: null,
+  lastCooked: null, photo: null,
   ...extra,
 });
 
@@ -99,6 +104,7 @@ beforeEach(() => {
   mocks.listPlans.mockResolvedValue([]);
   mocks.recipePlanUses.mockResolvedValue([]);
   mocks.recipeFrozenServings.mockResolvedValue(0);
+  mocks.photosAvailable.mockReturnValue(false);
   mocks.getRecipeHousehold.mockResolvedValue({ favourite: false, rating: null, notes: null, cooked: [] });
   for (const action of Object.values(mocks.actions)) action.mockResolvedValue(true);
   mocks.actions.markCookedAction.mockResolvedValue("2026-10-14");

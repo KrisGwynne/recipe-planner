@@ -120,7 +120,7 @@ export function RecipeHousehold({
 }
 
 const iconButton =
-  "size-11 rounded-full grid place-items-center hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary";
+  "size-11 rounded-full grid place-items-center hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary group-data-over-photo/bar:bg-surface group-data-over-photo/bar:shadow-sm";
 
 /** The top bar's heart (design A). */
 export function FavouriteButton() {

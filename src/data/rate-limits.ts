@@ -13,6 +13,8 @@ export const RATE_LIMITS = {
   "connect-ai": { max: 20, seconds: 24 * HOUR },
   /** Messages from someone's AI apps, all of them together. */
   mcp: { max: 600, seconds: HOUR },
+  /** Photos added to recipes, by hand and by AI apps. */
+  photo: { max: 100, seconds: HOUR },
 } as const satisfies Record<string, { max: number; seconds: number }>;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

@@ -13,7 +13,7 @@ export function WriteSwitch({ checked, onChange, disabled }: { checked: boolean;
           Let it add and update recipes
         </span>
         <span id={`${id}-about`} className="block mt-0.5 text-sm text-ink-muted">
-          Updating replaces what was there. It can&apos;t delete anything.
+          Updating replaces what was there. It can also add a photo to a recipe that has none. It can&apos;t delete anything.
         </span>
       </span>
       <button

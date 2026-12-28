@@ -56,12 +56,23 @@ All household data goes through the data-access layer in `src/data` (PP-155). It
 - Every file in `src/data` (except tests and `test-*.ts` helpers) starts with `import "server-only"`, so the build fails if browser code imports it. ESLint checks this.
 - **Every new household table** (recipes, recipe data, meal plans, invites...) gets its functions in `src/data/<area>.ts`, and **isolation tests** using `twoHouseholds()` from `src/data/test-fixtures.ts`: acting as household A, try to read, change and delete B's rows by id, and check that nothing is returned or changed.
 
+## Recipe photos
+
+Private files in Vercel Blob (PP-371; decisions 2026-12-28). `src/data/recipe-photos.ts` decides who may do what, `src/photos/store.ts` is the only file that talks to the store (ESLint checks), and `src/photos/photo.ts` has the rules both sides share.
+
+- Files are named by the server from database ids. Never save, fetch or delete a file by an address or name the client sends.
+- Anything that deletes a recipe or household must delete its files too: use the functions in `src/data`, which do. Anything that could leave a file behind notes its folder with `noteTidy` or `tidyLater` (`src/data/photo-tidy.ts`), and a daily Vercel cron job (`/api/tidy-photos`) deletes what nothing uses.
+- Every photo is redrawn before it's kept (`redraw.ts` in the browser, `process.ts` on the server), which removes the camera's location. Never keep an original.
+- Without `BLOB_READ_WRITE_TOKEN`, `photosAvailable()` is false and no screen mentions photos.
+- Fetching anything from an address someone gives us goes through `src/photos/fetch-picture.ts`, which refuses private addresses.
+- Tests use the pretend store in `src/photos/test-blob.ts`.
+
 ## Connect your AI (MCP)
 
 The MCP server (PP-361) is in `src/mcp`, served at `/api/mcp`. It acts for whoever the key or token belongs to (`callerForAccessKey` and `callerForAppToken` in `src/data`, which give a `ctx`), never the browser's session; ESLint stops `src/mcp` importing auth, actions, `requireHousehold` or the database.
 
 - **Every tool is made with `defineTool`** (`src/mcp/define-tool.ts`) and listed in `src/mcp/tools/index.ts`. It checks the scope and input, checks the answer against a strict schema, strips invisible characters and hides unexpected errors. Throw `ToolError` for anything the AI should be told.
-- Never put notes, plans, freezer, members or emails in an answer: the connect page and privacy policy promise that. Nothing may delete.
+- Never put notes, plans, freezer, members, emails or photos in an answer: the connect page and privacy policy promise that. Nothing may delete.
 - Never log recipe text: use `errorKind(error)`, not the error or its message.
 - Signing in from an AI app is in `src/mcp/oauth` (what apps call, and checking what they ask for) and `src/data/connected-apps.ts` (codes and tokens). The addresses AI apps call without a session are listed exactly in `src/mcp/paths.ts`.
 - Tests: `src/mcp/test-client.ts` calls the real route. Every tool needs a test that another household's recipe can't be reached.

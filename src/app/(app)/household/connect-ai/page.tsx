@@ -96,6 +96,7 @@ export default async function ConnectAiPage() {
                 {[
                   "Read your household's recipes, with their favourites, ratings and when they were last cooked",
                   "Add recipes and update them, if you let it",
+                  "Add a photo to a recipe that has none, if you let it add recipes. It can't see, change or remove photos",
                 ]}
               </CanList>
               <h3 className="mt-4 font-semibold">Never</h3>

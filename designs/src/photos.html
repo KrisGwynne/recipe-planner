@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe planner · Recipe photos</title>
+<!-- styles -->
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+<!-- include:icons -->
+<!-- include:photos -->
+
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto max-w-[1300px] px-5 py-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium text-primary">Recipe planner · PP-372</p>
+      <h1 class="font-display text-3xl font-semibold mt-1">Recipe photos</h1>
+      <p class="text-ink-muted mt-2 max-w-3xl">One photo of the dish per recipe, optional. Anyone in the household can add, change or remove it, and a connected AI app can add one with the recipe. This replaces the foundations' "No photos" rule. The food pictures here are drawn stand-ins.</p>
+    </div>
+    <button id="theme" class="h-11 px-4 rounded-control border border-line bg-surface hover:bg-surface-2 font-medium">Switch light / dark</button>
+    <script>
+      document.getElementById("theme").onclick = () => {
+        const html = document.documentElement;
+        const dark = html.classList.contains("dark") ||
+          (!html.classList.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches);
+        html.classList.toggle("dark", !dark);
+        html.classList.toggle("light", dark);
+      };
+    </script>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1300px] px-5 py-8 space-y-14">
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">The library</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">Two ways to show photos on cards. Most libraries will be mixed, so both show a recipe without one. The list view stays as it is, since its point is fitting more on the screen.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-5 pt-5 pb-3">
+          <div class="flex items-baseline justify-between"><h1 class="font-display text-[28px] font-semibold">Recipes</h1><span class="text-sm text-ink-muted tabular-nums">24 recipes</span></div>
+          <div class="mt-3 flex gap-2">
+            <div class="flex-1 h-12 px-4 rounded-full bg-surface border border-line text-ink-subtle flex items-center gap-3"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-search"/></svg>Search recipes</div>
+            <button class="h-12 px-4 rounded-full border border-line bg-surface font-semibold inline-flex items-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-sliders"/></svg>Filters</button>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="h-9 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-sort"/></svg>Name, A to Z<svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-chevron-down"/></svg></span>
+            <div class="flex rounded-full bg-surface-2 p-0.5"><span class="size-9 rounded-full bg-surface shadow-sm grid place-items-center"><svg class="size-[18px] fill-none stroke-current stroke-2"><use href="#i-grid"/></svg></span><span class="size-9 rounded-full grid place-items-center text-ink-muted"><svg class="size-[18px] fill-none stroke-current stroke-2"><use href="#i-list"/></svg></span></div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 space-y-3">
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-noodles"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Char siu Tofoo noodles</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">55 min · ~825 kcal · ~31g protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Noodles</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-veg-soft text-veg text-sm font-semibold"><span class="size-2 rounded-full bg-veg"></span>Veg</span><span class="inline-flex items-center h-7 px-2.5 rounded-full border border-dashed border-ink-subtle text-ink-muted text-sm font-medium">~ Estimated</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Chickpea, spinach &amp; coconut curry</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">30 min · <span class="text-ink font-medium">480 kcal</span> · <span class="text-ink font-medium">17g</span> protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Rice</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-vegan-soft text-vegan text-sm font-semibold"><span class="size-2 rounded-full bg-vegan"></span>Vegan</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Lemony tuna, tomato &amp; caper one-pot pasta</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">35 min · <span class="text-ink font-medium">672 kcal</span> · <span class="text-ink font-medium">29g</span> protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-salad"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Tuna niçoise salad</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">25 min · <span class="text-ink font-medium">450 kcal</span> · <span class="text-ink font-medium">32g</span> protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Potato</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+        </div>
+        <nav class="border-t border-line bg-surface px-2 pt-1.5 pb-5 grid grid-cols-5 text-[11px] font-medium">
+          <a class="flex flex-col items-center gap-0.5 py-1 text-primary"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipes</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Plans</a>
+          <a class="flex flex-col items-center -mt-5"><span class="size-14 rounded-full bg-primary text-on-primary grid place-items-center shadow-lg ring-4 ring-bg"><svg class="size-7 fill-none stroke-current stroke-[2.5]"><use href="#i-plus"/></svg></span><span class="text-ink-muted mt-0.5">Import</span></a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-users"/></svg>Household</a>
+        </nav>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">A · Small photo (recommended)</p><p class="text-ink-muted mt-1">The photo sits beside the name, and everything else keeps its place. A recipe without a photo is exactly today's card: no empty box or placeholder.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-5 pt-5 pb-3">
+          <div class="flex items-baseline justify-between"><h1 class="font-display text-[28px] font-semibold">Recipes</h1><span class="text-sm text-ink-muted tabular-nums">24 recipes</span></div>
+          <div class="mt-3 flex gap-2">
+            <div class="flex-1 h-12 px-4 rounded-full bg-surface border border-line text-ink-subtle flex items-center gap-3"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-search"/></svg>Search recipes</div>
+            <button class="h-12 px-4 rounded-full border border-line bg-surface font-semibold inline-flex items-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-sliders"/></svg>Filters</button>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="h-9 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-sort"/></svg>Name, A to Z<svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-chevron-down"/></svg></span>
+            <div class="flex rounded-full bg-surface-2 p-0.5"><span class="size-9 rounded-full bg-surface shadow-sm grid place-items-center"><svg class="size-[18px] fill-none stroke-current stroke-2"><use href="#i-grid"/></svg></span><span class="size-9 rounded-full grid place-items-center text-ink-muted"><svg class="size-[18px] fill-none stroke-current stroke-2"><use href="#i-list"/></svg></span></div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 space-y-3">
+          <article class="relative rounded-card bg-surface border border-line overflow-hidden"><svg class="block w-full h-40" role="img" aria-label="Photo"><use href="#p-noodles"/></svg><span class="size-11 grid place-items-center absolute top-2 right-2 rounded-full bg-surface shadow-sm text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span><div class="p-4"><div class="flex"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Char siu Tofoo noodles</h3></div><p class="mt-2 text-sm text-ink-muted tabular-nums">55 min · ~825 kcal · ~31g protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Noodles</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-veg-soft text-veg text-sm font-semibold"><span class="size-2 rounded-full bg-veg"></span>Veg</span><span class="inline-flex items-center h-7 px-2.5 rounded-full border border-dashed border-ink-subtle text-ink-muted text-sm font-medium">~ Estimated</span></div></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Chickpea, spinach &amp; coconut curry</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">30 min · <span class="text-ink font-medium">480 kcal</span> · <span class="text-ink font-medium">17g</span> protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Rice</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-vegan-soft text-vegan text-sm font-semibold"><span class="size-2 rounded-full bg-vegan"></span>Vegan</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+          <article class="relative rounded-card bg-surface border border-line overflow-hidden"><svg class="block w-full h-40" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><span class="size-11 grid place-items-center absolute top-2 right-2 rounded-full bg-surface shadow-sm text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><div class="p-4"><div class="flex"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Lemony tuna, tomato &amp; caper one-pot pasta</h3></div><p class="mt-2 text-sm text-ink-muted tabular-nums">35 min · <span class="text-ink font-medium">672 kcal</span> · <span class="text-ink font-medium">29g</span> protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></div></article>
+          <article class="relative rounded-card bg-surface border border-line overflow-hidden"><svg class="block w-full h-40" role="img" aria-label="Photo"><use href="#p-salad"/></svg><span class="size-11 grid place-items-center absolute top-2 right-2 rounded-full bg-surface shadow-sm text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span><div class="p-4"><div class="flex"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Tuna niçoise salad</h3></div><p class="mt-2 text-sm text-ink-muted tabular-nums">25 min · <span class="text-ink font-medium">450 kcal</span> · <span class="text-ink font-medium">32g</span> protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Potato</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></div></article>
+        </div>
+        <nav class="border-t border-line bg-surface px-2 pt-1.5 pb-5 grid grid-cols-5 text-[11px] font-medium">
+          <a class="flex flex-col items-center gap-0.5 py-1 text-primary"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipes</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Plans</a>
+          <a class="flex flex-col items-center -mt-5"><span class="size-14 rounded-full bg-primary text-on-primary grid place-items-center shadow-lg ring-4 ring-bg"><svg class="size-7 fill-none stroke-current stroke-[2.5]"><use href="#i-plus"/></svg></span><span class="text-ink-muted mt-0.5">Import</span></a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-users"/></svg>Household</a>
+        </nav>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">B · Wide photo</p><p class="text-ink-muted mt-1">The photo runs across the top, with the heart on it. More appetising, but fewer recipes fit, and cards with and without photos are very different heights.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">The recipe page</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">Tapping Add a photo goes straight to the phone's own choice of camera or photo library, so there's no extra sheet of ours.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 overflow-hidden">
+          <div class="relative"><svg class="block w-full h-[278px]" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="px-3 pt-3 flex items-center justify-between absolute inset-x-0 top-0"><span class="size-11 rounded-full grid place-items-center bg-surface shadow-sm"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><div class="flex gap-2"><span class="size-11 rounded-full grid place-items-center bg-surface shadow-sm text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><span class="size-11 rounded-full grid place-items-center bg-surface shadow-sm"><svg class="size-6 fill-current"><use href="#i-more"/></svg></span></div></div></div>
+          <div class="px-5 pt-4">
+          <h1 class="font-display text-[28px] leading-[34px] font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</h1>
+          <p class="mt-2 text-sm text-ink-muted flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>BBC Good Food · September 2021, p63</p>
+          <p class="mt-3 text-[17px] leading-[26px] text-ink-muted">One-pot pasta where the rigatoni cooks in stock with cherry tomatoes, finished with tuna, capers, lemon and a little mascarpone.</p>
+          <div class="mt-4 grid grid-cols-3 rounded-card bg-surface border border-line divide-x divide-line text-center">
+            <div class="py-3"><p class="text-xs text-ink-muted">Prep</p><p class="text-lg font-semibold tabular-nums">5 min</p></div>
+            <div class="py-3"><p class="text-xs text-ink-muted">Cook</p><p class="text-lg font-semibold tabular-nums">30 min</p></div>
+            <div class="py-3 bg-surface-2 rounded-r-card"><p class="text-xs text-ink-muted">Total</p><p class="text-lg font-semibold tabular-nums">35 min</p></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta · rigatoni</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Italian</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Easy</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Hob</span></div>
+          </div>
+        </div>
+        <div class="border-t border-line bg-surface px-4 pt-3 pb-6 flex gap-3">
+          <button class="flex-1 h-12 rounded-control border border-line font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-check"/></svg>Cooked today</button>
+          <button class="flex-1 h-12 rounded-control bg-primary text-on-primary font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Add to plan</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">C · With a photo</p><p class="text-ink-muted mt-1">The photo fills the top, under the back, heart and ⋯ buttons. Scrolling down brings in the usual bar with the section links. If the photo can't load, the page looks like D without the button.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center justify-between "><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><div class="flex gap-2"><span class="size-11 rounded-full grid place-items-center text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-current"><use href="#i-more"/></svg></span></div></div>
+        <div class="flex-1 overflow-hidden px-5">
+          <h1 class="font-display text-[28px] leading-[34px] font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</h1>
+          <p class="mt-2 text-sm text-ink-muted flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>BBC Good Food · September 2021, p63</p>
+          <button class="mt-4 w-full h-14 rounded-control border-2 border-dashed border-line font-semibold inline-flex items-center justify-center gap-2 text-primary"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-camera"/></svg>Add a photo</button>
+          <p class="mt-3 text-[17px] leading-[26px] text-ink-muted">One-pot pasta where the rigatoni cooks in stock with cherry tomatoes, finished with tuna, capers, lemon and a little mascarpone.</p>
+          <div class="mt-4 grid grid-cols-3 rounded-card bg-surface border border-line divide-x divide-line text-center">
+            <div class="py-3"><p class="text-xs text-ink-muted">Prep</p><p class="text-lg font-semibold tabular-nums">5 min</p></div>
+            <div class="py-3"><p class="text-xs text-ink-muted">Cook</p><p class="text-lg font-semibold tabular-nums">30 min</p></div>
+            <div class="py-3 bg-surface-2 rounded-r-card"><p class="text-xs text-ink-muted">Total</p><p class="text-lg font-semibold tabular-nums">35 min</p></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta · rigatoni</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Italian</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Easy</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Hob</span></div>
+        </div>
+        <div class="border-t border-line bg-surface px-4 pt-3 pb-6 flex gap-3">
+          <button class="flex-1 h-12 rounded-control border border-line font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-check"/></svg>Cooked today</button>
+          <button class="flex-1 h-12 rounded-control bg-primary text-on-primary font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Add to plan</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">D · Without one</p><p class="text-ink-muted mt-1">One row under the source. It scrolls away with the top of the page, so it's never in the way while cooking.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center justify-between "><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><div class="flex gap-2"><span class="size-11 rounded-full grid place-items-center text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-current"><use href="#i-more"/></svg></span></div></div>
+        <div class="flex-1 overflow-hidden px-5">
+          <h1 class="font-display text-[28px] leading-[34px] font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</h1>
+          <p class="mt-2 text-sm text-ink-muted flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>BBC Good Food · September 2021, p63</p>
+          <div class="mt-4 relative rounded-card overflow-hidden"><svg class="block w-full h-48 opacity-50" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="absolute inset-x-0 bottom-0 bg-surface p-3"><div class="flex justify-between text-sm font-medium"><span>Adding photo…</span><span class="tabular-nums">60%</span></div><div class="mt-2 h-1.5 rounded-full bg-surface-2 overflow-hidden"><div class="h-full w-3/5 rounded-full bg-primary"></div></div></div></div>
+          <p class="mt-3 text-[17px] leading-[26px] text-ink-muted">One-pot pasta where the rigatoni cooks in stock with cherry tomatoes, finished with tuna, capers, lemon and a little mascarpone.</p>
+          <div class="mt-4 grid grid-cols-3 rounded-card bg-surface border border-line divide-x divide-line text-center">
+            <div class="py-3"><p class="text-xs text-ink-muted">Prep</p><p class="text-lg font-semibold tabular-nums">5 min</p></div>
+            <div class="py-3"><p class="text-xs text-ink-muted">Cook</p><p class="text-lg font-semibold tabular-nums">30 min</p></div>
+            <div class="py-3 bg-surface-2 rounded-r-card"><p class="text-xs text-ink-muted">Total</p><p class="text-lg font-semibold tabular-nums">35 min</p></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta · rigatoni</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Italian</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Easy</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Hob</span></div>
+        </div>
+        <div class="border-t border-line bg-surface px-4 pt-3 pb-6 flex gap-3">
+          <button class="flex-1 h-12 rounded-control border border-line font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-check"/></svg>Cooked today</button>
+          <button class="flex-1 h-12 rounded-control bg-primary text-on-primary font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Add to plan</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">E · Adding</p><p class="text-ink-muted mt-1">The photo shows straight away, faded, until it's saved. It's shrunk on the phone first, which also removes the location the camera stored in it. Leaving the page stops it and saves nothing.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center justify-between "><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><div class="flex gap-2"><span class="size-11 rounded-full grid place-items-center text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-current"><use href="#i-more"/></svg></span></div></div>
+        <div class="flex-1 overflow-hidden px-5">
+          <h1 class="font-display text-[28px] leading-[34px] font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</h1>
+          <p class="mt-2 text-sm text-ink-muted flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>BBC Good Food · September 2021, p63</p>
+          <button class="mt-4 w-full h-14 rounded-control border-2 border-dashed border-line font-semibold inline-flex items-center justify-center gap-2 text-primary"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-camera"/></svg>Add a photo</button>
+          <p class="mt-2 text-sm text-danger flex items-start gap-1.5"><svg class="size-4 mt-0.5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-alert"/></svg>Couldn't add the photo. Check your connection and try again.</p>
+          <p class="mt-3 text-[17px] leading-[26px] text-ink-muted">One-pot pasta where the rigatoni cooks in stock with cherry tomatoes, finished with tuna, capers, lemon and a little mascarpone.</p>
+          <div class="mt-4 grid grid-cols-3 rounded-card bg-surface border border-line divide-x divide-line text-center">
+            <div class="py-3"><p class="text-xs text-ink-muted">Prep</p><p class="text-lg font-semibold tabular-nums">5 min</p></div>
+            <div class="py-3"><p class="text-xs text-ink-muted">Cook</p><p class="text-lg font-semibold tabular-nums">30 min</p></div>
+            <div class="py-3 bg-surface-2 rounded-r-card"><p class="text-xs text-ink-muted">Total</p><p class="text-lg font-semibold tabular-nums">35 min</p></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta · rigatoni</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Italian</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Easy</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Hob</span></div>
+        </div>
+        <div class="border-t border-line bg-surface px-4 pt-3 pb-6 flex gap-3">
+          <button class="flex-1 h-12 rounded-control border border-line font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-check"/></svg>Cooked today</button>
+          <button class="flex-1 h-12 rounded-control bg-primary text-on-primary font-semibold inline-flex items-center justify-center gap-2"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Add to plan</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">F · It didn't work</p><p class="text-ink-muted mt-1">The button stays, so trying again is one tap, and when changing a photo the old one stays. Other messages: "Choose a JPEG, PNG or WebP photo.", "Choose a photo of 10 MB or less." and "You've added a lot of photos recently. Try again in a little while."</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[640px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 justify-end flex flex-col shadow-xl">
+        <div class="rounded-t-3xl bg-surface px-5 pt-3 pb-6">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <p class="mt-3 font-display text-xl font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</p>
+          <ul class="mt-2 divide-y divide-line">
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare with…</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-camera"/></svg>Change photo…</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-x"/></svg>Remove photo…</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-download"/></svg>Download recipe file (.json)</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-snow"/></svg>Add to freezer…</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium "><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-upload"/></svg>Replace with a new version…</li>
+            <li class="flex items-center gap-3 min-h-13 py-3 font-medium text-danger"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-trash"/></svg>Delete recipe…</li>
+          </ul>
+          <button class="mt-3 w-full h-12 rounded-control font-semibold">Cancel</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">G · More (⋯), with a photo</p><p class="text-ink-muted mt-1">Change and Remove sit together. Without a photo there's one row instead, "Add a photo…". Replacing the recipe file never touches the photo.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[640px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 justify-end flex flex-col shadow-xl">
+        <div class="rounded-t-3xl bg-surface px-5 pt-3 pb-6">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <p class="font-display text-[22px] font-semibold mt-4">Remove this photo?</p>
+          <p class="text-ink-muted mt-2">It's deleted for everyone in your household. The recipe stays as it is.</p>
+          <button class="mt-5 w-full h-12 rounded-control bg-danger text-on-danger font-semibold">Remove photo</button>
+          <button class="mt-2 w-full h-12 rounded-control font-semibold">Cancel</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">H · Remove</p><p class="text-ink-muted mt-1">Asks first, since the file is deleted for good. The delete-recipe warning gains the same fact: "Its photo, your notes, rating and cooking history are deleted too."</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">After importing</h2>
+  <div class="mt-5 flex flex-wrap gap-8">
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="flex-1 px-6 pt-20 text-center">
+          <span class="mx-auto size-16 rounded-full bg-veg-soft text-veg grid place-items-center"><svg class="size-8 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg></span>
+          <h1 class="font-display text-[26px] font-semibold mt-5">3 recipes imported</h1>
+          <ul class="mt-5 text-left rounded-card bg-surface border border-line divide-y divide-line">
+            <li class="pl-4 pr-2 py-2 min-h-14 flex items-center gap-3"><span class="inline-flex h-6 px-2 rounded-full bg-primary-soft text-primary text-xs font-semibold items-center">New</span><span class="flex-1 min-w-0 font-medium leading-snug line-clamp-2">Chickpea, spinach &amp; coconut curry</span><button class="h-11 px-3 rounded-control text-sm font-semibold text-primary inline-flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-camera"/></svg>Add photo</button></li>
+            <li class="pl-4 pr-2 py-2 min-h-14 flex items-center gap-3"><span class="inline-flex h-6 px-2 rounded-full bg-primary-soft text-primary text-xs font-semibold items-center">New</span><span class="flex-1 min-w-0 font-medium leading-snug line-clamp-2">Tuna niçoise salad</span><svg class="size-10 mr-2 rounded-lg shrink-0" role="img" aria-label="Photo"><use href="#p-salad"/></svg></li>
+            <li class="pl-4 pr-2 py-2 min-h-14 flex items-center gap-3"><span class="inline-flex h-6 px-2 rounded-full bg-surface-2 text-xs font-semibold items-center border border-line">Updated</span><span class="flex-1 min-w-0 font-medium leading-snug line-clamp-2">Lemony tuna, tomato &amp; caper one-pot pasta</span><svg class="size-10 mr-2 rounded-lg shrink-0" role="img" aria-label="Photo"><use href="#p-pasta"/></svg></li>
+          </ul>
+        </div>
+        <div class="border-t border-line bg-surface px-4 pt-3 pb-6 flex gap-3">
+          <button class="flex-1 h-12 rounded-control border border-line font-semibold">Import more</button>
+          <button class="flex-1 h-12 rounded-control bg-primary text-on-primary font-semibold">Go to recipes</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">I · Import, done</p><p class="text-ink-muted mt-1">Each recipe without a photo gets Add photo, which works right here (E's progress shows in the row). One that has a photo shows it. Tapping the name still opens the recipe.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">From an AI app</h2>
+  <p class="text-ink-muted mt-1 max-w-3xl">A second tool, "Add a recipe photo", used right after "Add a recipe". Claude doesn't hand a chat's photos to connectors people add by address, as ours is, so there are three ways, tried in this order. The recipe is always saved first, so a photo problem never loses it. The chat is Claude's own; only the words and links come from us.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-5 py-4 border-b border-line text-center text-sm font-semibold">Claude <span class="font-normal text-ink-muted">(its own app, not ours)</span></div>
+        <div class="flex-1 overflow-hidden px-5 py-5 space-y-5"><div class="flex flex-col items-end gap-2"><p class="max-w-[85%] rounded-card bg-surface-2 px-4 py-3">Add this one: goodfood.example/tuna-nicoise</p></div><div class="space-y-3"><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Recipe planner: Add a recipe</p><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Recipe planner: Add a recipe photo</p><p>Added <a class="text-primary font-semibold underline underline-offset-2">Tuna niçoise salad</a>, with the photo from its page.</p><p>The page didn't give the salt, so I estimated it.</p></div></div>
+        <div class="px-4 pb-6"><div class="h-12 rounded-full border border-line bg-surface px-5 flex items-center text-ink-subtle">Reply to Claude</div></div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">J · From a recipe's web page</p><p class="text-ink-muted mt-1">Claude gives us the address of the picture and our server fetches it, only from public websites, and shrinks it. Nothing to set up, as long as the AI app can find the picture's address.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-5 py-4 border-b border-line text-center text-sm font-semibold">Claude <span class="font-normal text-ink-muted">(its own app, not ours)</span></div>
+        <div class="flex-1 overflow-hidden px-5 py-5 space-y-5"><div class="flex flex-col items-end gap-2"><div class="w-36 rounded-control border border-line bg-surface p-2 space-y-1.5"><svg class="block w-full h-20 rounded" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="h-1.5 rounded bg-line"></div><div class="h-1.5 rounded bg-line w-4/5"></div><div class="h-1.5 rounded bg-line"></div><div class="h-1.5 rounded bg-line w-3/5"></div></div><p class="max-w-[85%] rounded-card bg-surface-2 px-4 py-3">Add this to my recipes</p></div><div class="space-y-3"><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Recipe planner: Add a recipe</p><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Recipe planner: Add a recipe photo</p><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Cropped and sent the photo</p><p>Added <a class="text-primary font-semibold underline underline-offset-2">Lemony tuna, tomato &amp; caper one-pot pasta</a>. I cropped the dish out of the page and used it as the photo.</p></div></div>
+        <div class="px-4 pb-6"><div class="h-12 rounded-full border border-line bg-surface px-5 flex items-center text-ink-subtle">Reply to Claude</div></div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">K · From a photo in the chat</p><p class="text-ink-muted mt-1">We give Claude a one-use address, good for 15 minutes and one recipe, and it sends the file there. Claude is asked to crop to the dish and not to send a page of text. Needs the setting in M. Not tried for real yet.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-5 py-4 border-b border-line text-center text-sm font-semibold">Claude <span class="font-normal text-ink-muted">(its own app, not ours)</span></div>
+        <div class="flex-1 overflow-hidden px-5 py-5 space-y-5"><div class="flex flex-col items-end gap-2"><div class="w-36 rounded-control border border-line bg-surface p-2 space-y-1.5"><svg class="block w-full h-20 rounded" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="h-1.5 rounded bg-line"></div><div class="h-1.5 rounded bg-line w-4/5"></div><div class="h-1.5 rounded bg-line"></div><div class="h-1.5 rounded bg-line w-3/5"></div></div><p class="max-w-[85%] rounded-card bg-surface-2 px-4 py-3">Add this to my recipes</p></div><div class="space-y-3"><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-veg"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span>Recipe planner: Add a recipe</p><p class="flex items-center gap-2 text-sm text-ink-muted"><span class="text-warning"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-alert"/></svg></span>Recipe planner: Add a recipe photo</p><p>Added <a class="text-primary font-semibold underline underline-offset-2">Lemony tuna, tomato &amp; caper one-pot pasta</a>.</p><p>I couldn't send the photo from here. You can <a class="text-primary font-semibold underline underline-offset-2">add it yourself</a>: it opens the recipe, ready for a photo.</p></div></div>
+        <div class="px-4 pb-6"><div class="h-12 rounded-full border border-line bg-surface px-5 flex items-center text-ink-subtle">Reply to Claude</div></div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">L · When it can't</p><p class="text-ink-muted mt-1">Claude gets a link to the recipe with its Add a photo row (D) scrolled to and highlighted. The person picks the photo themselves.</p></figcaption>
+    </figure>
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[940px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1"><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><p class="text-sm text-ink-muted">Household</p></div>
+        <div class="flex-1 overflow-hidden px-5 pt-1">
+          <h1 class="font-display text-[26px] leading-8 font-semibold">Connect your AI</h1>
+          <p class="mt-2 text-ink-muted">Send Claude a photo of a recipe and it adds it here for you. It uses your own Claude account.</p>
+          <h2 class="mt-6 text-[17px] font-semibold">What it can do</h2>
+          <div class="mt-2 rounded-card bg-surface border border-line p-4 text-sm space-y-2"><p class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Read your household's recipes, with their favourites, ratings and when they were last cooked</p><p class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg>Add recipes and update them, if you let it</p><p class="flex gap-2"><svg class="size-5 shrink-0 fill-none stroke-veg stroke-2"><use href="#i-check"/></svg><span><b class="font-semibold">Add a photo to a recipe that has none</b>, if you let it add recipes. It can't see, change or remove photos</span></p></div>
+          <h2 class="mt-6 text-[17px] font-semibold">Photos of the dish</h2>
+          <div class="mt-2 rounded-card bg-surface border border-line p-4 text-sm space-y-3">
+            <p class="text-ink-muted">When you send a link, Claude can use the photo from that page.</p>
+            <p class="text-ink-muted">For a photo you put in the chat, Claude has to be allowed to send files to this site. In Claude's settings, under code execution, allow this address:</p>
+            <p class="rounded-control bg-surface-2 px-3 py-2.5 font-mono break-all flex items-center justify-between gap-2">recipes.example<svg class="size-5 shrink-0 fill-none stroke-current stroke-2"><use href="#i-copy"/></svg></p>
+            <p class="text-ink-muted">Without that, Claude gives you a link to add it yourself.</p>
+          </div>
+        </div>
+        <nav class="border-t border-line bg-surface px-2 pt-1.5 pb-5 grid grid-cols-5 text-[11px] font-medium">
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipes</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Plans</a>
+          <a class="flex flex-col items-center -mt-5"><span class="size-14 rounded-full bg-primary text-on-primary grid place-items-center shadow-lg ring-4 ring-bg"><svg class="size-7 fill-none stroke-current stroke-[2.5]"><use href="#i-plus"/></svg></span><span class="text-ink-muted mt-0.5">Import</span></a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare</a>
+          <a class="flex flex-col items-center gap-0.5 py-1 text-primary"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-users"/></svg>Household</a>
+        </nav>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">M · Connect your AI</p><p class="text-ink-muted mt-1">One new line under "What it can do", also on the approval page, and a short box on photos. It uses the existing "add and update recipes" switch, so apps already connected can add photos without connecting again. The wording of the setting will be checked against Claude's own help before it's built.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">Wider screens</h2>
+  <figure class="mt-6 w-[1100px] max-w-full">
+    <div class="rounded-2xl border border-line shadow-xl bg-bg overflow-x-auto"><div class="flex h-[600px] w-[1098px] overflow-hidden"><nav class="w-20 shrink-0 border-r border-line bg-surface flex flex-col items-center gap-2 py-4 text-[11px] font-medium"><span class="size-12 rounded-full bg-primary text-on-primary grid place-items-center mb-3"><svg class="size-6 fill-none stroke-current stroke-[2.5]"><use href="#i-plus"/></svg></span><span class="flex flex-col items-center gap-0.5 py-2 text-primary"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipes</span><span class="flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Plans</span><span class="flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare</span><span class="mt-auto flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-users"/></svg>Household</span></nav><div class="flex-1 min-w-0 p-6"><h1 class="font-display text-[28px] font-semibold">Recipes</h1><div class="mt-5 grid grid-cols-3 gap-4 items-stretch">          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-noodles"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Char siu Tofoo noodles</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">55 min · ~825 kcal · ~31g protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Noodles</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-veg-soft text-veg text-sm font-semibold"><span class="size-2 rounded-full bg-veg"></span>Veg</span><span class="inline-flex items-center h-7 px-2.5 rounded-full border border-dashed border-ink-subtle text-ink-muted text-sm font-medium">~ Estimated</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Chickpea, spinach &amp; coconut curry</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">30 min · <span class="text-ink font-medium">480 kcal</span> · <span class="text-ink font-medium">17g</span> protein</p><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Rice</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-vegan-soft text-vegan text-sm font-semibold"><span class="size-2 rounded-full bg-vegan"></span>Vegan</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Lemony tuna, tomato &amp; caper one-pot pasta</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">35 min · <span class="text-ink font-medium">672 kcal</span> · <span class="text-ink font-medium">29g</span> protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+          <article class="rounded-card bg-surface border border-line p-4"><div class="flex items-start gap-3"><svg class="size-[88px] shrink-0 rounded-control" role="img" aria-label="Photo"><use href="#p-salad"/></svg><div class="flex-1 min-w-0"><div class="flex items-start gap-1"><h3 class="flex-1 min-w-0 font-display text-xl font-semibold leading-snug">Tuna niçoise salad</h3><span class="size-11 grid place-items-center -mr-2 -mt-2 shrink-0 text-ink-subtle"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-heart"/></svg></span></div><p class="mt-2 text-sm text-ink-muted tabular-nums">25 min · <span class="text-ink font-medium">450 kcal</span> · <span class="text-ink font-medium">32g</span> protein</p></div></div><div class="mt-3 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Potato</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium"><svg class="size-4 fill-none stroke-current stroke-[2.5]"><use href="#i-check"/></svg>Printed</span></div></article>
+</div></div></div></div>
+    <figcaption class="mt-4 text-sm max-w-3xl"><p class="font-semibold text-base">N · Library</p><p class="text-ink-muted mt-1">The same card in columns. Cards in a row stay the same height, with or without a photo.</p></figcaption>
+  </figure>
+  <figure class="mt-6 w-[1100px] max-w-full">
+    <div class="rounded-2xl border border-line shadow-xl bg-bg overflow-x-auto"><div class="flex h-[600px] w-[1098px] overflow-hidden"><nav class="w-20 shrink-0 border-r border-line bg-surface flex flex-col items-center gap-2 py-4 text-[11px] font-medium"><span class="size-12 rounded-full bg-primary text-on-primary grid place-items-center mb-3"><svg class="size-6 fill-none stroke-current stroke-[2.5]"><use href="#i-plus"/></svg></span><span class="flex flex-col items-center gap-0.5 py-2 text-primary"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipes</span><span class="flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-calendar"/></svg>Plans</span><span class="flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-chart"/></svg>Compare</span><span class="mt-auto flex flex-col items-center gap-0.5 py-2 text-ink-muted"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-users"/></svg>Household</span></nav><div class="flex-1 min-w-0 overflow-hidden"><div class="mx-auto max-w-2xl px-5"><div class="px-3 pt-3 flex items-center justify-between "><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></span><div class="flex gap-2"><span class="size-11 rounded-full grid place-items-center text-primary"><svg class="size-6 fill-current"><use href="#i-heart"/></svg></span><span class="size-11 rounded-full grid place-items-center"><svg class="size-6 fill-current"><use href="#i-more"/></svg></span></div></div><svg class="mt-1 block w-full h-[300px] rounded-card" role="img" aria-label="Photo"><use href="#p-pasta"/></svg><div class="mt-4"><h1 class="font-display text-[28px] leading-[34px] font-semibold">Lemony tuna, tomato &amp; caper one-pot pasta</h1>
+          <p class="mt-2 text-sm text-ink-muted flex items-center gap-1.5"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>BBC Good Food · September 2021, p63</p><p class="mt-3 text-[17px] leading-[26px] text-ink-muted">One-pot pasta where the rigatoni cooks in stock with cherry tomatoes, finished with tuna, capers, lemon and a little mascarpone.</p>
+          <div class="mt-4 grid grid-cols-3 rounded-card bg-surface border border-line divide-x divide-line text-center">
+            <div class="py-3"><p class="text-xs text-ink-muted">Prep</p><p class="text-lg font-semibold tabular-nums">5 min</p></div>
+            <div class="py-3"><p class="text-xs text-ink-muted">Cook</p><p class="text-lg font-semibold tabular-nums">30 min</p></div>
+            <div class="py-3 bg-surface-2 rounded-r-card"><p class="text-xs text-ink-muted">Total</p><p class="text-lg font-semibold tabular-nums">35 min</p></div>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2"><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Pasta · rigatoni</span><span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-fish-soft text-fish text-sm font-semibold"><span class="size-2 rounded-full bg-fish"></span>Fish · Tuna</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Italian</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Easy</span><span class="inline-flex items-center h-7 px-2.5 rounded-full bg-surface-2 text-sm font-medium">Hob</span></div></div></div></div></div></div>
+    <figcaption class="mt-4 text-sm max-w-3xl"><p class="font-semibold text-base">O · Recipe page</p><p class="text-ink-muted mt-1">The page keeps its single column, so the photo sits inside it with rounded corners instead of filling the window.</p></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">Also settled</h2>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>Stored as the holiday planner stores cover photos: private files that only people in the household can load, through the app.</li>
+    <li>Changing or removing a photo, or deleting the recipe, household or account that owns it, deletes the file.</li>
+    <li>Plans, Compare and the freezer don't show photos.</li>
+    <li>The privacy policy says: "Photos you or your AI app add to recipes are kept privately and shown only to your household. The location a camera stores in a photo is removed." It lists Vercel as where they're kept, and its line about AI apps gains photos.</li>
+  </ul>
+</section>
+
+<section class="pb-10">
+  <h2 class="font-display text-2xl font-semibold">Decisions</h2>
+  <p class="text-sm text-ink-muted mt-1">Approved by Kris on 28 December 2026, going with every recommendation.</p>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>Cards have the small photo beside the name (A), not the wide one (B). A card without a photo is the same as before, and the list view doesn't show photos.</li>
+    <li>Every recipe page without a photo shows "Add a photo" (D).</li>
+    <li>An AI app can add a photo in all three ways (J, K, L). K is built but hasn't been tried with Claude, so M's "Photos of the dish" box is left out until it has been, on production (PP-376). If it doesn't work, K goes.</li>
+    <li>An AI app can only add a photo where there's none. It can't see, change or remove one.</li>
+    <li>Photos are cropped around the middle. There's no choosing which part shows yet.</li>
+    <li>"Download all recipes" stays a zip of recipe files, without photos.</li>
+    <li>Built differently: in a narrow card, such as three across beside the filters, the photo is smaller (64px) and the time, calories and protein go underneath it, so the name still has room.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

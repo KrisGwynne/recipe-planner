@@ -2,10 +2,12 @@ import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { recipeHouseholdData, recipes } from "@/db/schema";
+import { recipeHouseholdData, recipePhotos, recipes } from "@/db/schema";
+import { deleteRecipePhotos } from "@/photos/store";
 import { deriveColumns } from "@/recipes/derive";
 import type { Recipe } from "@/types/recipe";
 import type { HouseholdContext } from "./context";
+import { noteTidy } from "./photo-tidy";
 
 // A household's recipes (PP-160). Members and owners alike can save and
 // delete (handover section 2). Ids and slugs from the client are only looked
@@ -139,21 +141,29 @@ export async function listRecipes(ctx: HouseholdContext) {
       favourite: sql<boolean>`coalesce(${recipeHouseholdData.favourite}, false)`,
       rating: recipeHouseholdData.rating,
       lastCooked: sql<string | null>`(select max(cooked_on)::text from recipe_cooks c where c.recipe_id = ${recipes.id})`,
+      /** Its photo's version (PP-373), or null for none. */
+      photo: recipePhotos.version,
     })
     .from(recipes)
     .leftJoin(recipeHouseholdData, eq(recipeHouseholdData.recipeId, recipes.id))
+    .leftJoin(recipePhotos, eq(recipePhotos.recipeId, recipes.id))
     .where(eq(recipes.householdId, ctx.householdId))
     .orderBy(asc(sql`lower(${recipes.name})`), asc(recipes.name));
 }
 
-/** Deletes the household's recipe with this id. False if there's none (or it's another household's). */
+/** Deletes the household's recipe with this id, and its photo's files. False if there's none (or it's another household's). */
 export async function deleteRecipe(ctx: HouseholdContext, id: string): Promise<boolean> {
   if (!isUuid(id)) return false;
-  const deleted = await getDb()
-    .delete(recipes)
-    .where(and(eq(recipes.householdId, ctx.householdId), eq(recipes.id, id)))
-    .returning({ id: recipes.id });
-  return deleted.length > 0;
+  const result = await getDb().execute(sql`
+    with deleted as (
+      delete from ${recipes} where "id" = ${id} and "household_id" = ${ctx.householdId} returning "id"
+    ),
+    tidy as (${noteTidy(ctx.householdId, id, sql`deleted`)})
+    select "id" from deleted
+  `);
+  if ((result as unknown as { rows: unknown[] }).rows.length === 0) return false;
+  await deleteRecipePhotos({ householdId: ctx.householdId, recipeId: id });
+  return true;
 }
 
 function isUuid(id: string): boolean {

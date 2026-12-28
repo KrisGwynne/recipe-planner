@@ -14,6 +14,9 @@ export function newNonce(): string {
   return btoa(crypto.randomUUID());
 }
 
+/** Where the browser sends recipe photos: Vercel Blob's upload address (PP-373). This path only, not the rest of vercel.com. */
+const PHOTO_UPLOADS = "https://vercel.com/api/blob/";
+
 /**
  * The Content-Security-Policy for one request.
  *
@@ -47,7 +50,7 @@ export function contentSecurityPolicy(nonce: string, env: SecurityEnv = currentS
     "style-src": ["'self'", "'unsafe-inline'", ...toolbar("https://vercel.live")],
     "img-src": ["'self'", "data:", "blob:", ...toolbar("https://vercel.live", "https://vercel.com")],
     "font-src": ["'self'", ...toolbar("https://vercel.live", "https://assets.vercel.com")],
-    "connect-src": ["'self'", ...toolbar("https://vercel.live", "wss://ws-us3.pusher.com")],
+    "connect-src": ["'self'", PHOTO_UPLOADS, ...toolbar("https://vercel.live", "wss://ws-us3.pusher.com")],
     "frame-src": ["'self'", ...toolbar("https://vercel.live")],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

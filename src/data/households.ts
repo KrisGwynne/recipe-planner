@@ -5,6 +5,8 @@ import { getDb } from "@/db";
 import { householdDepartures, householdMembers, households, users } from "@/db/schema";
 import { requireOwner, type HouseholdContext, type Role } from "./context";
 import { isUniqueViolation } from "./errors";
+import { noteTidy } from "./photo-tidy";
+import { deleteHouseholdPhotos } from "@/photos/store";
 
 export type Membership = {
   householdId: string;
@@ -178,7 +180,7 @@ export async function leaveHousehold(ctx: HouseholdContext): Promise<boolean> {
 }
 
 /**
- * Deletes the household, with its recipes, plans, recipe data and invites,
+ * Deletes the household, with its recipes, photos, plans, recipe data and invites,
  * for everyone (design J). Owners only, and only when `confirmName` matches
  * its name (ignoring case and spaces at the ends). False if it doesn't.
  */
@@ -190,12 +192,15 @@ export async function deleteHousehold(ctx: HouseholdContext, confirmName: string
       where "id" = ${ctx.householdId} and lower(trim("name")) = lower(trim(${confirmName}))
       returning "name"
     ),
+    tidy as (${noteTidy(ctx.householdId, null, sql`deleted`)}),
     gone as (
       select "user_id" from ${householdMembers} where "household_id" = ${ctx.householdId} and exists (select 1 from deleted)
     )
     ${departures(sql`(select "name" from deleted)`)}
   `);
-  return rows(result).length > 0;
+  if (rows(result).length === 0) return false;
+  await deleteHouseholdPhotos(ctx.householdId);
+  return true;
 }
 
 /**
@@ -230,10 +235,14 @@ export async function deleteAccount(ctx: HouseholdContext, confirmName = ""): Pr
         or ((select "people" from others) > 0 and ((select "role" from me) = 'member' or (select "owners" from others) > 0))
       )
       returning "id"
-    )
-    select "id" from deleted_user
+    ),
+    tidy as (${noteTidy(ctx.householdId, null, sql`deleted_household`)})
+    select "id", exists (select 1 from deleted_household) as "householdToo" from deleted_user
   `);
-  return rows(result).length > 0;
+  const [deleted] = rows<{ householdToo: boolean }>(result);
+  if (!deleted) return false;
+  if (deleted.householdToo) await deleteHouseholdPhotos(ctx.householdId);
+  return true;
 }
 
 /**

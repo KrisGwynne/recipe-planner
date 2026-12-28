@@ -3,7 +3,7 @@ import { hasSessionCookie, isPublicPath } from "./routes";
 
 describe("isPublicPath", () => {
   it("lets anyone see the landing, sign-in, legal and invite pages and Auth.js routes", () => {
-    for (const path of ["/", "/sign-in", "/sign-in/error", "/privacy", "/terms", "/invite/abc123", "/api/auth/callback/google"]) {
+    for (const path of ["/", "/sign-in", "/sign-in/error", "/privacy", "/terms", "/api/tidy-photos", "/invite/abc123", "/api/auth/callback/google"]) {
       expect(isPublicPath(path), path).toBe(true);
     }
   });
@@ -23,7 +23,7 @@ describe("isPublicPath", () => {
   });
 
   it("protects everything else", () => {
-    for (const path of ["/recipes", "/recipes/lemony-tuna", "/plans", "/import", "/compare", "/household", "/invite", "/sign-inx", "/api/recipes"]) {
+    for (const path of ["/recipes", "/recipes/lemony-tuna", "/plans", "/import", "/compare", "/household", "/invite", "/sign-inx", "/api/recipes", "/api/tidy-photos/x"]) {
       expect(isPublicPath(path), path).toBe(false);
     }
   });

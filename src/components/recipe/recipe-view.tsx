@@ -33,6 +33,8 @@ export function RecipeView({
   initialServings,
   household,
   notes,
+  photo,
+  addPhoto,
 }: {
   recipe: Recipe;
   /** The top bar's back and menu buttons. */
@@ -45,6 +47,10 @@ export function RecipeView({
   household?: ReactNode;
   /** "Our notes", at the top of the Notes section (design F). */
   notes?: ReactNode;
+  /** The photo across the top (photos design C), under the top bar's buttons. */
+  photo?: ReactNode;
+  /** "Add a photo", or how adding one is going, under the source (D to F). */
+  addPhoto?: ReactNode;
 }) {
   const summary = toRecipeSummary(deriveColumns(recipe));
   const [servings, setServings] = useState(initialServings ?? recipe.serves);
@@ -53,6 +59,10 @@ export function RecipeView({
   const [current, setCurrent] = useState<string>("ingredients");
   const [scrolled, setScrolled] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
+  const [pastPhoto, setPastPhoto] = useState(false);
+  const hasPhoto = !!photo;
+  const overPhoto = hasPhoto && !pastPhoto;
   const timers = useStepTimers();
   const canKeepAwake = useWakeLock(timers.keepOn);
   const [offScreen, setOffScreen] = useState<Set<number>>(new Set());
@@ -79,6 +89,14 @@ export function RecipeView({
       sections.disconnect();
     };
   }, []);
+
+  // The top bar is see-through while the photo is behind it.
+  useEffect(() => {
+    if (!hasPhoto || !hero.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setPastPhoto(!entry.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
+    observer.observe(hero.current);
+    return () => observer.disconnect();
+  }, [hasPhoto]);
 
   // Which steps with a timer are off screen, for the pills (design D).
   useEffect(() => {
@@ -113,9 +131,12 @@ export function RecipeView({
   const carbs = summary.carbs;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="sticky top-0 z-30 bg-bg/95 backdrop-blur">
-        <div className="px-3 pt-3 flex items-center gap-1">
+    <div className={cx("mx-auto max-w-2xl", hasPhoto && "md:pt-5")}>
+      <div
+        data-over-photo={overPhoto || undefined}
+        className={cx("group/bar sticky top-0 z-30", !overPhoto && "bg-bg/95 backdrop-blur")}
+      >
+        <div className={cx("px-3 pt-3 flex items-center", overPhoto ? "gap-2 md:px-8" : "gap-1")}>
           {header}
         </div>
         <p
@@ -144,16 +165,24 @@ export function RecipeView({
         </nav>
       </div>
 
+      {hasPhoto && (
+        // Up behind the bar, which is 56px tall here.
+        <div ref={hero} className="-mt-14 md:mx-5">
+          {photo}
+        </div>
+      )}
+
       <div className="px-5 pb-10">
         {/* A. Top of the page */}
         <div ref={top}>
           {banner}
-          <h1 className="font-display text-[28px] leading-[34px] font-semibold mt-1">{recipe.name}</h1>
+          <h1 className={cx("font-display text-[28px] leading-[34px] font-semibold", hasPhoto ? "mt-4" : "mt-1")}>{recipe.name}</h1>
           <p className="mt-2 text-sm text-ink-muted inline-flex items-center gap-1.5">
             <Icon name="book" className="size-4 shrink-0" />
             {recipe.source.title}
             {recipe.source.details && ` · ${recipe.source.details}`}
           </p>
+          {addPhoto}
           {recipe.description && <p className="mt-3 text-[17px] leading-[26px] text-ink-muted">{recipe.description}</p>}
         </div>
 

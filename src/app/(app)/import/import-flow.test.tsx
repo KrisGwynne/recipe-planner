@@ -25,6 +25,9 @@ vi.mock("next/navigation", () => {
   };
 });
 
+const addPhoto = vi.hoisted(() => vi.fn());
+vi.mock("@/components/recipe/use-add-photo", () => ({ useAddPhoto: () => ({ adding: null, error: null, addPhoto }) }));
+
 const { ImportFlow } = await import("./import-flow");
 
 // jsdom changes import.meta.url, so read from the project root.
@@ -94,6 +97,31 @@ describe("import flow", () => {
     expect(screen.getByText(/1 file wasn't imported: Smoked mackerel bake/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Char siu Tofoo noodles/ })).toHaveAttribute("href", "/recipes/char-siu-tofoo-noodles");
     expect(screen.getByRole("link", { name: "Go to recipes" })).toHaveAttribute("href", "/recipes");
+  });
+
+  it("adds photos to imported recipes that have none (photos design I)", async () => {
+    save.mockImplementation(async (files) => ({
+      results: (await saveAll(files)).results.map((r) => (r.saved ? { ...r, photo: r.created ? null : "v1" } : r)),
+    }));
+    addPhoto.mockResolvedValue("v2");
+    render(<ImportFlow review={review} save={save} />);
+    pick([
+      { name: "char-siu-tofoo-noodles.json", text: tofooText },
+      { name: "lemony-tuna.json", text: changedTuna() },
+    ]);
+    fireEvent.click(await screen.findByRole("button", { name: "Import 2 recipes" }));
+    await screen.findByRole("heading", { name: "2 recipes imported" });
+    const [noodles, pasta] = screen.getAllByRole("listitem");
+    expect(pasta.querySelector("img")).toHaveAttribute("src", expect.stringContaining("/api/recipes/id-1/photo?v=v1&size=small"));
+    expect(within(pasta).queryByRole("button")).toBeNull();
+    expect(within(noodles).getByRole("button", { name: "Add a photo to Char siu Tofoo noodles" })).toBeInTheDocument();
+
+    const file = new File(["x"], "dish.jpg", { type: "image/jpeg" });
+    fireEvent.change(within(noodles).getByTestId("photo-input"), { target: { files: [file] } });
+    await waitFor(() => expect(noodles.querySelector("img")).toHaveAttribute("src", expect.stringContaining("/api/recipes/id-0/photo?v=v2&size=small")));
+    expect(addPhoto).toHaveBeenCalledWith(file);
+    expect(within(noodles).queryByRole("button")).toBeNull();
+    expect(within(noodles).getByRole("link")).toHaveAttribute("href", "/recipes/char-siu-tofoo-noodles");
   });
 
   it("a new recipe's details (C)", async () => {

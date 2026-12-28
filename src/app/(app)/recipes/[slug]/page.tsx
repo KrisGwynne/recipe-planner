@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { RecipeView } from "@/components/recipe/recipe-view";
 import { categoryOf } from "@/components/ui/badge";
-import { getRecipeBySlug, getRecipeHousehold, listPlans, recipeFrozenServings, recipePlanUses, requireHousehold } from "@/data";
+import { getRecipeBySlug, getRecipeHousehold, getRecipePhoto, listPlans, photosAvailable, recipeFrozenServings, recipePlanUses, requireHousehold } from "@/data";
 import { defaultPlanName, defaultStartDate, mealName, plansToAddTo, today } from "@/plans/plan";
 import { browsingCategory } from "@/recipes/derive";
 import type { DietaryFlag } from "@/types/recipe";
 import { AddToPlan } from "./add-to-plan";
 import { CookedTodayButton, HouseholdSummary, OurNotes, RecipeHousehold } from "./household";
+import { RecipePhoto, RecipeWithPhoto } from "./photo";
 import { RecipeHeader } from "./recipe-header";
 
 type Props = {
@@ -39,18 +39,18 @@ export default async function RecipePage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const [row, plans] = await Promise.all([findRecipe(slug), listPlans(ctx)]);
   if (!row) notFound();
-  const [household, uses, frozen] = await Promise.all([
+  const [household, uses, frozen, photo] = await Promise.all([
     getRecipeHousehold(ctx, row.id),
     recipePlanUses(ctx, row.id),
     recipeFrozenServings(ctx, row.id),
+    photosAvailable() ? getRecipePhoto(ctx, row.id) : undefined,
   ]);
   if (!household) notFound();
   const todayDate = today();
   const startDate = defaultStartDate(plans, todayDate);
-  return (
-    <main>
+  const page = (
       <RecipeHousehold recipeId={row.id} initial={household} today={todayDate} me={user.name ?? null}>
-        <RecipeView
+        <RecipeWithPhoto
           recipe={row.data}
           header={
             <RecipeHeader
@@ -67,6 +67,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
               today={todayDate}
             />
           }
+          highlightAdd={query.photo === "add"}
           initialServings={servingsParam(query.servings)}
           household={<HouseholdSummary />}
           notes={<OurNotes />}
@@ -80,6 +81,17 @@ export default async function RecipePage({ params, searchParams }: Props) {
           <CookedTodayButton />
         </AddToPlan>
       </RecipeHousehold>
+  );
+  return (
+    <main>
+      {/* Undefined with nowhere to keep photos: the page says nothing about them. */}
+      {photo === undefined ? (
+        page
+      ) : (
+        <RecipePhoto recipeId={row.id} name={row.name} version={photo?.version ?? null}>
+          {page}
+        </RecipePhoto>
+      )}
     </main>
   );
 }
