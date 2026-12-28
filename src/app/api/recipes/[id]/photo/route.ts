@@ -8,7 +8,7 @@ import { PHOTO_FORMAT_TYPES } from "@/photos/photo";
  * keep the photo, since a new photo gets a new version. Its type is one of our two and
  * nosniff holds browsers to it, so it's never run as a page.
  */
-export async function GET(request: Request, { params }: RouteContext<"/api/recipes/[id]/photo">) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { ctx } = await requireHousehold();
   const { id } = await params;
   const query = new URL(request.url).searchParams;
