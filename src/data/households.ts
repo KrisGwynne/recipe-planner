@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { householdDepartures, householdMembers, households, users } from "@/db/schema";
 import { requireOwner, type HouseholdContext, type Role } from "./context";
 import { isUniqueViolation } from "./errors";
+import { deleteHouseholdPhotos } from "@/photos/store";
 
 export type Membership = {
   householdId: string;
@@ -178,7 +179,7 @@ export async function leaveHousehold(ctx: HouseholdContext): Promise<boolean> {
 }
 
 /**
- * Deletes the household, with its recipes, plans, recipe data and invites,
+ * Deletes the household, with its recipes, photos, plans, recipe data and invites,
  * for everyone (design J). Owners only, and only when `confirmName` matches
  * its name (ignoring case and spaces at the ends). False if it doesn't.
  */
@@ -195,7 +196,9 @@ export async function deleteHousehold(ctx: HouseholdContext, confirmName: string
     )
     ${departures(sql`(select "name" from deleted)`)}
   `);
-  return rows(result).length > 0;
+  if (rows(result).length === 0) return false;
+  await deleteHouseholdPhotos(ctx.householdId);
+  return true;
 }
 
 /**
@@ -231,9 +234,12 @@ export async function deleteAccount(ctx: HouseholdContext, confirmName = ""): Pr
       )
       returning "id"
     )
-    select "id" from deleted_user
+    select "id", exists (select 1 from deleted_household) as "householdToo" from deleted_user
   `);
-  return rows(result).length > 0;
+  const [deleted] = rows<{ householdToo: boolean }>(result);
+  if (!deleted) return false;
+  if (deleted.householdToo) await deleteHouseholdPhotos(ctx.householdId);
+  return true;
 }
 
 /**

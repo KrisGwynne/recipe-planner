@@ -70,7 +70,7 @@ const libraryRow = (recipe: Recipe, extra: Partial<LibraryRecipe> = {}): Library
   ingredients: [],
   favourite: false,
   rating: null,
-  lastCooked: null,
+  lastCooked: null, photo: null,
   ...extra,
 });
 const library = [

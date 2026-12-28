@@ -11,7 +11,8 @@ export const addRecipeTool = defineTool({
     "Saves a new recipe to the household, e.g. from a photo the user sent. Call get_recipe_format first, and send one recipe at a time. " +
     "It never replaces a recipe: if there's already one with the same id, nothing is saved and the answer says how yours differs. " +
     "Then ask the user whether to replace it with update_recipe or, if it's a different dish, add yours under another id. " +
-    "Afterwards, give the user the link and tell them anything you had to guess or couldn't read.",
+    "Afterwards, give the user the link and tell them anything you had to guess or couldn't read. " +
+    "If there's a photo of the finished dish, add it with add_recipe_photo.",
   scope: "recipes:write",
   input: z.object({ recipe: recipeInput }),
   output: z.strictObject({

@@ -5,8 +5,8 @@ import { createHash, randomBytes } from "node:crypto";
 // says what they are, so a leaked one can be spotted. Only hashSecret of one
 // is ever stored.
 
-/** An access key, and an app's access token and one-time code. */
-export type SecretPrefix = "rp_" | "rpa_" | "rpc_";
+/** An access key, an app's access token and one-time code, and leave to send one photo. */
+export type SecretPrefix = "rp_" | "rpa_" | "rpc_" | "rpu_";
 
 const PART = /^[A-Za-z0-9_-]{43}$/;
 

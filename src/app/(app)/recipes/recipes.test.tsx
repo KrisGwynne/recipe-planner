@@ -87,7 +87,7 @@ const row = (name: string, slug: string, extra: Partial<LibraryRecipe> = {}): Li
   ingredients: [{ item: "dried pasta", prep: null }],
   favourite: false,
   rating: null,
-  lastCooked: null,
+  lastCooked: null, photo: null,
   ...extra,
 });
 

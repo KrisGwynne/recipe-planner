@@ -24,6 +24,8 @@ export type LibraryRecipe = RecipeListRow & {
   rating: number | null;
   /** YYYY-MM-DD, or null if never cooked. */
   lastCooked: string | null;
+  /** Its photo's version (PP-373), or null for none. */
+  photo: string | null;
 };
 
 export type Category = "meat" | "fish" | "veg" | "vegan";

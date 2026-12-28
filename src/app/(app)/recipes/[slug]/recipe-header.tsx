@@ -13,9 +13,11 @@ import { Sheet } from "@/components/ui/sheet";
 import { AddToFreezerSheet, type FreezerRecipe } from "@/components/plans/add-to-freezer-sheet";
 import { deleteRecipeAction } from "../actions";
 import { FavouriteButton } from "./household";
+import { useRecipePhoto } from "./photo";
 
+/** Over the photo, the buttons get a background of their own (photos design C). */
 const iconButton =
-  "size-11 rounded-full grid place-items-center hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary";
+  "size-11 rounded-full grid place-items-center hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary group-data-over-photo/bar:bg-surface group-data-over-photo/bar:shadow-sm";
 
 /**
  * The recipe page's top bar: back, the favourite heart and ⋯ (design A, G).
@@ -41,6 +43,7 @@ export function RecipeHeader({
   today: string;
 }) {
   const router = useRouter();
+  const photo = useRecipePhoto();
   const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [freezing, setFreezing] = useState(false);
@@ -86,6 +89,36 @@ export function RecipeHeader({
                 Compare with…
               </Link>
             </li>
+            {photo && !photo.adding && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenu(false);
+                    photo.choose();
+                  }}
+                  className="w-full min-h-13 py-3 flex items-center gap-3 text-left font-medium"
+                >
+                  <Icon name="camera" className="size-5 text-ink-muted" />
+                  {photo.version ? "Change photo…" : "Add a photo…"}
+                </button>
+              </li>
+            )}
+            {photo?.version && !photo.adding && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenu(false);
+                    photo.askToRemove();
+                  }}
+                  className="w-full min-h-13 py-3 flex items-center gap-3 text-left font-medium"
+                >
+                  <Icon name="trash" className="size-5 text-ink-muted" />
+                  Remove photo…
+                </button>
+              </li>
+            )}
             <li>
               <button type="button" onClick={download} className="w-full min-h-13 py-3 flex items-center gap-3 text-left font-medium">
                 <Icon name="download" className="size-5 text-ink-muted" />
@@ -137,7 +170,7 @@ export function RecipeHeader({
       )}
       {freezing && <AddToFreezerSheet recipe={freezer} today={today} onClose={() => setFreezing(false)} />}
       {deleting && (
-        <DeleteRecipeSheet name={recipe.name} recipeId={recipeId} plans={plans} frozen={frozen} onClose={() => setDeleting(false)} />
+        <DeleteRecipeSheet name={recipe.name} recipeId={recipeId} plans={plans} frozen={frozen} hasPhoto={!!photo?.version} onClose={() => setDeleting(false)} />
       )}
     </>
   );
@@ -152,12 +185,14 @@ function DeleteRecipeSheet({
   recipeId,
   plans,
   frozen,
+  hasPhoto,
   onClose,
 }: {
   name: string;
   recipeId: string;
   plans: { name: string; meals: string[] }[];
   frozen: number;
+  hasPhoto: boolean;
   onClose: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -193,7 +228,8 @@ function DeleteRecipeSheet({
       )}
       <p className={plans.length > 0 ? "text-ink-muted mt-3 text-sm" : "text-ink-muted"}>
         {frozen > 0 && `${servings(frozen)} in the freezer ${frozen <= 1 ? "comes" : "come"} off the list. `}
-        Your notes, rating and cooking history for it are deleted too. To keep a copy, download the recipe file first.
+        {hasPhoto ? "Its photo, your notes, rating and cooking history are" : "Your notes, rating and cooking history for it are"} deleted
+        too. To keep a copy, download the recipe file first.
       </p>
       {failed && (
         <p role="alert" className="mt-3 text-sm text-danger">

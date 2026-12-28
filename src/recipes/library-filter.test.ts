@@ -49,7 +49,7 @@ function row(recipe: Recipe, createdAt = "2026-10-01T00:00:00Z"): LibraryRecipe 
     ingredients: recipe.ingredients.map((i) => ({ item: i.item, prep: i.prep ?? null })),
     favourite: false,
     rating: null,
-    lastCooked: null,
+    lastCooked: null, photo: null,
   };
 }
 

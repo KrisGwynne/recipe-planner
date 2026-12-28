@@ -20,6 +20,12 @@ const paths = {
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
+  "camera": (
+    <>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </>
+  ),
   "chart": <path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" />,
   "check": <path d="M20 6 9 17l-5-5" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,

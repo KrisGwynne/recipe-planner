@@ -3,7 +3,10 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 const dataImports = {
-  paths: [{ name: "drizzle-orm", message: "Query household data through @/data (the data-access layer)." }],
+  paths: [
+    { name: "drizzle-orm", message: "Query household data through @/data (the data-access layer)." },
+    { name: "@vercel/blob", message: "Reach photo files through @/data, which knows whose recipe they belong to (PP-373)." },
+  ],
   patterns: [
     {
       group: ["@/db/*", "drizzle-orm/*", "**/db", "**/db/*"],
@@ -12,6 +15,10 @@ const dataImports = {
     {
       group: ["@/data/*", "!@/data/index"],
       message: "Import from @/data, not its files: contexts only come from requireHousehold or a connection's key.",
+    },
+    {
+      group: ["@/photos/store", "**/photos/store"],
+      message: "Reach photo files through @/data, which knows whose recipe they belong to (PP-373).",
     },
   ],
 };
@@ -44,7 +51,7 @@ export default defineConfig([
   // it, the database module and auth may touch the database. Tests may too.
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/data/**", "src/db/**", "src/auth/**", "**/*.test.{ts,tsx}"],
+    ignores: ["src/data/**", "src/db/**", "src/auth/**", "src/photos/store.ts", "**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", dataImports],
     },

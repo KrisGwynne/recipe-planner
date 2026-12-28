@@ -34,7 +34,7 @@ const saved = async (ctx = h.a) => (await getRecipeBySlug(ctx, pasta.id))?.data;
 describe("what's offered", () => {
   it("offers the writing tools only to a connection allowed to write", async () => {
     const names = async (secret: string) => (await listTools(secret)).map((t) => t.name);
-    expect(await names(key)).toEqual(["list_recipes", "get_recipe", "get_recipe_format", "add_recipe", "update_recipe"]);
+    expect(await names(key)).toEqual(["list_recipes", "get_recipe", "get_recipe_format", "add_recipe", "update_recipe", "add_recipe_photo"]);
     expect(await names(readOnlyKey)).toEqual(["list_recipes", "get_recipe"]);
     await callTool(readOnlyKey, "add_recipe", { recipe: pasta });
     expect(await saved()).toBeUndefined();

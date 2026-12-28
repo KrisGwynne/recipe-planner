@@ -36,6 +36,8 @@ type ToolDefinition<I extends z.ZodObject, O extends z.ZodObject> = {
   readOnly?: boolean;
   /** It can replace something already saved, so apps ask first. */
   destructive?: boolean;
+  /** It fetches something from the web. */
+  openWorld?: boolean;
   /** Describe each field with `.describe()`. */
   input: I;
   /** Exactly what may be sent: `z.strictObject`, so anything extra is an error, not a leak. */
@@ -52,12 +54,13 @@ export type McpTool = {
   readonly output: z.ZodObject;
   readonly readOnly: boolean;
   readonly destructive: boolean;
+  readonly openWorld: boolean;
   /** The only way to use a tool. Never throws. */
   call: (caller: ToolCaller, input: unknown) => Promise<ToolResult>;
 };
 
 export function defineTool<I extends z.ZodObject, O extends z.ZodObject>(definition: ToolDefinition<I, O>): McpTool {
-  const { run, destructive = false, readOnly = definition.scope === "read", ...tool } = definition;
+  const { run, destructive = false, openWorld = false, readOnly = definition.scope === "read", ...tool } = definition;
 
   async function attempt(caller: ToolCaller, rawInput: unknown): Promise<ToolResult> {
     if (!caller.scopes.includes(tool.scope)) throw new ToolError(missingScope(tool.title));
@@ -75,6 +78,7 @@ export function defineTool<I extends z.ZodObject, O extends z.ZodObject>(definit
   return {
     ...tool,
     destructive,
+    openWorld,
     readOnly,
     async call(caller, rawInput) {
       try {

@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
+import { PhotoInput, PhotoThumb } from "@/components/recipe/photo-parts";
 import { RecipeView } from "@/components/recipe/recipe-view";
+import { useAddPhoto } from "@/components/recipe/use-add-photo";
 import { buttonClasses } from "@/components/ui/button";
 import { cx } from "@/lib/cx";
+import { photoSrc } from "@/photos/photo";
 import {
   PASTED,
   inRequests,
@@ -508,23 +511,7 @@ function Done({
         {saved.length > 0 && (
           <ul className="mt-5 text-left rounded-card bg-surface border border-line divide-y divide-line">
             {saved.map((r) => (
-              <li key={r.file}>
-                <Link
-                  href={`/recipes/${r.slug}`}
-                  className="px-4 py-3 flex items-center gap-3 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                >
-                <span
-                  className={cx(
-                    "inline-flex h-6 px-2 rounded-full text-xs font-semibold items-center",
-                    r.created ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink border border-line",
-                  )}
-                >
-                  {r.created ? "New" : "Updated"}
-                </span>
-                <span className="flex-1 font-medium truncate">{r.name}</span>
-                <Icon name="chevron-right" className="size-5 text-ink-subtle" />
-                </Link>
-              </li>
+              <SavedRecipe key={r.file} recipe={r} />
             ))}
           </ul>
         )}
@@ -550,6 +537,64 @@ function Done({
         </Link>
       </ActionBar>
     </>
+  );
+}
+
+/** One imported recipe (photos design I): its name opens it, and a photo can be added here. */
+function SavedRecipe({ recipe }: { recipe: Extract<ImportResult, { saved: true }> }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState(recipe.photo);
+  const { adding, error, addPhoto } = useAddPhoto(recipe.id);
+
+  return (
+    <li>
+      <div className="pr-2 min-h-14 flex items-center gap-1">
+        <Link
+          href={`/recipes/${recipe.slug}`}
+          className="flex-1 min-w-0 self-stretch pl-4 pr-2 py-2 flex items-center gap-3 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        >
+          <span
+            className={cx(
+              "inline-flex shrink-0 h-6 px-2 rounded-full text-xs font-semibold items-center",
+              recipe.created ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink border border-line",
+            )}
+          >
+            {recipe.created ? "New" : "Updated"}
+          </span>
+          <span className="flex-1 min-w-0 font-medium leading-snug line-clamp-2">{recipe.name}</span>
+          {photo === undefined && <Icon name="chevron-right" className="size-5 shrink-0 text-ink-subtle" />}
+        </Link>
+        {photo && <PhotoThumb src={photoSrc(recipe.id, photo, "small")} className="size-10 mr-2 rounded-lg" />}
+        {adding && (
+          <span role="status" className="px-3 text-sm text-ink-muted tabular-nums">
+            Adding {adding.percent}%
+          </span>
+        )}
+        {photo === null && !adding && (
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            aria-label={`Add a photo to ${recipe.name}`}
+            className="h-11 px-3 shrink-0 rounded-control text-sm font-semibold text-primary inline-flex items-center gap-1.5 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Icon name="camera" className="size-4" />
+            Add photo
+          </button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="px-4 pb-3 text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <PhotoInput
+        ref={input}
+        onPick={async (file) => {
+          const added = await addPhoto(file);
+          if (added) setPhoto(added);
+        }}
+      />
+    </li>
   );
 }
 

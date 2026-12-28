@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getRecipesBySlugs, requireHousehold, reserveImports, saveRecipe } from "@/data";
+import { getRecipePhoto, getRecipesBySlugs, photosAvailable, requireHousehold, reserveImports, saveRecipe } from "@/data";
 import { checkFile, slugsIn } from "@/recipes/check-files";
 import { MAX_FILES, type ImportFile, type ReviewItem } from "@/recipes/review";
 import type { Problem } from "@/recipes/validate";
@@ -23,7 +23,16 @@ export async function reviewImportAction(files: ImportFile[]): Promise<ReviewIte
 }
 
 export type ImportResult =
-  | { file: string; saved: true; id: string; slug: string; name: string; created: boolean }
+  | {
+      file: string;
+      saved: true;
+      id: string;
+      slug: string;
+      name: string;
+      created: boolean;
+      /** Its photo's version, null for none, or absent when there's nowhere to keep photos. */
+      photo?: string | null;
+    }
   | { file: string; saved: false; name: string | null; problems: Problem[] };
 
 /** What a save request did; `limited` when it was over the hourly limit and saved nothing (screen I). */
@@ -50,7 +59,9 @@ export async function importRecipesAction(files: ImportFile[]): Promise<ImportRe
     }
     if (item.status !== "new") continue; // With nothing saved to compare, a valid file is always "new".
     const { id, created } = await saveRecipe(ctx, item.recipe);
-    results.push({ file: file.name, saved: true, id, slug: item.recipe.id, name: item.recipe.name, created });
+    // Only a recipe that was already there can have one.
+    const photo = photosAvailable() ? { photo: created ? null : ((await getRecipePhoto(ctx, id))?.version ?? null) } : {};
+    results.push({ file: file.name, saved: true, id, slug: item.recipe.id, name: item.recipe.name, created, ...photo });
   }
   revalidatePath("/recipes");
   return { results };
