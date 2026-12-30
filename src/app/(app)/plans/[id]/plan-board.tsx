@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Icon } from "@/components/icon";
 import { categoryDotClasses, categoryLabels, categoryOf } from "@/components/ui/badge";
 import type { PlanEntry } from "@/data";
@@ -28,9 +29,9 @@ export function addHref(planId: string, dayIndex: number, slot: Slot): string {
 }
 
 /**
- * Filling a plan (designs/src/meal-plans.html D, F, G and I). On phones, a
- * card per day under a sticky day strip; from md up, the grid of days across
- * and meals down. Both open the same entry sheet. Each day shows each
+ * Filling a plan (designs/src/meal-plans.html D, F, G, I and M to P). On
+ * phones, a card per day under a sticky day strip; from md up, the grid of
+ * days across and meals down. Both open the same entry sheet. Each day shows each
  * person's total, and each recipe its nutrition per person and any
  * leftovers (PP-172).
  */
@@ -229,7 +230,7 @@ function DayCard({
                       <span className="block font-semibold leading-snug">{entry.recipe.name}</span>
                       <span className="sr-only">{categoryLabels[categoryOfEntry(entry)]}</span>
                       <span className="block text-sm text-ink-muted tabular-nums">{entryLine(entry)}</span>
-                      <LeftoverBadges plan={plan} entry={entry} today={today} size="h-6 px-2" />
+                      <LeftoverBadges plan={plan} entry={entry} today={today} />
                     </span>
                   </button>
                 </li>
@@ -282,14 +283,31 @@ function DayTotal({ totals }: { totals: Totals }) {
  * Where a recipe's leftovers stand (meal plans D and I, leftovers design A):
  * a leftovers meal says where it's from (a cook or the freezer); a cook says
  * where its leftovers go ("2 for Wed lunch", "4 to freeze") and, in amber,
- * what isn't planned or is over-planned.
+ * what isn't planned or is over-planned. In the wide grid (`compact`) they
+ * wrap in the narrow columns, so they grow with their text, and they only
+ * name a meal that isn't the entry's own (meal plans M).
  */
-function LeftoverBadges({ plan, entry, today, size }: { plan: BoardPlan; entry: PlanEntry; today: string; size: string }) {
-  const chip = cx("rounded-full text-xs font-semibold inline-flex items-center gap-1", size);
+function LeftoverBadges({
+  plan,
+  entry,
+  today,
+  compact = false,
+}: {
+  plan: BoardPlan;
+  entry: PlanEntry;
+  today: string;
+  compact?: boolean;
+}) {
+  const chip = cx(
+    "text-xs font-semibold inline-flex gap-1",
+    compact ? "rounded-md px-1.5 py-0.5 items-start" : "rounded-full h-6 px-2 items-center",
+  );
+  const icon = cx("size-3.5 shrink-0", compact && "mt-px");
+  const besides = compact ? entry.slot : undefined;
   if (entry.fromFreezer) {
     return (
       <span className={cx("mt-1", chip, "bg-surface-2 text-ink-muted")}>
-        <Icon name="snow" className="size-3.5 shrink-0" />
+        <Icon name="snow" className={icon} />
         From the freezer
       </span>
     );
@@ -297,8 +315,8 @@ function LeftoverBadges({ plan, entry, today, size }: { plan: BoardPlan; entry: 
   if (entry.leftoversOf) {
     return (
       <span className={cx("mt-1", chip, "bg-surface-2 text-ink-muted")}>
-        <Icon name="leftovers" className="size-3.5 shrink-0" strokeWidth={2.5} />
-        Leftovers from {mealLabel(entry.leftoversOf, plan.id)}
+        <Icon name="leftovers" className={icon} strokeWidth={2.5} />
+        <span className="min-w-0">Leftovers from {mealLabel(entry.leftoversOf, plan.id, besides)}</span>
       </span>
     );
   }
@@ -308,13 +326,13 @@ function LeftoverBadges({ plan, entry, today, size }: { plan: BoardPlan; entry: 
     <span className="mt-1 flex flex-wrap gap-1.5">
       {entry.leftoversTo.map((meal) => (
         <span key={meal.entryId} className={cx(chip, "border border-line text-ink-muted")}>
-          <Icon name="check" className="size-3.5 shrink-0" strokeWidth={2.5} />
-          {leftoversFor(meal, plan.id)}
+          <Icon name="check" className={icon} strokeWidth={2.5} />
+          <span className="min-w-0">{leftoversFor(meal, plan.id, besides)}</span>
         </span>
       ))}
       {entry.frozen && (
         <span className={cx(chip, "border border-line text-ink-muted")}>
-          <Icon name="snow" className="size-3.5 shrink-0" />
+          <Icon name="snow" className={icon} />
           {frozenLabel(entry.frozen, today)}
         </span>
       )}
@@ -340,147 +358,251 @@ function CategoryBar({ entry }: { entry: PlanEntry }) {
   );
 }
 
+type GridProps = { plan: BoardPlan; days: Day[]; today: string; onOpen: (entryId: string) => void };
+
 /**
- * From md up (design, wider screens): days across, meals down. An empty cell
- * is a "+" that turns tomato on hover; a filled one keeps a small "+" for a
- * second recipe. A 14-day plan scrolls sideways a week at a time. Each
- * person's totals run along the bottom.
+ * From md up (design M to P): days across, meals down, in blocks of a week
+ * stacked down the page so nothing scrolls sideways. An upright tablet is too
+ * narrow for seven days, so there it's four to a block.
  */
-function PlanGridView({
+function PlanGridView(props: GridProps) {
+  // Meals brought in with "Add a row", until the plan is next opened.
+  const [added, setAdded] = useState<Slot[]>([]);
+  const onAdd = (slot: Slot) => setAdded((slots) => [...slots, slot]);
+  return (
+    <>
+      <div className="lg:hidden">
+        <PlanBlocks {...props} perBlock={4} added={added} onAdd={onAdd} />
+      </div>
+      <div className="hidden lg:block">
+        <PlanBlocks {...props} perBlock={7} added={added} onAdd={onAdd} />
+      </div>
+    </>
+  );
+}
+
+/**
+ * The meals a block has rows for: those planned in it and those added. With
+ * nothing planned in it, the meals the rest of the plan uses, or dinner.
+ */
+function rowsFor(block: Day[], days: Day[], added: Slot[]): Slot[] {
+  const planned = (some: Day[]) => SLOTS.filter((slot) => some.some((day) => day.entries.some((e) => e.slot === slot)));
+  const own = planned(block);
+  const usual = own.length > 0 ? own : planned(days);
+  const rows = usual.length > 0 ? usual : (["dinner"] as Slot[]);
+  return SLOTS.filter((slot) => rows.includes(slot) || added.includes(slot));
+}
+
+function PlanBlocks({
   plan,
   days,
   today,
   onOpen,
-}: {
-  plan: BoardPlan;
-  days: Day[];
-  today: string;
-  onOpen: (entryId: string) => void;
-}) {
+  perBlock,
+  added,
+  onAdd,
+}: GridProps & { perBlock: 4 | 7; added: Slot[]; onAdd: (slot: Slot) => void }) {
+  const container = useRef<HTMLDivElement>(null);
+  const blocks = Array.from({ length: Math.ceil(days.length / perBlock) }, (_, i) => {
+    const block = days.slice(i * perBlock, (i + 1) * perBlock);
+    return { days: block, rows: rowsFor(block, days, added) };
+  });
+  const missing = SLOTS.filter((slot) => blocks.some(({ rows }) => !rows.includes(slot)));
+
+  function addRow(slot: Slot) {
+    // The button goes once its row is there, so move on to the new row's first
+    // "+", in the first block that didn't already have the meal.
+    const day = blocks.find(({ rows }) => !rows.includes(slot))?.days[0].dayIndex;
+    flushSync(() => onAdd(slot));
+    container.current?.querySelector<HTMLElement>(`[data-add="${slot}-${day}"]`)?.focus();
+  }
+
   return (
-    <div className="mt-5 px-6 pb-6 overflow-x-auto snap-x snap-mandatory">
-      <table
-        className="w-full table-fixed border-separate border-spacing-1.5 text-sm"
-        // Past a week, each day keeps a readable width and the grid scrolls.
-        style={days.length > 7 ? { minWidth: `${5.5 + days.length * 8}rem` } : undefined}
-      >
-        <thead>
-          <tr>
-            <th className="w-[5.5rem]" />
-            {days.map((day) => (
-              <th
-                key={day.date}
-                scope="col"
-                className={cx("px-1 pb-1 text-left font-semibold snap-start", day.entries.length === 0 && "text-ink-subtle")}
-              >
-                {formatDay(day.date).split(" ").slice(0, 2).join(" ")}
-                {day.date === today && (
-                  <span className="ml-1 h-5 px-1.5 rounded-full bg-primary-soft text-primary text-xs inline-flex items-center">
-                    Today
-                  </span>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {SLOTS.map((slot) => (
-            <tr key={slot}>
-              <th
-                scope="row"
-                className="align-top pt-3 text-left text-xs font-semibold uppercase tracking-wider text-ink-muted"
-              >
-                {slotLabels[slot]}
-              </th>
-              {days.map((day) => {
-                const inCell = day.entries.filter((e) => e.slot === slot);
-                const label = `Add ${slot}, ${formatDay(day.date)}`;
-                return (
-                  <td key={day.date} className="align-top p-0">
-                    {inCell.length === 0 ? (
-                      <Link
-                        href={addHref(plan.id, day.dayIndex, slot)}
-                        aria-label={label}
-                        className={cx(
-                          "group rounded-lg border border-dashed border-line grid place-items-center text-transparent",
-                          "hover:border-2 hover:border-primary hover:text-primary focus-visible:text-primary",
-                          slot === "snack" ? "h-14" : "h-20",
-                          focus,
-                        )}
-                      >
-                        <Icon name="plus" className="size-5" />
-                      </Link>
-                    ) : (
-                      <div className="space-y-1.5">
-                        {inCell.map((entry) => (
-                          <button
-                            key={entry.id}
-                            type="button"
-                            onClick={() => onOpen(entry.id)}
-                            className={cx(
-                              "w-full flex gap-2 rounded-lg bg-surface border border-line p-2 text-left hover:bg-surface-2",
-                              focus,
-                            )}
-                          >
-                            <CategoryBar entry={entry} />
-                            <span className="flex-1 min-w-0">
-                              <span className="block font-semibold leading-tight line-clamp-3">{entry.recipe.name}</span>
-                              <span className="sr-only">{categoryLabels[categoryOfEntry(entry)]}</span>
-                              <span className="block text-xs text-ink-muted mt-1 tabular-nums">
-                                {formatPortions(entry.portionsPerPerson)} · {kcal(entryNutrition(entry))}
-                              </span>
-                              <LeftoverBadges plan={plan} entry={entry} today={today} size="h-5 px-1.5" />
-                            </span>
-                          </button>
-                        ))}
-                        <Link
-                          href={addHref(plan.id, day.dayIndex, slot)}
-                          aria-label={label}
-                          className={cx(
-                            "h-8 rounded-lg border border-dashed border-line grid place-items-center text-ink-subtle",
-                            "hover:border-primary hover:text-primary",
-                            focus,
-                          )}
-                        >
-                          <Icon name="plus" className="size-4" />
-                        </Link>
-                      </div>
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th
-              scope="row"
-              className="align-top pt-2 border-t border-line text-left text-xs font-semibold uppercase tracking-wider text-ink-muted"
+    <div ref={container} className="mt-3 px-6 pb-6">
+      {missing.length > 0 && (
+        <div role="group" aria-label="Add a row" className="mb-3 flex items-center justify-end gap-1.5">
+          <span aria-hidden="true" className="mr-1 text-sm text-ink-muted">
+            Add a row
+          </span>
+          {missing.map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              onClick={() => addRow(slot)}
+              className={cx(
+                "h-11 px-3 rounded-full border border-dashed border-line text-[13px] font-medium text-ink-muted",
+                "inline-flex items-center gap-1 hover:border-primary hover:text-primary",
+                focus,
+              )}
             >
-              Each person
-            </th>
-            {days.map(({ date, totals }) => (
-              <td key={date} className="align-top pt-2 px-1 border-t border-line">
-                {totals ? <TotalsCell totals={totals} /> : <span className="text-xs text-ink-subtle">Nothing planned</span>}
-              </td>
-            ))}
-          </tr>
-        </tfoot>
-      </table>
+              <Icon name="plus" className="size-3.5 shrink-0" />
+              {slotLabels[slot]}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="space-y-8">
+        {blocks.map((block) => (
+          <PlanBlock
+            key={block.days[0].date}
+            plan={plan}
+            days={block.days}
+            rows={block.rows}
+            today={today}
+            onOpen={onOpen}
+            // With nothing planned at all there's nothing to add up (design P).
+            totals={days.some((day) => day.entries.length > 0)}
+            columns={perBlock === 7 ? "grid-cols-7" : "grid-cols-4"}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
-/** A day's totals along the bottom of the grid: "672 kcal / P 29 · C 83 · F 23". */
+/**
+ * A week of the grid. It's a table to screen readers, laid out as CSS grids:
+ * a meal's name spans the line above its row, and everything in a row is as
+ * tall as its tallest.
+ */
+function PlanBlock({
+  plan,
+  days,
+  rows,
+  today,
+  onOpen,
+  totals,
+  columns,
+}: GridProps & { rows: Slot[]; totals: boolean; columns: string }) {
+  const row = cx("grid gap-x-1.5", columns);
+  return (
+    <div
+      role="table"
+      aria-label={`${formatDay(days[0].date)} to ${formatDay(days[days.length - 1].date)}`}
+      className="text-sm"
+    >
+      <div role="row" className={row}>
+        <span role="columnheader" className="sr-only">
+          Meal
+        </span>
+        {days.map((day) => (
+          <div
+            key={day.date}
+            role="columnheader"
+            className={cx("px-1 font-semibold", day.entries.length === 0 && "text-ink-subtle")}
+          >
+            {formatDay(day.date).split(" ").slice(0, 2).join(" ")}
+            {day.date === today && (
+              <span className="ml-1 h-5 px-1.5 rounded-full bg-primary-soft text-primary text-xs inline-flex items-center">
+                Today
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      {rows.map((slot, i) => {
+        const planned = days.some((day) => day.entries.some((e) => e.slot === slot));
+        return (
+          <div key={slot} role="row" className={cx(row, i > 0 && "mt-2")}>
+            <div
+              role="rowheader"
+              className="col-span-full px-1 min-h-7 flex items-center text-xs font-semibold uppercase tracking-wider text-ink-muted"
+            >
+              {slotLabels[slot]}
+            </div>
+            {days.map((day) => (
+              <PlanCell key={day.date} plan={plan} day={day} slot={slot} today={today} onOpen={onOpen} rowPlanned={planned} />
+            ))}
+          </div>
+        );
+      })}
+      {totals && (
+        <div role="row" className={cx(row, "mt-1 border-t border-line")}>
+          <span role="rowheader" className="sr-only">
+            Each person
+          </span>
+          {days.map(({ date, totals }) => (
+            <div key={date} role="cell" className="pt-2 px-1">
+              {totals ? <TotalsCell totals={totals} /> : <span className="text-xs text-ink-subtle">Nothing planned</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A day's meal: a "+" when it's empty, or its recipes and a small "+" for another. */
+function PlanCell({
+  plan,
+  day,
+  slot,
+  today,
+  onOpen,
+  rowPlanned,
+}: {
+  plan: BoardPlan;
+  day: Day;
+  slot: Slot;
+  today: string;
+  onOpen: (entryId: string) => void;
+  /** Whether the row has recipes, so an empty box lines up with them. */
+  rowPlanned: boolean;
+}) {
+  const entries = day.entries.filter((e) => e.slot === slot);
+  const empty = entries.length === 0;
+  return (
+    <div role="cell" className="min-w-0 flex flex-col gap-1">
+      {entries.map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          onClick={() => onOpen(entry.id)}
+          className={cx(
+            "flex-1 w-full flex gap-2 rounded-lg bg-surface border border-line p-2 text-left hover:bg-surface-2",
+            focus,
+          )}
+        >
+          <CategoryBar entry={entry} />
+          <span className="flex-1 min-w-0">
+            <span className="block font-semibold leading-tight wrap-break-word">{entry.recipe.name}</span>
+            <span className="sr-only">{categoryLabels[categoryOfEntry(entry)]}</span>
+            <span className="block text-xs text-ink-muted mt-1 tabular-nums">
+              {formatPortions(entry.portionsPerPerson)} · {kcal(entryNutrition(entry))}
+            </span>
+            <LeftoverBadges plan={plan} entry={entry} today={today} compact />
+          </span>
+        </button>
+      ))}
+      <Link
+        href={addHref(plan.id, day.dayIndex, slot)}
+        aria-label={`Add ${slot}, ${formatDay(day.date)}`}
+        data-add={`${slot}-${day.dayIndex}`}
+        className={cx(
+          "rounded-lg grid place-items-center text-ink-subtle hover:text-primary",
+          empty ? "flex-1 min-h-20 border border-dashed border-line hover:border-primary" : "h-11 hover:bg-surface-2",
+          // The height of the small "+" beside it, and its gap.
+          empty && rowPlanned && "mb-12",
+          focus,
+        )}
+      >
+        <Icon name="plus" className={empty ? "size-5" : "size-4"} />
+      </Link>
+    </div>
+  );
+}
+
+/** A day's totals along the bottom of the grid: "672 kcal / P 29 C 83 F 23". */
 function TotalsCell({ totals }: { totals: Totals }) {
   const e = totals.estimated;
   const n = (v: number) => approx(whole(v), e);
   return (
     <div className={cx("tabular-nums", e && "text-ink-muted")}>
       <b>{n(totals.kcal)}</b> <span className={cx("text-xs", !e && "text-ink-muted")}>kcal</span>
-      <p className={cx("text-xs", !e && "text-ink-muted")}>
-        P {n(totals.proteinG)} · C {n(totals.carbsG)} · F {n(totals.fatG)}
+      <p className={cx("text-xs flex flex-wrap gap-x-2", !e && "text-ink-muted")}>
+        <span className="whitespace-nowrap">P {n(totals.proteinG)}</span>{" "}
+        <span className="whitespace-nowrap">C {n(totals.carbsG)}</span>{" "}
+        <span className="whitespace-nowrap">F {n(totals.fatG)}</span>
       </p>
     </div>
   );
