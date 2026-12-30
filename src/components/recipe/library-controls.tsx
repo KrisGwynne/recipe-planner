@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { Icon } from "@/components/icon";
 import { buttonClasses } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
@@ -66,21 +66,23 @@ export function useLibraryState({ keep = [], replaceOnly = false }: { keep?: rea
 
 /**
  * The search box and the Filters button (library design A and C). While
- * typing, Cancel takes the button's place. With `panelFromLg`, the button is
- * hidden on wide screens, where the filters sit in a panel.
+ * typing, Cancel takes the button's place. `filtersClassName` lets the library
+ * hide both while its filter panel is showing.
  */
 export function SearchBar({
   q,
   onSearch,
   filterCount,
   onFilters,
-  panelFromLg = false,
+  filtersClassName,
+  filtersRef,
 }: {
   q: string;
   onSearch: (text: string) => void;
   filterCount: number;
   onFilters: () => void;
-  panelFromLg?: boolean;
+  filtersClassName?: string;
+  filtersRef?: Ref<HTMLButtonElement>;
 }) {
   const [searching, setSearching] = useState(false);
   return (
@@ -124,19 +126,20 @@ export function SearchBar({
             onSearch("");
             (document.activeElement as HTMLElement | null)?.blur();
           }}
-          className={cx("h-12 px-2 font-semibold text-primary", panelFromLg && "lg:hidden")}
+          className={cx("h-12 px-2 font-semibold text-primary", filtersClassName)}
         >
           Cancel
         </button>
       ) : (
         <button
+          ref={filtersRef}
           type="button"
           onClick={onFilters}
           className={cx(
             "h-12 px-4 rounded-full font-semibold inline-flex items-center gap-2",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             filterCount > 0 ? "bg-ink text-bg" : "border border-line bg-surface",
-            panelFromLg && "lg:hidden",
+            filtersClassName,
           )}
         >
           <Icon name="sliders" className="size-5" />

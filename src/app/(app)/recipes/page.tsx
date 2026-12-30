@@ -6,7 +6,7 @@ import { Icon } from "@/components/icon";
 import { buttonClasses } from "@/components/ui/button";
 import { listRecipes, requireHousehold } from "@/data";
 import { RecipeLibrary } from "./recipe-library";
-import { VIEW_COOKIE, parseView } from "./view";
+import { PANEL_COOKIE, VIEW_COOKIE, parsePanel, parseView } from "./view";
 
 export const metadata: Metadata = { title: "Recipes" };
 
@@ -24,7 +24,13 @@ export default async function RecipesPage() {
   }
 
   // Search, filters and sort run on the household's whole library (PP-167).
-  return <RecipeLibrary recipes={rows} initialView={parseView(cookieStore.get(VIEW_COOKIE)?.value)} />;
+  return (
+    <RecipeLibrary
+      recipes={rows}
+      initialView={parseView(cookieStore.get(VIEW_COOKIE)?.value)}
+      initialPanel={parsePanel(cookieStore.get(PANEL_COOKIE)?.value)}
+    />
+  );
 }
 
 // Screen I. "How do I make recipe JSON?" opens the help page (PP-179).

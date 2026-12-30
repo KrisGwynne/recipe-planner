@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useOptimistic, useState } from "react";
+import { startTransition, useOptimistic, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Icon, type IconName } from "@/components/icon";
 import { ActiveFilterChip } from "@/components/ui/chip";
 import { Page } from "@/components/page";
@@ -29,7 +30,7 @@ import {
 import { photoSrc } from "@/photos/photo";
 import { toRecipeSummary } from "@/recipes/summary";
 import { setFavouriteAction } from "./actions";
-import { viewCookie, type LibraryView } from "./view";
+import { panelCookie, viewCookie, type FilterPanel, type LibraryView } from "./view";
 
 const emphasis: Partial<Record<SortKey, "time" | "kcal" | "protein">> = {
   quickest: "time",
@@ -38,14 +39,37 @@ const emphasis: Partial<Record<SortKey, "time" | "kcal" | "protein">> = {
 };
 
 /**
- * The library (designs/src/library.html A to H): search, filters, sort and
+ * What shows when the filter panel is open, hidden, or not chosen yet: then it's
+ * open from 1440px, so it starts hidden on every iPad. Done in CSS so the server
+ * renders it right first time. Below `lg` there's never a panel.
+ */
+const panelClasses: Record<FilterPanel | "unset", { panel: string; button: string; columns: string }> = {
+  open: { panel: "hidden lg:block", button: "lg:hidden", columns: "xl:grid-cols-3" },
+  hidden: { panel: "hidden", button: "", columns: "lg:grid-cols-3" },
+  unset: { panel: "hidden min-[90rem]:block", button: "min-[90rem]:hidden", columns: "lg:grid-cols-3" },
+};
+
+/**
+ * The library (designs/src/library.html A to K): search, filters, sort and
  * the card or list view. Everything is worked out here from the household's
  * recipes, so results and counts change as you type or tick. The state is in
  * the URL: filters and sort add history entries, typing replaces the entry.
  */
-export function RecipeLibrary({ recipes, initialView }: { recipes: LibraryRecipe[]; initialView: LibraryView }) {
+export function RecipeLibrary({
+  recipes,
+  initialView,
+  initialPanel,
+}: {
+  recipes: LibraryRecipe[];
+  initialView: LibraryView;
+  initialPanel?: FilterPanel;
+}) {
   const { state, go, setFilters, search } = useLibraryState();
   const [view, setView] = useState(initialView);
+  const [panel, setPanel] = useState(initialPanel);
+  const hideButton = useRef<HTMLButtonElement>(null);
+  const filtersButton = useRef<HTMLButtonElement>(null);
+  const classes = panelClasses[panel ?? "unset"];
   const [sheet, setSheet] = useState<"filters" | "sort" | null>(null);
 
   const { q } = state;
@@ -59,6 +83,19 @@ export function RecipeLibrary({ recipes, initialView }: { recipes: LibraryRecipe
     document.cookie = viewCookie(next);
   }
 
+  // The button that was pressed disappears, so focus moves to the one that undoes it.
+  function choosePanel(next: FilterPanel) {
+    flushSync(() => setPanel(next));
+    document.cookie = panelCookie(next);
+    (next === "open" ? hideButton : filtersButton).current?.focus();
+  }
+
+  function openFilters() {
+    // Tailwind's `lg`: wide enough for the panel.
+    if (window.matchMedia("(min-width: 64rem)").matches) choosePanel("open");
+    else setSheet("filters");
+  }
+
   const count = filtering
     ? `${results.length} of ${recipes.length}`
     : recipes.length === 1
@@ -68,9 +105,21 @@ export function RecipeLibrary({ recipes, initialView }: { recipes: LibraryRecipe
   return (
     <Page title="Recipes" aside={<span className="tabular-nums">{count}</span>}>
       <div className="lg:flex lg:gap-8">
-        {/* Wider screens: the filters sit in a panel and apply straight away. */}
-        <aside aria-label="Filters" className="hidden lg:block w-72 shrink-0">
-          <h2 className="font-display text-xl font-semibold mb-4">Filters</h2>
+        {/* Wider screens: the filters sit in a panel, which can be hidden, and apply straight away. */}
+        <aside aria-label="Filters" className={cx("w-72 shrink-0", classes.panel)}>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-xl font-semibold">Filters</h2>
+            <button
+              ref={hideButton}
+              type="button"
+              aria-label="Hide filters"
+              title="Hide filters"
+              onClick={() => choosePanel("hidden")}
+              className="size-11 -my-2 -mr-3 rounded-full grid place-items-center text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <Icon name="panel-close" className="size-5" />
+            </button>
+          </div>
           <FilterSections filters={state.filters} facets={facets(recipes, state)} onChange={setFilters} />
         </aside>
 
@@ -79,8 +128,9 @@ export function RecipeLibrary({ recipes, initialView }: { recipes: LibraryRecipe
             q={q}
             onSearch={search}
             filterCount={chips.length}
-            onFilters={() => setSheet("filters")}
-            panelFromLg
+            onFilters={openFilters}
+            filtersClassName={classes.button}
+            filtersRef={filtersButton}
           />
 
           {chips.length > 0 && (
@@ -123,7 +173,7 @@ export function RecipeLibrary({ recipes, initialView }: { recipes: LibraryRecipe
               onClearSearch={() => search("")}
             />
           ) : (
-            <Results recipes={results} words={words} view={view} sort={state.sort} />
+            <Results recipes={results} words={words} view={view} sort={state.sort} columns={classes.columns} />
           )}
 
           {filtering && results.length > 0 && (
@@ -155,11 +205,14 @@ function Results({
   words,
   view,
   sort,
+  columns,
 }: {
   recipes: LibraryRecipe[];
   words: string[];
   view: LibraryView;
   sort: SortKey;
+  /** The card grid's columns on wide screens. */
+  columns: string;
 }) {
   const toast = useToast();
   // A tapped heart changes at once; the saved value replaces it when the page refreshes.
@@ -185,7 +238,7 @@ function Results({
     matchedIngredient: matchedIngredient(r, words),
   }));
   return view === "cards" ? (
-    <ul className="mt-3 grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+    <ul className={cx("mt-3 grid gap-3 md:grid-cols-2 md:gap-4", columns)}>
       {summaries.map((recipe) => (
         <li key={recipe.href}>
           <RecipeCard
@@ -197,7 +250,7 @@ function Results({
       ))}
     </ul>
   ) : (
-    <ul className="mt-3 max-w-3xl rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+    <ul className="mt-3 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
       {summaries.map((recipe) => (
         <li key={recipe.href}>
           <RecipeRow recipe={recipe} emphasis={emphasis[sort]} />

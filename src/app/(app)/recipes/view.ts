@@ -14,3 +14,19 @@ export function parseView(value: string | undefined): LibraryView {
 export function viewCookie(view: LibraryView): string {
   return `${VIEW_COOKIE}=${view}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 }
+
+// The filter panel on wide screens (library design J and K, PP-382),
+// remembered the same way.
+
+export type FilterPanel = "open" | "hidden";
+
+export const PANEL_COOKIE = "recipes-filters";
+
+/** Undefined until it's been chosen: the page then goes by the screen's width. */
+export function parsePanel(value: string | undefined): FilterPanel | undefined {
+  return value === "open" || value === "hidden" ? value : undefined;
+}
+
+export function panelCookie(panel: FilterPanel): string {
+  return `${PANEL_COOKIE}=${panel}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+}
