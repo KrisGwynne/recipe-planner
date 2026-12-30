@@ -2,19 +2,21 @@ import { z } from "zod";
 import { formatAmount, notesFor } from "@/recipes/quantity";
 import type { Ingredient, Recipe } from "@/types/recipe";
 import type { Slot } from "./plan";
+import type { WeeklyItem } from "./weekly-shop";
 
 // A meal plan's shopping list (PP-187, designs/shopping.html): the
 // ingredients of everything the plan cooks, added up and in the order of the
 // supermarket. It's worked out from the plan each time; only ticks are saved,
-// with the amounts they were for. Pure.
+// with the amounts they were for. The weekly shop (PP-381) is on every list.
+// Pure.
 //
 // Ingredients are only added together when they're surely the same thing.
 // Anything less certain stays on its own line, next to the similar one.
 
-type Aisle = Ingredient["aisle"];
+export type Aisle = Ingredient["aisle"];
 
 /** Sections in the order most supermarkets are laid out: fresh first, frozen last. */
-const SECTIONS: [Aisle, string][] = [
+export const SECTIONS: [Aisle, string][] = [
   ["fruit-veg", "Fruit & veg"],
   ["bakery", "Bakery"],
   ["meat", "Meat"],
@@ -83,16 +85,18 @@ export type ShoppingUse = {
 export type ShoppingItem = {
   key: string;
   name: string;
-  /** "700 g", "1 bunch + 15 g", or "" when no recipe gives an amount. */
+  /** "700 g", "1 bunch + 15 g", "4 pints + 300 ml" with a weekly amount, or "" when there's none. */
   amount: string;
   /** What a tick is saved with, to notice when more is needed later. */
   amounts: Amounts;
   /** Every recipe that uses it says it's optional. */
   optional: boolean;
   ticked: boolean;
-  /** The amount it was ticked at, when the plan now needs more: it's no longer ticked. */
+  /** The amount it was ticked at, when more is needed now: it's no longer ticked. "" when that amount says nothing, as when only the weekly shop is new. */
   moreThan?: string;
   uses: ShoppingUse[];
+  /** What it is on the weekly shop, if it's there. */
+  weekly: WeeklyItem[];
 };
 
 export type ShoppingSection = { id: string; title: string; items: ShoppingItem[] };
@@ -168,7 +172,7 @@ function isWater(plain: string): boolean {
 }
 
 /** The word a name is mainly about, so kinds of onion sort together: "red onion" -> "onion", "tuna in olive oil" -> "tuna". */
-function mainWord(plain: string): string {
+export function mainWord(plain: string): string {
   const [before] = plain.split(/ (?:in|with|for|or|of|from) /);
   return before.split(" ").at(-1) ?? plain;
 }
@@ -272,6 +276,7 @@ type Line = {
   someMore: boolean;
   optional: boolean;
   uses: (ShoppingUse & { item: string })[];
+  weekly: WeeklyItem[];
 };
 
 /** The name most recipes use, or the shortest of them. Stock is bought cold: "hot vegetable stock" is "Vegetable stock". */
@@ -282,7 +287,7 @@ function displayName(items: string[]): string {
   return best.charAt(0).toUpperCase() + best.slice(1);
 }
 
-function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>): ShoppingItem {
+function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>, weeklyTicks: ReadonlySet<string>): ShoppingItem {
   const { totals } = line;
   const spoons = totals.get("tsp");
   const ml = totals.get("ml");
@@ -297,29 +302,52 @@ function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>): ShoppingItem {
     // The weight of what's needed, unless that was rounded up.
     if (total.grams !== undefined && Math.abs(needed[unit] - total.qty) < EPSILON) grams[unit] = total.grams;
   }
-  const amount = formatAmounts(needed, grams);
-  const name = displayName(line.names);
+  const measured = formatAmounts(needed, grams);
+  const amount = [...line.weekly.map((w) => w.amount), measured && line.someMore ? `${measured} + extra` : measured].filter(Boolean).join(" + ");
+  // What the household calls it, if it's on the weekly shop.
+  const name = line.weekly[0]?.name ?? displayName(line.names);
   const had = ticks.get(line.key);
-  const ticked = had !== undefined && covers(had, needed);
+  const covered = had !== undefined && covers(had, needed);
+  const ticked = covered && (line.weekly.length === 0 || weeklyTicks.has(line.key));
   return {
     key: line.key,
     name,
-    amount: amount && line.someMore ? `${amount} + extra` : amount,
+    amount,
     amounts: needed,
     optional: line.optional,
     ticked,
-    ...(had && !ticked ? { moreThan: formatAmounts(had) } : {}),
+    ...(had && !ticked ? { moreThan: covered ? "" : formatAmounts(had) } : {}),
     uses: line.uses.map(({ item, ...use }) => (item.toLowerCase() === name.toLowerCase() ? use : { ...use, calledAs: item })),
+    weekly: line.weekly,
   };
 }
 
 /**
  * The shopping list for these cooks, in sections, leaving out empty ones.
  * `ticks` are the amounts each item was ticked at, by key. An item stays
- * ticked until the plan needs more of it than that.
+ * ticked until the plan needs more of it than that. `weekly` is what the
+ * weekly shop adds, on the same line as a recipe's when it's the same thing;
+ * `weeklyTicks` are the keys ticked with it on the line, since an earlier
+ * tick was only for the recipes.
  */
-export function shoppingList(cooks: Cook[], ticks: ReadonlyMap<string, Amounts> = new Map()): ShoppingSection[] {
+export function shoppingList(
+  cooks: Cook[],
+  ticks: ReadonlyMap<string, Amounts> = new Map(),
+  weekly: WeeklyItem[] = [],
+  weeklyTicks: ReadonlySet<string> = new Set(),
+): ShoppingSection[] {
   const lines = new Map<string, Line>();
+  const lineFor = (aisle: Aisle, plain: string): Line => {
+    const key = `${aisle}:${plain}`.slice(0, MAX_KEY);
+    const line = lines.get(key) ?? { key, aisle, plain, names: [], totals: new Map(), someMore: false, optional: true, uses: [], weekly: [] };
+    lines.set(key, line);
+    return line;
+  };
+  for (const item of weekly) {
+    const line = lineFor(item.aisle, plainName(item.name, item.aisle));
+    line.weekly.push(item);
+    line.optional = false;
+  }
   for (const cook of cooks) {
     const servings = servingsToBuy(cook);
     const scale = servings / cook.recipe.serves;
@@ -327,12 +355,7 @@ export function shoppingList(cooks: Cook[], ticks: ReadonlyMap<string, Amounts> 
       const notes = notesFor(ingredient, cook.recipe.serves, servings);
       const plain = plainName(ingredient.item, ingredient.aisle);
       if (isWater(plain)) continue;
-      const key = `${ingredient.aisle}:${plain}`.slice(0, MAX_KEY);
-      let line = lines.get(key);
-      if (!line) {
-        line = { key, aisle: ingredient.aisle, plain, names: [], totals: new Map(), someMore: false, optional: true, uses: [] };
-        lines.set(key, line);
-      }
+      const line = lineFor(ingredient.aisle, plain);
       line.names.push(ingredient.item);
       line.optional &&= ingredient.optional === true;
       const measured = measure(ingredient, scale);
@@ -365,8 +388,9 @@ export function shoppingList(cooks: Cook[], ticks: ReadonlyMap<string, Amounts> 
   );
   const sections = new Map<string, ShoppingItem[]>();
   for (const line of sorted) {
-    const item = toItem(line, ticks);
-    const id = inCupboard(line.aisle, item.amounts) ? CUPBOARD : line.aisle;
+    const item = toItem(line, ticks, weeklyTicks);
+    // The weekly shop is bought every week, however little recipes need.
+    const id = line.weekly.length === 0 && inCupboard(line.aisle, item.amounts) ? CUPBOARD : line.aisle;
     sections.set(id, [...(sections.get(id) ?? []), item]);
   }
   return [...SECTIONS, [CUPBOARD, "Check the cupboard"] as const].flatMap(([id, title]) => {

@@ -6,20 +6,28 @@ import {
   addEntry,
   addLeftovers,
   addMeals,
+  addWeeklyItems,
   copyPlan,
   createPlan,
   deletePlan,
   getPlan,
+  hideWeeklyPrompt,
   moveEntry,
   removeEntry,
+  removeWeeklyItem,
   requireHousehold,
   setCookServings,
+  restoreWeeklyItem,
   setEntryPortions,
   setShoppingTick,
+  setWeeklySkip,
   updatePlan,
+  updateWeeklyItem,
+  type AddedWeekly,
 } from "@/data";
 import { planInput, type PlanInput, type Slot } from "@/plans/plan";
 import type { Amounts } from "@/plans/shopping";
+import type { WeeklyItemInput } from "@/plans/weekly-shop";
 import { toPlanGrid, type PlanGrid } from "@/plans/plan-grid";
 
 // The plan sheets (meal plans design C, J, K and L) and filling a plan (E, F,
@@ -182,13 +190,63 @@ export async function planGridAction(planId: string): Promise<PlanGrid | null> {
 }
 
 /**
- * Ticks something on a plan's shopping list, with the amounts shown, or
- * unticks it with null (shopping design C). The page comes back with
+ * Ticks something on a plan's shopping list, with the amounts shown and
+ * whether the weekly shop is on the line, or unticks it with null (shopping
+ * design C). The page comes back with
  * everyone's latest ticks.
  */
-export async function setShoppingTickAction(planId: string, key: string, amounts: Amounts | null): Promise<boolean> {
+export async function setShoppingTickAction(planId: string, key: string, amounts: Amounts | null, weekly = false): Promise<boolean> {
   const { ctx } = await requireHousehold();
-  const done = await setShoppingTick(ctx, planId, key, amounts);
+  const done = await setShoppingTick(ctx, planId, key, amounts, weekly);
   if (done) revalidatePath(`/plans/${planId}/shopping`);
   return done;
+}
+
+// The weekly shop (shopping design H to O; PP-381). It's on every plan's
+// shopping list, so changing it refreshes every plan page.
+
+/** Adds an item or a pasted list (design I and J). */
+export async function addWeeklyItemsAction(text: string): Promise<AddedWeekly> {
+  const { ctx } = await requireHousehold();
+  const result = await addWeeklyItems(ctx, text);
+  if (!("error" in result)) changed();
+  return result;
+}
+
+/** Saves a changed item (design K). Null once saved, or what's wrong. */
+export async function updateWeeklyItemAction(id: string, input: WeeklyItemInput): Promise<string | null> {
+  const { ctx } = await requireHousehold();
+  const problem = await updateWeeklyItem(ctx, id, input);
+  if (!problem) changed();
+  return problem;
+}
+
+/** "Remove from weekly shop" (design K); Undo puts it back. */
+export async function removeWeeklyItemAction(id: string): Promise<boolean> {
+  const { ctx } = await requireHousehold();
+  const done = await removeWeeklyItem(ctx, id);
+  if (done) changed();
+  return done;
+}
+
+export async function restoreWeeklyItemAction(input: WeeklyItemInput): Promise<boolean> {
+  const { ctx } = await requireHousehold();
+  const done = await restoreWeeklyItem(ctx, input);
+  if (done) changed();
+  return done;
+}
+
+/** "Leave out this time" and "Put back" (design M and N). */
+export async function setWeeklySkipAction(planId: string, itemId: string, skip: boolean): Promise<boolean> {
+  const { ctx } = await requireHousehold();
+  const done = await setWeeklySkip(ctx, planId, itemId, skip);
+  if (done) revalidatePath(`/plans/${planId}/shopping`);
+  return done;
+}
+
+/** The cross on the set-up card (design H). */
+export async function hideWeeklyPromptAction(): Promise<void> {
+  const { ctx } = await requireHousehold();
+  await hideWeeklyPrompt(ctx);
+  changed();
 }

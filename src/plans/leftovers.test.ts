@@ -116,6 +116,10 @@ describe("labels", () => {
     expect(mealLabel({ planId: "last", date: "2026-10-10", slot: "dinner" }, "this")).toBe("Sat 10 dinner");
     expect(leftoversFor(meal(2), "this")).toBe("2 for Wed lunch");
     expect(leftoversFor(meal(1.5, "next", "2026-10-19"), "this")).toBe("1½ for Mon 19 lunch");
+    // In the wide grid, the meal is only named when it's a different one.
+    expect(leftoversFor(meal(2), "this", "lunch")).toBe("2 for Wed");
+    expect(leftoversFor(meal(2), "this", "dinner")).toBe("2 for Wed lunch");
+    expect(mealLabel({ planId: "last", date: "2026-10-10", slot: "dinner" }, "this", "dinner")).toBe("Sat 10");
     expect(overPlanned(-1)).toBe("1 more planned than left over");
   });
 

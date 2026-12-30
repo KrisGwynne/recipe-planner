@@ -120,3 +120,14 @@ export {
   type FreezerMeal,
 } from "./freezer";
 export { getShoppingList, setShoppingTick } from "./shopping";
+export {
+  addWeeklyItems,
+  hasWeeklyShop,
+  hideWeeklyPrompt,
+  listWeeklyItems,
+  removeWeeklyItem,
+  restoreWeeklyItem,
+  setWeeklySkip,
+  updateWeeklyItem,
+  type AddedWeekly,
+} from "./weekly-shop";

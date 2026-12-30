@@ -1,5 +1,5 @@
 {
-  "id": "458d98c3-01b9-4a02-b702-85d2dbb3f327",
+  "id": "f509bfcc-8483-4c34-aaed-6f3087f98302",
   "prevId": "1b253959-f4ae-45a9-801f-10031119255b",
   "version": "7",
   "dialect": "postgresql",
@@ -729,6 +729,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "weekly_prompt_hidden": {
+          "name": "weekly_prompt_hidden",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -1465,12 +1472,6 @@
           "notNull": true,
           "default": 1
         },
-        "cook_servings": {
-          "name": "cook_servings",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "leftovers_of": {
           "name": "leftovers_of",
           "type": "uuid",
@@ -1624,10 +1625,6 @@
         "meal_plan_entries_one_source": {
           "name": "meal_plan_entries_one_source",
           "value": "\"meal_plan_entries\".\"leftovers_of\" is null or \"meal_plan_entries\".\"from_freezer\" is null"
-        },
-        "meal_plan_entries_cook_servings": {
-          "name": "meal_plan_entries_cook_servings",
-          "value": "\"meal_plan_entries\".\"cook_servings\" is null or (\"meal_plan_entries\".\"cook_servings\" between 1 and 50 and \"meal_plan_entries\".\"leftovers_of\" is null and \"meal_plan_entries\".\"from_freezer\" is null)"
         },
         "meal_plan_entries_day_index": {
           "name": "meal_plan_entries_day_index",
@@ -2323,6 +2320,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "weekly": {
+          "name": "weekly",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "ticked_at": {
           "name": "ticked_at",
           "type": "timestamp with time zone",
@@ -2353,6 +2357,160 @@
           "columns": [
             "plan_id",
             "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.weekly_items": {
+      "name": "weekly_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "household_id": {
+          "name": "household_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plain_name": {
+          "name": "plain_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "aisle": {
+          "name": "aisle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "weekly_items_one_per_name": {
+          "name": "weekly_items_one_per_name",
+          "columns": [
+            {
+              "expression": "household_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plain_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "weekly_items_household_id_households_id_fk": {
+          "name": "weekly_items_household_id_households_id_fk",
+          "tableFrom": "weekly_items",
+          "tableTo": "households",
+          "columnsFrom": [
+            "household_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.weekly_skips": {
+      "name": "weekly_skips",
+      "schema": "",
+      "columns": {
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "weekly_skips_plan_id_meal_plans_id_fk": {
+          "name": "weekly_skips_plan_id_meal_plans_id_fk",
+          "tableFrom": "weekly_skips",
+          "tableTo": "meal_plans",
+          "columnsFrom": [
+            "plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "weekly_skips_item_id_weekly_items_id_fk": {
+          "name": "weekly_skips_item_id_weekly_items_id_fk",
+          "tableFrom": "weekly_skips",
+          "tableTo": "weekly_items",
+          "columnsFrom": [
+            "item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "weekly_skips_plan_id_item_id_pk": {
+          "name": "weekly_skips_plan_id_item_id_pk",
+          "columns": [
+            "plan_id",
+            "item_id"
           ]
         }
       },

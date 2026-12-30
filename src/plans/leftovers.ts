@@ -121,15 +121,20 @@ export function mostPortions(left: number, people: number): number {
   return Math.min(MAX_PORTIONS, halvesFor(left, people));
 }
 
-/** "Mon dinner" in the same plan, "Sat 10 dinner" in another (design A). */
-export function mealLabel(meal: { planId: string; date: string; slot: Slot }, planId: string): string {
+/**
+ * "Mon dinner" in the same plan, "Sat 10 dinner" in another (design A). In
+ * the wide grid the meal is left out when it's the one the tag is on
+ * (`besides`): "Mon" (meal plans M).
+ */
+export function mealLabel(meal: { planId: string; date: string; slot: Slot }, planId: string, besides?: Slot): string {
   const [weekday, day] = formatDay(meal.date).split(" ");
-  return meal.planId === planId ? `${weekday} ${meal.slot}` : `${weekday} ${day} ${meal.slot}`;
+  const date = meal.planId === planId ? weekday : `${weekday} ${day}`;
+  return meal.slot === besides ? date : `${date} ${meal.slot}`;
 }
 
-/** "2 for Wed lunch" on a cook (design A). */
-export function leftoversFor(meal: LeftoversMeal, planId: string): string {
-  return `${formatPortions(meal.servings)} for ${mealLabel(meal, planId)}`;
+/** "2 for Wed lunch" on a cook (design A), or "2 for Wed" as in mealLabel. */
+export function leftoversFor(meal: LeftoversMeal, planId: string, besides?: Slot): string {
+  return `${formatPortions(meal.servings)} for ${mealLabel(meal, planId, besides)}`;
 }
 
 /** "1 more planned than left over" (Kris, 2026-10-18). */

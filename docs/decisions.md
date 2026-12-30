@@ -658,4 +658,33 @@ Claude's own way of passing files to connectors only works for ones in its direc
 
 **"Recipe" on a planned cook opens at all the servings being cooked**, as the shopping list's links do, or more when more is planned. This replaces "opens at the servings planned" (2026-10-13), which would have shown amounts for 2 when 4 are being cooked. A leftovers meal still opens at the servings eaten.
 
-**How it works.** `meal_plan_entries.cook_servings` (migration 0016, additive) is null for a cook that makes the recipe's own servings, and for meals that aren't cooked. `makesSql` in `src/data/plan-sql.ts` is the one place that works out what a cook makes. `addMeals` adds the cook and its leftovers in one statement, so it's all or nothing.
+**How it works.** `meal_plan_entries.cook_servings` (migration 0017, additive) is null for a cook that makes the recipe's own servings, and for meals that aren't cooked. `makesSql` in `src/data/plan-sql.ts` is the one place that works out what a cook makes. `addMeals` adds the cook and its leftovers in one statement, so it's all or nothing.
+
+## 2026-12-30: wider meal plan grid revised (PP-380)
+
+Replaces the wide grid of 2026-10-13 (PP-150, PP-171). Design: screens M to P in `designs/src/meal-plans.html`. Kris agreed to every recommendation, and asked for the same height across a row. The phone layout doesn't change.
+
+- **A meal with nothing planned has no row**, week by week. "Add a row" buttons above the days bring the others in, empty; a row nothing is added to is gone next time the plan opens. A new plan starts with only Dinner. A week with nothing planned shows the meals the rest of the plan uses.
+- **Weeks stack; nothing scrolls sideways.** Seven days to a block from `lg`, four from `md` (an upright tablet), counted from the plan's first day.
+- **Everything in a row is the same height**, so the "+" buttons line up.
+- **Tags grow with their text**, and in the grid only name the meal when it isn't the one they're on: "2 for Wed" from dinner to dinner, "2 for Wed lunch" otherwise. Phones always name it.
+- **Recipe names are never cut off**, and the "+" in an empty box always shows, since a tablet has no hover.
+
+## 2026-12-30: weekly shop (PP-381)
+
+**A household keeps one list of what it buys every week** (bread, milk, juice), and every plan's shopping list includes it. Kris approved the design and all four recommendations: screens H to O in `designs/src/shopping.html`.
+
+- **It's added once to each plan**, however long the plan is, and even before the plan has any meals.
+- **Something a recipe needs too is one line with both amounts** ("4 pints + 300 ml"), not added up. The weekly amount is free text, so it can't be. The two are matched like any two ingredients: same section and same name.
+- **An item can be left out of one plan** and put back. Recipes that need it keep their part of the line. A copy of a plan starts with nothing left out.
+- **One-off items for a single plan are left for a separate ticket.**
+
+**Details settled while building it:**
+
+- **Weekly items never go under Check the cupboard**: the household has said it buys them.
+- **Ticking a line only covers the weekly shop if it was on the line then.** Milk ticked for a recipe's 300 ml comes unticked when milk joins the weekly shop. Changing a weekly amount doesn't untick anything, since free text can't be compared.
+- **The section is guessed from the name** with a word list (`src/plans/weekly-shop.ts`), and is Other when nothing matches. The same name can only be on the weekly shop once, whatever its section.
+- **The set-up card's cross is remembered per person**, on every device (`household_members.weekly_prompt_hidden`).
+- **"Shared with your household" is gone from the shopping list**, to make room for the Weekly shop button.
+
+**How it works.** `weekly_items` belong to a household and `weekly_skips` say which are left out of a plan. `shopping_ticks.weekly` says whether the weekly shop was on the line when it was ticked. All in migration 0016, which is additive. Lists are still worked out each time, so a change to the weekly shop reaches every plan's list, past ones included.

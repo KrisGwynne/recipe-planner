@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 
 export const households = pgTable("households", {
@@ -23,6 +23,8 @@ export const householdMembers = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     role: householdRole("role").notNull(),
     joinedAt: timestamp("joined_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+    /** Closed the shopping list's "Buy the same things every week?" card (PP-381). */
+    weeklyPromptHidden: boolean("weekly_prompt_hidden").notNull().default(false),
   },
   (member) => [
     primaryKey({ columns: [member.householdId, member.userId] }),
