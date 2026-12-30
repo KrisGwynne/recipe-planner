@@ -410,9 +410,11 @@ function PlanBlocks({
   const missing = SLOTS.filter((slot) => blocks.some(({ rows }) => !rows.includes(slot)));
 
   function addRow(slot: Slot) {
-    // The button goes once its row is there, so move on to the row's first "+".
+    // The button goes once its row is there, so move on to the new row's first
+    // "+", in the first block that didn't already have the meal.
+    const day = blocks.find(({ rows }) => !rows.includes(slot))?.days[0].dayIndex;
     flushSync(() => onAdd(slot));
-    container.current?.querySelector<HTMLElement>(`[data-add="${slot}"]`)?.focus();
+    container.current?.querySelector<HTMLElement>(`[data-add="${slot}-${day}"]`)?.focus();
   }
 
   return (
@@ -575,7 +577,7 @@ function PlanCell({
       <Link
         href={addHref(plan.id, day.dayIndex, slot)}
         aria-label={`Add ${slot}, ${formatDay(day.date)}`}
-        data-add={slot}
+        data-add={`${slot}-${day.dayIndex}`}
         className={cx(
           "rounded-lg grid place-items-center text-ink-subtle hover:text-primary",
           empty ? "flex-1 min-h-20 border border-dashed border-line hover:border-primary" : "h-11 hover:bg-surface-2",

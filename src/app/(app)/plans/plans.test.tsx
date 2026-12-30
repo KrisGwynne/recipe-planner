@@ -337,6 +337,18 @@ describe("the wide grid (PP-380)", () => {
     expect(add).toHaveAttribute("href", `/plans/${id}/add?day=0&slot=lunch&meal=lunch`);
   });
 
+  it("moves focus to the first week that gets the row, not one that already had it", async () => {
+    const id = await createPlan(h.a, { ...thisWeek, days: 14 });
+    await addEntry(h.a, id, { dayIndex: 0, slot: "lunch", recipeId: tuna });
+    await addEntry(h.a, id, { dayIndex: 8, slot: "dinner", recipeId: tuna });
+    await openPlan(id);
+    const group = screen.getAllByRole("group", { name: "Add a row" }).at(-1)!;
+    fireEvent.click(within(group).getByRole("button", { name: "Lunch" }));
+    const second = week("Mon 19 Oct to Sun 25 Oct");
+    expect(mealRows(second)).toEqual(["Lunch", "Dinner", "Each person"]);
+    expect(within(second).getByRole("link", { name: "Add lunch, Mon 19 Oct" })).toHaveFocus();
+  });
+
   it("only names the meal in a leftovers tag when it's a different one (M, N)", async () => {
     const id = await createPlan(h.a, thisWeek);
     const cook = (await addEntry(h.a, id, { dayIndex: 0, slot: "dinner", recipeId: tuna }))!;
