@@ -7,7 +7,7 @@ import { householdMembers, mealPlanEntries, mealPlans, recipes, shoppingTicks, w
 import { MAX_KEY, amounts, shoppingList, type Amounts } from "@/plans/shopping";
 import type { Recipe } from "@/types/recipe";
 import type { HouseholdContext } from "./context";
-import { frozenFrom, plannedFrom, position, rows, uuid } from "./plan-sql";
+import { frozenFrom, makesSql, plannedFrom, position, rows, uuid } from "./plan-sql";
 import { listWeeklyItems } from "./weekly-shop";
 
 // A plan's shopping list (PP-187, designs/shopping.html), worked out from what
@@ -43,6 +43,7 @@ export async function getShoppingList(ctx: HouseholdContext, planId: string) {
         entryId: c.id,
         date: sql<string>`to_char(cp.start_date + c.day_index, 'YYYY-MM-DD')`,
         slot: c.slot,
+        makes: sql<number>`${makesSql("c", "recipes")}`,
         planned: sql<number>`(cp.people * c.portions_per_person + ${plannedFrom("c")} + ${frozenFrom("c")})::float8`,
         recipe: {
           slug: recipes.slug,

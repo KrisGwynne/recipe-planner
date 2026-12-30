@@ -6,14 +6,17 @@ import { NoPlans, SlotGridSheet, type PlanOption } from "@/components/plans/slot
 import { buttonClasses } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { mealName } from "@/plans/plan";
-import { addEntryAction, removeEntryAction } from "../../plans/actions";
+import { mealName, meals } from "@/plans/plan";
+import { addMealsAction, removeEntryAction } from "../../plans/actions";
+import { useRecipeServings } from "./servings";
 import { PlanSheet, type PlanDetails } from "../../plans/plan-sheet";
 
 /**
  * The recipe page's action bar, in place of the tab bar on phones (recipe
  * design A): `children` (Cooked today), then Add to plan (meal plans design
- * G). Offers the plan covering today, then the ones to come.
+ * G). Offers the plan covering today, then the ones to come. It cooks the
+ * servings the page is set to, once, for as many meals as are picked (cook
+ * once design).
  */
 export function AddToPlan({
   recipe,
@@ -32,6 +35,7 @@ export function AddToPlan({
 }) {
   const toast = useToast();
   const [open, setOpen] = useState<"grid" | "new" | null>(null);
+  const { servings } = useRecipeServings();
   const close = () => setOpen(null);
 
   return (
@@ -66,14 +70,16 @@ export function AddToPlan({
           plans={plans}
           boldSlots={recipe.mealType}
           portions={{ serves: recipe.serves, each: 1 }}
-          onChoose={async (grid, cell) => {
-            const id = await addEntryAction(grid.id, { ...cell, recipeId: recipe.id });
+          cooking={servings}
+          onChoose={async (grid, cells, { servings }) => {
+            const id = await addMealsAction(grid.id, { recipeId: recipe.id, servings, meals: cells });
             close();
             if (!id) {
               toast("Couldn't add that recipe. Try again.");
               return;
             }
-            toast(`Added to ${mealName(grid, cell.dayIndex, cell.slot)}`, {
+            // Undoing removes the cook, and its leftovers go with it.
+            toast(`Added to ${cells.length === 1 ? mealName(grid, cells[0].dayIndex, cells[0].slot) : meals(cells.length)}`, {
               undo: () => void removeEntryAction(grid.id, id),
             });
           }}

@@ -2,7 +2,7 @@ import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { MAX_LEFTOVER_DAYS } from "@/plans/leftovers";
-import { MAX_DAYS, SLOTS, type Slot } from "@/plans/plan";
+import { MAX_DAYS, MAX_SERVINGS, SLOTS, type Slot } from "@/plans/plan";
 
 // SQL shared by meal plans (plans.ts) and the freezer (freezer.ts). Aliases
 // are passed as strings: `e` an entry, `p` its plan, `r` a recipe, `f` a
@@ -53,13 +53,23 @@ export function frozenFrom(c: string) {
   return sql`coalesce((select sum(fz.servings) from freezer_items fz where fz.from_entry = ${sql.raw(c)}.id), 0)::float8`;
 }
 
+/** The servings cook `c` of recipe `r` makes: what was chosen for it (PP-379), or else the recipe's own. */
+export function makesSql(c: string, r: string) {
+  return sql.raw(`coalesce(${c}.cook_servings, ${r}.serves)`);
+}
+
+/** Whether recipe `r` can be cooked for `makes` servings: up to MAX_SERVINGS, or the recipe's own number whatever it is. */
+export function canMake(makes: number, r: string) {
+  return sql`(${makes}::int <= ${MAX_SERVINGS}::int or ${makes}::int = ${sql.raw(r)}.serves)`;
+}
+
 /**
- * What cook `c` (in plan `cp`, recipe `r`) has left over: the recipe's
- * servings less its own, its leftovers meals' and what's frozen. Below 0 when
+ * What cook `c` (in plan `cp`, recipe `r`) has left over: the servings it
+ * makes less its own, its leftovers meals' and what's frozen. Below 0 when
  * a plan's people go up. `except` leaves out one leftovers meal.
  */
 export function leftSql(c: string, cp: string, r: string, except?: string) {
-  return sql`(${sql.raw(r)}.serves - ${sql.raw(cp)}.people * ${sql.raw(c)}.portions_per_person - ${plannedFrom(c, except)} - ${frozenFrom(c)})::float8`;
+  return sql`(${makesSql(c, r)} - ${sql.raw(cp)}.people * ${sql.raw(c)}.portions_per_person - ${plannedFrom(c, except)} - ${frozenFrom(c)})::float8`;
 }
 
 /** The plan just before plan `p`: the latest one in the household starting earlier. */

@@ -643,6 +643,23 @@ Claude's own way of passing files to connectors only works for ones in its direc
 - **Zooming is the phone's own pinch**, nothing hints that the photo opens, and Change and Remove stay in the ⋯ menu.
 - **Back closes it**, since that's what people press on a phone. Opening it adds a step to the browser's history, and every way of closing it takes that step away again.
 
+## 2026-12-30: cook once, eat on several days (PP-379)
+
+**Picking several meals in Add to plan cooks the recipe once** (agreed with Kris, 2026-12-30): the earliest meal is the cook and the others are its leftovers, 1 portion each. To cook it fresh each day, add it once for each day. Kris asked Claude to make and review the design, so the rest is Claude's and open to change. Design: `designs/src/cook-once.html`.
+
+**Add to plan starts at the servings the recipe page is set to**, and the sheet has its own "Servings to cook" stepper (1 to 50, or the recipe's own number when it serves more: from 60, − goes to 50 and + goes back). Before, turning the page up changed only the ingredients shown.
+
+- **Too few servings for the meals picked** offers the right number in one tap ("Cook 6"), and several meals can't be added until there's enough. **One meal is never stopped**, as before (2026-10-14).
+- **Leftovers that will be 2 or more days old** get the recipe picker's amber warning, which doesn't stop you.
+- **All the meals are in one plan.** Leftovers for next week are planned from the cook, as before.
+- **Undo removes all of them.**
+
+**A cook remembers the servings it makes, and they can be changed later** on its sheet in the plan, down to what its meal, leftovers and freezing need. Leftovers, the freezer and the shopping list go by them. A cook set to the recipe's own number follows the recipe if that changes.
+
+**"Recipe" on a planned cook opens at all the servings being cooked**, as the shopping list's links do, or more when more is planned. This replaces "opens at the servings planned" (2026-10-13), which would have shown amounts for 2 when 4 are being cooked. A leftovers meal still opens at the servings eaten.
+
+**How it works.** `meal_plan_entries.cook_servings` (migration 0017, additive) is null for a cook that makes the recipe's own servings, and for meals that aren't cooked. `makesSql` in `src/data/plan-sql.ts` is the one place that works out what a cook makes. `addMeals` adds the cook and its leftovers in one statement, so it's all or nothing.
+
 ## 2026-12-30: wider meal plan grid revised (PP-380)
 
 Replaces the wide grid of 2026-10-13 (PP-150, PP-171). Design: screens M to P in `designs/src/meal-plans.html`. Kris agreed to every recommendation, and asked for the same height across a row. The phone layout doesn't change.

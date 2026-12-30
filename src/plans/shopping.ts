@@ -61,6 +61,8 @@ export type Cook = {
   entryId: string;
   date: string;
   slot: Slot;
+  /** The servings it makes: the recipe's own, or what was chosen for it (PP-379). */
+  makes: number;
   /** Servings planned from it: the meal's own, its leftovers meals' and what's frozen. */
   planned: number;
   recipe: { slug: string; name: string; serves: number; ingredients: Recipe["ingredients"] };
@@ -259,9 +261,9 @@ function inCupboard(aisle: Aisle, needed: Amounts): boolean {
 
 // ---- The list ----
 
-/** The servings to buy for: the whole recipe, since that's what a cook makes, or more when more is planned from it. */
-export function servingsToBuy(cook: Pick<Cook, "planned" | "recipe">): number {
-  return Math.max(cook.recipe.serves, Math.ceil(cook.planned - EPSILON));
+/** The servings to buy for: all that the cook makes, or more when more is planned from it. */
+export function servingsToBuy(cook: Pick<Cook, "planned" | "makes">): number {
+  return Math.max(cook.makes, Math.ceil(cook.planned - EPSILON));
 }
 
 type Line = {

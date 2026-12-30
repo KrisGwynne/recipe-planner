@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icon";
-import { SlotGridSheet, type Cell } from "@/components/plans/slot-grid-sheet";
+import { SlotGridSheet } from "@/components/plans/slot-grid-sheet";
 import { buttonClasses } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Stepper } from "@/components/ui/stepper";
@@ -16,20 +16,25 @@ import {
   MAX_LEFTOVER_DAYS,
   maxCookPortions,
   maxLeftoverPortions,
+  minCookServings,
   overPlanned,
   plannedLeftovers,
+  servingsCooked,
   startingPortions,
   unplanned,
 } from "@/plans/leftovers";
 import { andList, entryNutrition, grams, whole } from "@/plans/nutrition";
 import {
+  MAX_SERVINGS,
   MIN_PORTIONS,
   SLOTS,
+  allowedServings,
   daysBetween,
   formatDay,
   formatPortions,
   formatShortDate,
   mealName,
+  mealOrder,
   planDay,
   recipeServings,
   servings,
@@ -38,18 +43,13 @@ import {
   type Slot,
 } from "@/plans/plan";
 import { toPlanGrid } from "@/plans/plan-grid";
-import { addEntryAction, addLeftoversAction, moveEntryAction, removeEntryAction, setPortionsAction } from "../actions";
+import { addEntryAction, addLeftoversAction, moveEntryAction, removeEntryAction, setCookServingsAction, setPortionsAction } from "../actions";
 import { addFromFreezerAction, freezeLeftoversAction, unfreezeLeftoversAction } from "../freezer/actions";
 import type { BoardPlan, NextPlan } from "./plan-board";
 
 const tile = "h-14 rounded-control border border-line flex flex-col items-center justify-center text-sm font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary";
 
 const row = "w-full flex items-center gap-3 px-3 min-h-12 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
-
-/** A meal's place in a plan, to keep leftovers after their cook. */
-function order(cell: Cell): number {
-  return cell.dayIndex * SLOTS.length + SLOTS.indexOf(cell.slot);
-}
 
 /** "Thu 15 lunch". */
 function dayAndMeal(meal: { date: string; slot: Slot }): string {
@@ -58,7 +58,8 @@ function dayAndMeal(meal: { date: string; slot: Slot }): string {
 
 /**
  * A planned recipe (meal plans design F, leftovers design B and E): portions
- * each, saved as they're tapped, then its leftovers (a cook: where they go,
+ * each and, for a cook, the servings to make (cook once design E), saved as
+ * they're tapped, then its leftovers (a cook: where they go,
  * with Plan them for the rest) or where it comes from (a leftovers meal),
  * what each person gets, then Recipe (scaled to the planned servings), Move
  * (G) and Remove (with Undo, or asking first when leftovers are planned
@@ -84,6 +85,7 @@ export function EntrySheet({
 }) {
   const toast = useToast();
   const [portions, setPortions] = useState(entry.portionsPerPerson);
+  const [makes, setMakes] = useState(entry.makes);
   const [mode, setMode] = useState<"sheet" | "moving" | "planning" | "freezing" | "removing">("sheet");
   const [, startSaving] = useTransition();
   const where = mealName(plan, entry.dayIndex, entry.slot);
@@ -93,14 +95,21 @@ export function EntrySheet({
   // Frozen leftovers still to go in go with the cook (design L); ones already in stay.
   const goingIn = entry.frozen && entry.frozen.frozenOn > today ? entry.frozen : null;
   const asksFirst = entry.leftoversTo.length > 0 || goingIn !== null;
-  const current = { ...entry, portionsPerPerson: portions };
-  const max = from || freezer ? maxLeftoverPortions(entry, plan.people) : maxCookPortions(entry, plan.people);
+  const current = { ...entry, portionsPerPerson: portions, makes };
+  const max = from || freezer ? maxLeftoverPortions(entry, plan.people) : maxCookPortions({ ...entry, makes }, plan.people);
   const notPlanned = unplanned(current, plan.people);
 
   function change(value: number) {
     setPortions(value);
     startSaving(async () => {
       if (!(await setPortionsAction(plan.id, entry.id, value))) toast("Couldn't save the portions. Try again.");
+    });
+  }
+
+  function changeMakes(value: number) {
+    setMakes(value);
+    startSaving(async () => {
+      if (!(await setCookServingsAction(entry.id, value))) toast("Couldn't save the servings. Try again.");
     });
   }
 
@@ -122,14 +131,14 @@ export function EntrySheet({
           ? addLeftoversAction(plan.id, { ...at, cookId: from.entryId })
           : freezer
             ? addFromFreezerAction(plan.id, { ...at, itemId: freezer.itemId })
-            : addEntryAction(plan.id, { ...at, recipeId: entry.recipe.id, frozenItemId: entry.frozen?.itemId })),
+            : addEntryAction(plan.id, { ...at, recipeId: entry.recipe.id, servings: makes, frozenItemId: entry.frozen?.itemId })),
     });
   }
 
   if (mode === "moving") {
     // A leftovers meal stays after its cook; a cook before its leftovers.
     const cookHere = from && from.planId === plan.id ? entries.find((e) => e.id === from.entryId) : undefined;
-    const firstLeftovers = entry.leftoversTo.filter((m) => m.planId === plan.id).map(order);
+    const firstLeftovers = entry.leftoversTo.filter((m) => m.planId === plan.id).map(mealOrder);
     return (
       <SlotGridSheet
         title="Move to…"
@@ -137,13 +146,13 @@ export function EntrySheet({
         verb="Move to"
         grid={toPlanGrid({ ...plan, entries })}
         current={{ dayIndex: entry.dayIndex, slot: entry.slot }}
-        portions={{ serves: entry.recipe.serves, each: portions }}
+        portions={{ serves: makes, each: portions }}
         blocked={(_grid, cell) =>
           (freezer !== null && planDay(plan, cell.dayIndex) < freezer.frozenOn) ||
-          (cookHere !== undefined && order(cell) <= order(cookHere)) ||
-          (firstLeftovers.length > 0 && order(cell) >= Math.min(...firstLeftovers))
+          (cookHere !== undefined && mealOrder(cell) <= mealOrder(cookHere)) ||
+          (firstLeftovers.length > 0 && mealOrder(cell) >= Math.min(...firstLeftovers))
         }
-        onChoose={async (_grid, to) => {
+        onChoose={async (_grid, [to]) => {
           const moved = await moveEntryAction(plan.id, entry.id, to);
           onClose();
           toast(moved ? `Moved to ${mealName(plan, to.dayIndex, to.slot)}` : "Couldn't move that. Try again.");
@@ -161,15 +170,15 @@ export function EntrySheet({
         verb="Add to"
         grid={toPlanGrid({ ...plan, entries })}
         plans={next ? [plan, next] : undefined}
-        portions={{ serves: entry.recipe.serves, each: portions }}
+        portions={{ serves: makes, each: portions }}
         blocked={(grid, cell) => {
           // Up to the cook, or too long after it, by date: the next plan can start before this one ends.
           const days = daysBetween(planDay(plan, entry.dayIndex), planDay(grid, cell.dayIndex));
           return days < 0 || days > MAX_LEFTOVER_DAYS || (days === 0 && SLOTS.indexOf(cell.slot) <= SLOTS.indexOf(entry.slot));
         }}
-        marker={(grid, cell) => (grid.id === plan.id && order(cell) === order(entry) ? "Cook" : undefined)}
+        marker={(grid, cell) => (grid.id === plan.id && mealOrder(cell) === mealOrder(entry) ? "Cook" : undefined)}
         leftovers={{ left: notPlanned }}
-        onChoose={async (grid, to, each) => {
+        onChoose={async (grid, [to], { portionsEach: each }) => {
           const id = await addLeftoversAction(grid.id, { ...to, cookId: entry.id, portionsPerPerson: each });
           setMode("sheet");
           toast(id ? `Added to ${mealName(grid, to.dayIndex, to.slot)}` : "Couldn't add the leftovers. Try again.");
@@ -270,6 +279,18 @@ export function EntrySheet({
       </div>
 
       {!from && !freezer && (
+        <div className="mt-4">
+          <Stepper
+            label="Servings to cook"
+            hint={`The recipe serves ${entry.recipe.serves}`}
+            value={makes}
+            min={minCookServings(current, plan.people)}
+            max={Math.max(MAX_SERVINGS, entry.recipe.serves)}
+            onChange={(value) => changeMakes(allowedServings(value, entry.recipe.serves, makes))}
+          />
+        </div>
+      )}
+      {!from && !freezer && (
         <Leftovers
           plan={plan}
           today={today}
@@ -283,7 +304,7 @@ export function EntrySheet({
       <EachPersonGets entry={current} />
 
       <div className="mt-4 grid grid-cols-3 gap-2">
-        <Link href={`/recipes/${entry.recipe.slug}?servings=${recipeServings(plan.people, portions)}`} className={tile}>
+        <Link href={`/recipes/${entry.recipe.slug}?servings=${from || freezer ? recipeServings(plan.people, portions) : servingsCooked(current, plan.people)}`} className={tile}>
           <Icon name="book" className="size-5" />
           Recipe
         </Link>
@@ -351,7 +372,7 @@ function Leftovers({
   onFreeze: () => void;
 }) {
   const eaten = servingsPlanned(plan.people, entry.portionsPerPerson);
-  const left = Math.max(0, entry.recipe.serves - eaten);
+  const left = Math.max(0, entry.makes - eaten);
   if (left === 0 && entry.leftoversTo.length === 0 && !entry.frozen) return null;
   const canPlan = startingPortions(notPlanned, plan.people) !== null;
   const canFreeze = notPlanned >= MIN_PORTIONS && !entry.frozen;
@@ -360,7 +381,7 @@ function Leftovers({
       <div className="px-3 pt-3 pb-2">
         <p className="font-semibold">{servings(left)} left over</p>
         <p className="text-sm text-ink-muted">
-          The recipe makes {entry.recipe.serves}; {formatPortions(eaten)} {eaten <= 1 ? "is" : "are"} eaten at this meal.
+          Cooking {entry.makes}; {formatPortions(eaten)} {eaten <= 1 ? "is" : "are"} eaten at this meal.
         </p>
       </div>
       {entry.leftoversTo.length > 0 && (

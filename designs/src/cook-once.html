@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe planner · Cook once, eat on several days</title>
+<!-- styles -->
+</head>
+<body class="bg-bg text-ink font-sans antialiased">
+<!-- include:icons -->
+
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto max-w-[1300px] px-5 py-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium text-primary">Recipe planner · PP-379</p>
+      <h1 class="font-display text-3xl font-semibold mt-1">Cook once, eat on several days</h1>
+      <p class="text-ink-muted mt-2 max-w-3xl">Turn a recipe up to 4 servings, tap Add to plan, and pick both days it's for. Changes the Add to plan sheet (meal plans G) and the planned recipe's sheet (leftovers B). The example is a recipe that serves 2, in a plan for 2 people.</p>
+    </div>
+    <button id="theme" class="h-11 px-4 rounded-control border border-line bg-surface hover:bg-surface-2 font-medium">Switch light / dark</button>
+    <script>
+      document.getElementById("theme").onclick = () => {
+        const html = document.documentElement;
+        const dark = html.classList.contains("dark") ||
+          (!html.classList.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches);
+        html.classList.toggle("dark", !dark);
+        html.classList.toggle("light", dark);
+      };
+    </script>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1300px] px-5 py-8 space-y-14">
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">Add to plan</h2>
+  <div class="mt-6 flex flex-wrap gap-8">
+    <!-- A. Opened from the recipe page -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg">
+          <div class="px-5 pt-3 pb-4">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Add to plan</p><button class="size-11 -mr-2 grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-sm text-ink-muted truncate">Char siu Tofoo noodles</p>
+          <p class="mt-2"><b>This week</b> <span class="text-ink-muted">· 12 – 18 Oct</span></p><div class="mt-3"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Servings to cook</p><p class="text-sm text-ink-muted">The recipe serves 2</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center" aria-label="Fewer servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">4</span>
+              <button class="size-11 grid place-items-center" aria-label="More servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div><table class="mt-4 w-full text-sm table-fixed">
+            <thead><tr class="text-xs text-ink-muted"><th class="w-16"><span class="sr-only">Day</span></th><th class="font-medium pb-1">Breakfast</th><th class="font-medium pb-1">Lunch</th><th class="font-semibold text-ink pb-1">Dinner</th><th class="font-medium pb-1">Snack</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Mon <span class="text-ink-muted font-normal">12</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Tue <span class="text-ink-muted font-normal">13</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Wed <span class="text-ink-muted font-normal">14</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Thu <span class="text-ink-muted font-normal">15</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Fri <span class="text-ink-muted font-normal">16</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sat <span class="text-ink-muted font-normal">17</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sun <span class="text-ink-muted font-normal">18</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="border-t border-line bg-surface px-4 pt-3 pb-6">
+          <p class="text-sm text-ink-muted">Pick every meal it's for. It's cooked once, for the first.</p><button class="mt-3 w-full h-12 rounded-control bg-primary text-on-primary font-semibold opacity-50" disabled>Choose a day and meal</button>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">A · Opened from the recipe page</p><p class="text-ink-muted mt-1">The recipe serves 2 but its page was turned up to 4, so the sheet starts at 4. Changing it here changes only this cook. Opened without touching the servings, it starts at the recipe's own.</p></figcaption>
+    </figure>
+
+    <!-- B. Two days picked -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg">
+          <div class="px-5 pt-3 pb-4">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Add to plan</p><button class="size-11 -mr-2 grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-sm text-ink-muted truncate">Char siu Tofoo noodles</p>
+          <p class="mt-2"><b>This week</b> <span class="text-ink-muted">· 12 – 18 Oct</span></p><div class="mt-3"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Servings to cook</p><p class="text-sm text-ink-muted">The recipe serves 2</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center" aria-label="Fewer servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">4</span>
+              <button class="size-11 grid place-items-center" aria-label="More servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div><table class="mt-4 w-full text-sm table-fixed">
+            <thead><tr class="text-xs text-ink-muted"><th class="w-16"><span class="sr-only">Day</span></th><th class="font-medium pb-1">Breakfast</th><th class="font-medium pb-1">Lunch</th><th class="font-semibold text-ink pb-1">Dinner</th><th class="font-medium pb-1">Snack</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Mon <span class="text-ink-muted font-normal">12</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Tue <span class="text-ink-muted font-normal">13</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold">Cook</span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Wed <span class="text-ink-muted font-normal">14</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-leftovers"/></svg></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Thu <span class="text-ink-muted font-normal">15</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Fri <span class="text-ink-muted font-normal">16</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sat <span class="text-ink-muted font-normal">17</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sun <span class="text-ink-muted font-normal">18</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="border-t border-line bg-surface px-4 pt-3 pb-6">
+          <p class="text-sm tabular-nums">2 people × 2 meals = 4 servings<span class="text-ink-muted"> · nothing left over</span></p><p class="text-sm text-ink-muted">Cooked for Tue dinner, leftovers for Wed dinner</p><button class="mt-3 w-full h-12 rounded-control bg-primary text-on-primary font-semibold">Add to 2 meals</button>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">B · Two days picked</p><p class="text-ink-muted mt-1">Tap a meal to pick it, and again to let it go. The earliest is always the cook, whatever order they're tapped in; the rest are its leftovers. Everyone has 1 portion at each meal, which can be changed afterwards as usual. One toast ("Added to 2 meals") with one Undo.</p></figcaption>
+    </figure>
+
+    <!-- C. More meals than servings -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg">
+          <div class="px-5 pt-3 pb-4">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Add to plan</p><button class="size-11 -mr-2 grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-sm text-ink-muted truncate">Char siu Tofoo noodles</p>
+          <p class="mt-2"><b>This week</b> <span class="text-ink-muted">· 12 – 18 Oct</span></p><div class="mt-3"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Servings to cook</p><p class="text-sm text-ink-muted">The recipe serves 2</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center" aria-label="Fewer servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">4</span>
+              <button class="size-11 grid place-items-center" aria-label="More servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div><table class="mt-4 w-full text-sm table-fixed">
+            <thead><tr class="text-xs text-ink-muted"><th class="w-16"><span class="sr-only">Day</span></th><th class="font-medium pb-1">Breakfast</th><th class="font-medium pb-1">Lunch</th><th class="font-semibold text-ink pb-1">Dinner</th><th class="font-medium pb-1">Snack</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Mon <span class="text-ink-muted font-normal">12</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Tue <span class="text-ink-muted font-normal">13</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold">Cook</span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Wed <span class="text-ink-muted font-normal">14</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-leftovers"/></svg></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Thu <span class="text-ink-muted font-normal">15</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Fri <span class="text-ink-muted font-normal">16</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-leftovers"/></svg></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sat <span class="text-ink-muted font-normal">17</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sun <span class="text-ink-muted font-normal">18</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="border-t border-line bg-surface px-4 pt-3 pb-6">
+          <div class="rounded-control bg-warning-soft px-3 py-2 flex items-center justify-between gap-3"><p class="text-sm tabular-nums"><span class="text-warning font-semibold">Not enough for 3 meals</span><span class="block">2 people × 3 meals = 6 servings</span></p><button class="shrink-0 h-11 px-4 rounded-control border border-line bg-surface font-semibold">Cook 6</button></div><p class="mt-2 text-sm text-warning">Leftovers will be 3 days old by Fri lunch</p><button class="mt-3 w-full h-12 rounded-control bg-primary text-on-primary font-semibold opacity-50" disabled>Add to 3 meals</button>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">C · More meals than servings</p><p class="text-ink-muted mt-1">"Cook 6" raises the servings to what's needed, in one tap; Add waits until there's enough. Leftovers 2 or more days old get the same amber food safety note as the recipe picker, without stopping you. More than 50 servings can't be cooked, so then it says to pick fewer meals.</p></figcaption>
+    </figure>
+
+    <!-- D. One meal -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg">
+          <div class="px-5 pt-3 pb-4">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Add to plan</p><button class="size-11 -mr-2 grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-sm text-ink-muted truncate">Char siu Tofoo noodles</p>
+          <p class="mt-2"><b>This week</b> <span class="text-ink-muted">· 12 – 18 Oct</span></p><div class="mt-3"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Servings to cook</p><p class="text-sm text-ink-muted">The recipe serves 2</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center" aria-label="Fewer servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">4</span>
+              <button class="size-11 grid place-items-center" aria-label="More servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div><table class="mt-4 w-full text-sm table-fixed">
+            <thead><tr class="text-xs text-ink-muted"><th class="w-16"><span class="sr-only">Day</span></th><th class="font-medium pb-1">Breakfast</th><th class="font-medium pb-1">Lunch</th><th class="font-semibold text-ink pb-1">Dinner</th><th class="font-medium pb-1">Snack</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Mon <span class="text-ink-muted font-normal">12</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Tue <span class="text-ink-muted font-normal">13</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-primary text-on-primary grid place-items-center text-xs font-semibold"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-check"/></svg></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Wed <span class="text-ink-muted font-normal">14</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Thu <span class="text-ink-muted font-normal">15</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-meat"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Fri <span class="text-ink-muted font-normal">16</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sat <span class="text-ink-muted font-normal">17</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="h-10 rounded-lg bg-surface-2 grid place-items-center"><span class="size-2.5 rounded-full bg-fish"></span></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+              <tr><th scope="row" class="font-medium py-0.5 text-left">Sun <span class="text-ink-muted font-normal">18</span></th><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td><td class="p-0.5"><span class="block h-10 rounded-lg border border-dashed border-line"></span></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="border-t border-line bg-surface px-4 pt-3 pb-6">
+          <p class="text-sm tabular-nums">2 people × 1 meal = 2 servings · <span class="text-warning font-semibold">2 left over</span></p><button class="mt-3 w-full h-12 rounded-control bg-primary text-on-primary font-semibold">Add to Tue dinner</button>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">D · One meal</p><p class="text-ink-muted mt-1">As it was, with the servings that were chosen. What's left over can be planned or frozen later from the plan. If one meal needs more than is being cooked, "Cook 4" is offered but Add still works, since planning more than a recipe makes has never been blocked.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="font-display text-2xl font-semibold">In the plan</h2>
+  <div class="mt-6 flex flex-wrap gap-8">
+    <!-- E. The cook, in the plan -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg">
+          <div class="px-5 pt-3 pb-4">
+          <div class="mx-auto w-10 h-1.5 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Char siu Tofoo noodles</p><button class="size-11 -mr-2 grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-sm text-ink-muted truncate">Tue 13 Oct · Dinner</p>
+          <div class="mt-4"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Portions each</p><p class="text-sm text-ink-muted">2 people × 1 = 2 servings</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center" aria-label="Fewer portions each"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">1</span>
+              <button class="size-11 grid place-items-center" aria-label="More portions each"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div><div class="mt-4"><div class="flex items-center justify-between gap-4">
+            <div><p class="font-medium">Servings to cook</p><p class="text-sm text-ink-muted">The recipe serves 2</p></div>
+            <div class="shrink-0 flex items-center rounded-full border border-line bg-surface-2">
+              <button class="size-11 grid place-items-center text-ink-subtle" aria-label="Fewer servings to cook" disabled><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-minus"/></svg></button>
+              <span class="w-10 text-center text-lg font-semibold tabular-nums">4</span>
+              <button class="size-11 grid place-items-center" aria-label="More servings to cook"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-plus"/></svg></button>
+            </div>
+          </div></div>
+          <div class="mt-4 rounded-card border border-line">
+            <div class="px-3 pt-3 pb-2"><p class="font-semibold">2 servings left over</p><p class="text-sm text-ink-muted">Cooking 4; 2 are eaten at this meal.</p></div>
+            <a class="flex items-center gap-3 px-3 min-h-12 border-t border-line"><svg class="size-5 text-ink-muted fill-none stroke-current stroke-2"><use href="#i-leftovers"/></svg><span class="flex-1"><b>2</b> for Wed 14 dinner</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></a>
+          </div>
+          <div class="mt-4 rounded-card bg-surface-2 p-3 border border-dashed border-ink-subtle">
+            <div class="flex items-center gap-2"><p class="text-xs text-ink-muted">Each person gets</p><span class="inline-flex items-center h-6 px-2 rounded-full border border-dashed border-ink-subtle text-ink-muted text-xs font-medium">~ Estimated</span></div>
+            <p class="mt-1 tabular-nums"><span class="text-2xl font-semibold text-ink-muted">~825</span> <span class="text-ink-muted">kcal</span></p>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2"><button class="h-14 rounded-control border border-line flex flex-col items-center justify-center text-sm font-medium"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-book"/></svg>Recipe</button><button class="h-14 rounded-control border border-line flex flex-col items-center justify-center text-sm font-medium"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-move"/></svg>Move</button><button class="h-14 rounded-control border border-line flex flex-col items-center justify-center text-sm font-medium text-danger"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-trash"/></svg>Remove</button></div>
+          </div>
+          <div class="border-t border-line bg-surface px-4 pt-3 pb-6">
+          <button class="w-full h-12 rounded-control bg-primary text-on-primary font-semibold">Done</button>
+          </div>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">E · The cook, in the plan</p><p class="text-ink-muted mt-1">The planned recipe's sheet (leftovers B) gains "Servings to cook", saved as you tap, so a cook can be made bigger or smaller later. It stops at what the meal, its leftovers and the freezer need. Only cooks have it, not leftovers meals. Recipe opens the page at the servings being cooked.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="pb-10">
+  <h2 class="font-display text-2xl font-semibold">Decisions</h2>
+  <p class="text-sm text-ink-muted mt-1">Approved on 30 December 2026 by Claude, which Kris asked to make and review the design. Cooking once was agreed with Kris; the rest is open to change.</p>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>Picking several meals means cooking once: the earliest is the cook, the rest are its leftovers (B). To cook it fresh each day, add it once for each day.</li>
+    <li>Add to plan starts at the servings on the recipe page, and they can be changed in the sheet (A).</li>
+    <li>Each cook remembers how many servings it makes. Leftovers, the freezer and the shopping list use that instead of the recipe's own.</li>
+    <li>Too few servings for several meals: offer the right number, and don't add until there's enough (C). One meal is never blocked (D).</li>
+    <li>The servings can be changed later from the plan (E).</li>
+    <li>All the meals are in one plan. For leftovers next week, use Plan them on the cook, as now.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

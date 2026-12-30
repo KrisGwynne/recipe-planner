@@ -83,6 +83,7 @@ export { addRecipe, updateRecipe, deleteRecipe, getRecipe, getRecipeBySlug, getR
 export {
   addEntry,
   addLeftovers,
+  addMeals,
   availableLeftovers,
   copyPlan,
   createPlan,
@@ -92,6 +93,7 @@ export {
   moveEntry,
   nextPlan,
   removeEntry,
+  setCookServings,
   setEntryPortions,
   updatePlan,
   recipePlanUses,

@@ -5,15 +5,17 @@ import { mealPlanEntries, mealPlans, recipes } from "@/db/schema";
 import type { Frozen, FreezerSource, LeftoversMeal, LeftoversSource } from "@/plans/leftovers";
 import type { ProteinType } from "@/recipes/derive";
 import type { DietaryFlag, Recipe } from "@/types/recipe";
-import { MAX_PORTIONS, MIN_PORTIONS, SLOTS, planInput, portions, today, type PlanInput, type Slot } from "@/plans/plan";
+import { MAX_PORTIONS, MIN_PORTIONS, SLOTS, cookServings, mealOrder, planInput, portions, today, type PlanInput, type Slot } from "@/plans/plan";
 import type { HouseholdContext } from "./context";
 import {
+  canMake,
   dayIndex,
   eatenMeals,
   freeSql,
   frozenFrom,
   inFreezerBy,
   leftSql,
+  makesSql,
   plannedFrom,
   position,
   previousPlan,
@@ -34,8 +36,8 @@ import {
 // Leftovers (PP-180, designs/leftovers.html): an entry is a cook or a
 // leftovers meal eating from an earlier cook, in the same plan or the plan
 // just before. A cook's servings are its plan's people × portions each; what
-// it has left is the recipe's servings less its own and its leftovers
-// meals'. The rules (earlier cook, not more than is left) are checked in the
+// it has left is what it makes (the recipe's servings, or the ones chosen
+// for it, PP-379) less its own and its leftovers meals'. The rules (earlier cook, not more than is left) are checked in the
 // same statement as each change.
 //
 // The freezer (PP-189, freezer.ts): a cook's leftovers can be frozen, and a
@@ -172,6 +174,8 @@ export async function getPlan(ctx: HouseholdContext, id: string) {
         dayIndex: mealPlanEntries.dayIndex,
         slot: mealPlanEntries.slot,
         portionsPerPerson: mealPlanEntries.portionsPerPerson,
+        // The servings a cook makes (PP-379).
+        makes: sql<number>`coalesce(${mealPlanEntries.cookServings}, ${recipes.serves})`,
         recipe: {
           id: recipes.id,
           slug: recipes.slug,
@@ -402,8 +406,8 @@ export async function copyPlan(ctx: HouseholdContext, id: string, input: PlanInp
       from meal_plan_entries e join source s on e.plan_id = s.id
       where e.day_index < ${days} and e.from_freezer is null
     ), copied as (
-      insert into meal_plan_entries (id, plan_id, day_index, slot, recipe_id, portions_per_person, leftovers_of, created_at)
-      select k.new_id, n.id, k.day_index, k.slot, k.recipe_id, k.portions_per_person, cook.new_id, k.created_at
+      insert into meal_plan_entries (id, plan_id, day_index, slot, recipe_id, portions_per_person, cook_servings, leftovers_of, created_at)
+      select k.new_id, n.id, k.day_index, k.slot, k.recipe_id, k.portions_per_person, k.cook_servings, cook.new_id, k.created_at
       from kept k cross join new_plan n
       left join kept cook on cook.id = k.leftovers_of
       where k.leftovers_of is null or cook.id is not null
@@ -416,7 +420,7 @@ export async function copyPlan(ctx: HouseholdContext, id: string, input: PlanInp
 
 /**
  * Adds a recipe to a meal on one day of a plan, with 1 portion each unless
- * given. Both the plan and the recipe must be the household's, and the day
+ * given, cooking the recipe's own servings unless `servings` says otherwise. Both the plan and the recipe must be the household's, and the day
  * inside the plan. Undoing the removal of a cook whose leftovers were already
  * in the freezer passes that batch as `frozenItemId`, which makes them the new
  * cook's again (PP-189). Returns the entry's id, or null.
@@ -424,19 +428,21 @@ export async function copyPlan(ctx: HouseholdContext, id: string, input: PlanInp
 export async function addEntry(
   ctx: HouseholdContext,
   planId: string,
-  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; frozenItemId?: string },
+  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; servings?: number; frozenItemId?: string },
 ): Promise<string | null> {
   if (!uuid.safeParse(planId).success || !uuid.safeParse(entry.recipeId).success) return null;
   const day = dayIndex.parse(entry.dayIndex);
   const meal = slot.parse(entry.slot);
   const amount = portions.parse(entry.portionsPerPerson ?? 1);
+  const makes = entry.servings === undefined ? null : cookServings.parse(entry.servings);
   const frozenItemId = uuid.safeParse(entry.frozenItemId).data ?? null;
   const result = await getDb().execute(sql`
     with added as (
-      insert into meal_plan_entries (plan_id, day_index, slot, recipe_id, portions_per_person)
-      select p.id, ${day}, ${meal}, r.id, ${amount}
+      insert into meal_plan_entries (plan_id, day_index, slot, recipe_id, portions_per_person, cook_servings)
+      select p.id, ${day}, ${meal}, r.id, ${amount}, nullif(${makes}::int, r.serves)
       from meal_plans p join recipes r on r.household_id = p.household_id
       where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${day} < p.days
+        and ${makes === null ? sql`true` : canMake(makes, "r")}
       returning id, plan_id, recipe_id, day_index
     ), frozen_again as (
       update freezer_items f set from_entry = a.id
@@ -447,6 +453,66 @@ export async function addEntry(
     select id from added
   `);
   return rows<{ id: string }>(result)[0]?.id ?? null;
+}
+
+/**
+ * Cooks a recipe once for several meals of a plan (PP-379, cook once design
+ * B): the earliest meal is the cook, making `servings`, and the others are its
+ * leftovers, with 1 portion each at all of them. For more than one meal there
+ * must be enough servings to go round. Returns the cook's id, or null when it
+ * isn't allowed; then nothing is added.
+ */
+export async function addMeals(
+  ctx: HouseholdContext,
+  planId: string,
+  entry: { recipeId: string; servings: number; meals: { dayIndex: number; slot: Slot }[] },
+): Promise<string | null> {
+  if (!uuid.safeParse(planId).success || !uuid.safeParse(entry.recipeId).success) return null;
+  const makes = cookServings.parse(entry.servings);
+  const orders = entry.meals.map((m) => mealOrder({ dayIndex: dayIndex.parse(m.dayIndex), slot: slot.parse(m.slot) }));
+  const meals = [...new Set(orders)].sort((a, b) => a - b);
+  if (meals.length === 0) return null;
+  const cookId = crypto.randomUUID();
+  const values = meals.map((order, i) => {
+    const day = Math.floor(order / SLOTS.length);
+    return sql`(${i === 0 ? cookId : crypto.randomUUID()}::uuid, ${day}::int, ${SLOTS[order % SLOTS.length]}::text, ${i === 0}::boolean)`;
+  });
+  const lastDay = Math.floor(meals[meals.length - 1] / SLOTS.length);
+  const result = await getDb().execute(sql`
+    insert into meal_plan_entries (id, plan_id, day_index, slot, recipe_id, portions_per_person, cook_servings, leftovers_of)
+    select m.id, p.id, m.day, m.slot, r.id, 1, case when m.cook then nullif(${makes}::int, r.serves) end, case when not m.cook then ${cookId}::uuid end
+    from meal_plans p join recipes r on r.household_id = p.household_id
+    cross join (values ${sql.join(values, sql`, `)}) as m(id, day, slot, cook)
+    where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${lastDay}::int < p.days
+      and ${canMake(makes, "r")}
+      and (${meals.length}::int = 1 or p.people * ${meals.length}::int <= ${makes}::int)
+    returning id
+  `);
+  return rows(result).length > 0 ? cookId : null;
+}
+
+/**
+ * Sets the servings a cook makes (PP-379, cook once design E): any number up
+ * to 50 (or the recipe's own) when it's more than now, but no fewer than the meal, its leftovers
+ * and what's frozen need. False if it isn't allowed, or there's no such cook
+ * in the household.
+ */
+export async function setCookServings(ctx: HouseholdContext, entryId: string, servings: number): Promise<boolean> {
+  if (!uuid.safeParse(entryId).success) return false;
+  const makes = cookServings.parse(servings);
+  const result = await getDb().execute(sql`
+    update meal_plan_entries e set cook_servings = nullif(${makes}::int, r.serves)
+    from meal_plans p, recipes r
+    where e.id = ${entryId} and e.plan_id = p.id and p.household_id = ${ctx.householdId} and r.id = e.recipe_id
+      and ${canMake(makes, "r")}
+      and e.leftovers_of is null and e.from_freezer is null
+      and (
+        ${makes}::int >= ${makesSql("e", "r")}
+        or ${makes}::int >= p.people * e.portions_per_person + ${plannedFrom("e")} + ${frozenFrom("e")}
+      )
+    returning e.id
+  `);
+  return rows(result).length > 0;
 }
 
 /**
@@ -479,7 +545,7 @@ export async function setEntryPortions(ctx: HouseholdContext, entryId: string, p
             not exists (select 1 from meal_plan_entries l where l.leftovers_of = e.id)
             and not exists (select 1 from freezer_items fz where fz.from_entry = e.id)
           )
-          or (select r.serves from recipes r where r.id = e.recipe_id) - p.people * ${amount} - ${plannedFrom("e")} - ${frozenFrom("e")} >= 0
+          or (select ${makesSql("e", "r")} from recipes r where r.id = e.recipe_id) - p.people * ${amount} - ${plannedFrom("e")} - ${frozenFrom("e")} >= 0
         ))
       )
     returning e.id

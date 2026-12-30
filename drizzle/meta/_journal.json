@@ -120,6 +120,13 @@
       "when": 1798641725713,
       "tag": "0016_weekly_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798648870488,
+      "tag": "0017_cook_servings",
+      "breakpoints": true
     }
   ]
 }

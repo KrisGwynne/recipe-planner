@@ -9,6 +9,7 @@ const cook = (item: string, qty: number | null, unit: Ingredient["unit"], aisle:
   entryId: item,
   date: "2026-10-12",
   slot: "dinner",
+  makes: 2,
   planned: 2,
   recipe: { slug: "pie", name: "Fish pie", serves: 2, ingredients: [{ item, qty, unit, aisle, optional }] },
 });

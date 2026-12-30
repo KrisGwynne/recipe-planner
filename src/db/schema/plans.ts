@@ -66,6 +66,9 @@ export const mealPlanEntries = pgTable(
       .notNull()
       .references(() => recipes.id, { onDelete: "cascade" }),
     portionsPerPerson: doublePrecision("portions_per_person").notNull().default(1),
+    // The servings a cook makes, when that isn't the recipe's own (PP-379,
+    // designs/cook-once.html). Null follows the recipe, as do leftovers meals.
+    cookServings: integer("cook_servings"),
     leftoversOf: uuid("leftovers_of").references((): AnyPgColumn => mealPlanEntries.id, { onDelete: "cascade" }),
     fromFreezer: uuid("from_freezer").references((): AnyPgColumn => freezerItems.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
@@ -77,6 +80,10 @@ export const mealPlanEntries = pgTable(
     check("meal_plan_entries_leftovers_of", sql`${entry.leftoversOf} <> ${entry.id}`),
     index("meal_plan_entries_from_freezer").on(entry.fromFreezer),
     check("meal_plan_entries_one_source", sql`${entry.leftoversOf} is null or ${entry.fromFreezer} is null`),
+    check(
+      "meal_plan_entries_cook_servings",
+      sql`${entry.cookServings} is null or (${entry.cookServings} between 1 and 50 and ${entry.leftoversOf} is null and ${entry.fromFreezer} is null)`,
+    ),
     check("meal_plan_entries_day_index", sql`${entry.dayIndex} between 0 and 13`),
     check("meal_plan_entries_slot", sql`${entry.slot} in ('breakfast', 'lunch', 'dinner', 'snack')`),
     // Halves from ½ to 4 (the entry sheet's stepper).

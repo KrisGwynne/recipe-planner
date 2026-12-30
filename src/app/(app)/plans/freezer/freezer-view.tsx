@@ -200,7 +200,7 @@ function ItemSheet({ item, today, plans, onClose }: { item: FreezerItem; today: 
         portions={{ serves: item.recipe.serves, each: 1 }}
         blocked={(grid, cell) => planDay(grid, cell.dayIndex) < item.frozenOn}
         leftovers={{ left: free }}
-        onChoose={async (grid, to, each) => {
+        onChoose={async (grid, [to], { portionsEach: each }) => {
           const id = await addFromFreezerAction(grid.id, { ...to, itemId: item.id, portionsPerPerson: each });
           onClose();
           toast(id ? `Added to ${mealName(grid, to.dayIndex, to.slot)}` : "Couldn't plan that. Try again.");

@@ -7,16 +7,21 @@ import { buttonClasses } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cx } from "@/lib/cx";
 import { Stepper } from "@/components/ui/stepper";
-import { mostPortions, startingPortions } from "@/plans/leftovers";
-import { leftOver, leftovers } from "@/plans/nutrition";
+import { daysOld, mostPortions, startingPortions } from "@/plans/leftovers";
+import { andList, leftOver, leftovers } from "@/plans/nutrition";
 import {
+  MAX_SERVINGS,
   MIN_PORTIONS,
   SLOTS,
+  allowedServings,
   formatDay,
   formatPortions,
   formatRange,
   mealName,
+  mealOrder,
+  meals,
   planDay,
+  servings,
   servingsPlanned,
   slotLabels,
   type Slot,
@@ -36,6 +41,10 @@ export type Cell = { dayIndex: number; slot: Slot };
  * "Plan the leftovers" (leftovers design C) uses it too: `blocked` greys out
  * the meals up to the cook, `marker` labels the cook's cell, and with
  * `leftovers` a portions-each stepper replaces the servings line.
+ *
+ * With `cooking`, "Add to plan" takes several meals (cook once design A to
+ * D): the recipe is cooked once, for the earliest, and the others are its
+ * leftovers. A stepper sets the servings to cook, starting at `cooking`.
  */
 export function SlotGridSheet({
   title,
@@ -49,6 +58,7 @@ export function SlotGridSheet({
   blocked,
   marker,
   leftovers: fromLeftovers,
+  cooking,
   onChoose,
   onClose,
 }: {
@@ -70,12 +80,16 @@ export function SlotGridSheet({
   marker?: (grid: PlanGrid, cell: Cell) => string | undefined;
   /** Planning leftovers: the servings the cook has left, shared out by portions each. */
   leftovers?: { left: number };
-  onChoose: (grid: PlanGrid, cell: Cell, portionsEach: number) => Promise<void>;
+  /** Lets several meals be picked, starting with this many servings to cook. */
+  cooking?: number;
+  /** The meals picked, earliest first (always one without `cooking`). */
+  onChoose: (grid: PlanGrid, cells: [Cell, ...Cell[]], chosen: { portionsEach: number; servings: number }) => Promise<void>;
   onClose: () => void;
 }) {
   const [grid, setGrid] = useState(initialGrid);
   const [picking, setPicking] = useState(false);
-  const [selected, setSelected] = useState<Cell | null>(null);
+  const [selected, setSelected] = useState<Cell[]>([]);
+  const [toCook, setToCook] = useState(allowedServings(cooking ?? portions.serves, portions.serves));
   const [loading, startLoading] = useTransition();
   const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -94,7 +108,7 @@ export function SlotGridSheet({
 
   function load(planId: string) {
     setPicking(false);
-    setSelected(null);
+    setSelected([]);
     setFailed(false);
     fetchGrid(planId);
   }
@@ -106,9 +120,26 @@ export function SlotGridSheet({
     if (first) fetchGrid(first);
   }, [first]);
 
+  function select(cell: Cell) {
+    if (cooking === undefined) {
+      setSelected([cell]);
+      return;
+    }
+    // Tapping a picked meal lets it go.
+    setSelected((cells) =>
+      cells.some((c) => mealOrder(c) === mealOrder(cell))
+        ? cells.filter((c) => mealOrder(c) !== mealOrder(cell))
+        : [...cells, cell].sort((a, b) => mealOrder(a) - mealOrder(b)),
+    );
+  }
+
+  // Leftovers can't be planned from servings that aren't cooked; one meal alone is never stopped (2026-10-14).
+  const short = cooking !== undefined && grid !== null && selected.length > 1 && servingsPlanned(grid.people, selected.length) > toCook;
+
   function choose() {
-    if (!grid || !selected || portionsEach === null) return;
-    startSaving(() => onChoose(grid, selected, portionsEach));
+    const [first, ...rest] = selected;
+    if (!grid || !first || portionsEach === null || short) return;
+    startSaving(() => onChoose(grid, [first, ...rest], { portionsEach, servings: toCook }));
   }
 
   return (
@@ -117,14 +148,21 @@ export function SlotGridSheet({
       onClose={onClose}
       footer={
         grid && !picking ? (
-          <button
-            type="button"
-            onClick={choose}
-            disabled={!selected || saving || portionsEach === null}
-            className={buttonClasses("primary", "w-full")}
-          >
-            {selected ? `${verb} ${mealName(grid, selected.dayIndex, selected.slot)}` : "Choose a day and meal"}
-          </button>
+          <>
+            {cooking !== undefined && !loading && <CookingSum grid={grid} serves={portions.serves} cells={selected} servingsToCook={toCook} onCook={setToCook} />}
+            <button
+              type="button"
+              onClick={choose}
+              disabled={selected.length === 0 || saving || portionsEach === null || short}
+              className={buttonClasses("primary", "w-full")}
+            >
+              {selected.length === 0
+                ? "Choose a day and meal"
+                : selected.length === 1
+                  ? `${verb} ${mealName(grid, selected[0].dayIndex, selected[0].slot)}`
+                  : `${verb} ${meals(selected.length)}`}
+            </button>
+          </>
         ) : undefined
       }
     >
@@ -176,6 +214,18 @@ export function SlotGridSheet({
         <p className="mt-6 text-center text-ink-muted">That plan no longer exists.</p>
       ) : (
         <>
+          {cooking !== undefined && (
+            <div className="mt-3">
+              <Stepper
+                label="Servings to cook"
+                hint={`The recipe serves ${portions.serves}`}
+                value={toCook}
+                min={1}
+                max={Math.max(MAX_SERVINGS, portions.serves)}
+                onChange={(value) => setToCook(allowedServings(value, portions.serves, toCook))}
+              />
+            </div>
+          )}
           <Grid
             grid={grid}
             boldSlots={boldSlots}
@@ -183,7 +233,7 @@ export function SlotGridSheet({
             selected={selected}
             blocked={blocked}
             marker={marker}
-            onSelect={setSelected}
+            onSelect={select}
           />
           {fromLeftovers ? (
             <LeftoversPortions
@@ -192,7 +242,7 @@ export function SlotGridSheet({
               each={portionsEach}
               onChange={(value) => setEach({ planId: grid.id, value })}
             />
-          ) : (
+          ) : cooking !== undefined ? null : (
             <ServingsLine serves={portions.serves} people={grid.people} each={portions.each} />
           )}
         </>
@@ -213,7 +263,7 @@ function Grid({
   grid: PlanGrid;
   boldSlots: readonly string[];
   current?: Cell;
-  selected: Cell | null;
+  selected: Cell[];
   blocked?: (grid: PlanGrid, cell: Cell) => boolean;
   marker?: (grid: PlanGrid, cell: Cell) => string | undefined;
   onSelect: (cell: Cell) => void;
@@ -243,7 +293,9 @@ function Grid({
               </th>
               {SLOTS.map((slot) => {
                 const dots = grid.cells.filter((c) => c.dayIndex === dayIndex && c.slot === slot);
-                const isSelected = selected?.dayIndex === dayIndex && selected.slot === slot;
+                const isSelected = selected.some((c) => c.dayIndex === dayIndex && c.slot === slot);
+                // Of several meals, the first is the cook and the rest its leftovers.
+                const part = !isSelected || selected.length === 1 ? null : mealOrder(selected[0]) === mealOrder({ dayIndex, slot }) ? "cook" : "leftovers";
                 const isCurrent = current?.dayIndex === dayIndex && current.slot === slot;
                 const isBlocked = blocked?.(grid, { dayIndex, slot }) ?? false;
                 const label = marker?.(grid, { dayIndex, slot });
@@ -255,7 +307,7 @@ function Grid({
                       onClick={() => onSelect({ dayIndex, slot })}
                       disabled={isBlocked}
                       aria-pressed={isSelected}
-                      aria-label={`${formatDay(date)}, ${slot}: ${label ? label.toLowerCase() : isCurrent ? "here now" : planned}`}
+                      aria-label={`${formatDay(date)}, ${slot}: ${label ? label.toLowerCase() : part ? part : isCurrent ? "here now" : planned}`}
                       className={cx(
                         "w-full h-10 rounded-lg grid place-items-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary",
                         label
@@ -272,6 +324,10 @@ function Grid({
                     >
                       {label ? (
                         label
+                      ) : part === "cook" ? (
+                        <span className="text-xs font-semibold">Cook</span>
+                      ) : part === "leftovers" ? (
+                        <Icon name="leftovers" className="size-5" />
                       ) : isSelected ? (
                         <Icon name="check" className="size-5" strokeWidth={2.5} />
                       ) : (
@@ -290,6 +346,78 @@ function Grid({
         })}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * Above the Add button when several meals can be picked (cook once design A to
+ * D): what they need, "2 people × 2 meals = 4 servings", which is the cook,
+ * and how old the leftovers get. With too few servings it offers to cook enough.
+ */
+function CookingSum({
+  grid,
+  serves,
+  cells,
+  servingsToCook,
+  onCook,
+}: {
+  grid: PlanGrid;
+  serves: number;
+  cells: Cell[];
+  servingsToCook: number;
+  onCook: (servings: number) => void;
+}) {
+  if (cells.length === 0) {
+    return <p className="mb-3 text-sm text-ink-muted">Pick every meal it&apos;s for. It&apos;s cooked once, for the first.</p>;
+  }
+  const [cook, ...rest] = cells;
+  const needed = servingsPlanned(grid.people, cells.length);
+  const left = servingsToCook - needed;
+  // What to offer when it's short, or null when no amount allowed is enough.
+  const enough = needed <= MAX_SERVINGS ? needed : needed <= serves ? serves : null;
+  const people = grid.people === 1 ? "1 person" : `${grid.people} people`;
+  const sum = `${people} × ${meals(cells.length)} = ${servings(needed)}`;
+  const name = (cell: Cell) => mealName(grid, cell.dayIndex, cell.slot);
+  const last = cells[cells.length - 1];
+  const old = daysOld(planDay(grid, cook.dayIndex), planDay(grid, last.dayIndex));
+  return (
+    <div role="status" className="mb-3 text-sm tabular-nums">
+      {left < 0 ? (
+        <div className="rounded-control bg-warning-soft px-3 py-2 flex items-center justify-between gap-3">
+          <p>
+            <span className="block font-semibold text-warning">Not enough for {rest.length > 0 ? meals(cells.length) : people}</span>
+            <span className="block text-ink">{enough === null ? `${sum}. Pick fewer meals.` : sum}</span>
+          </p>
+          {enough !== null && (
+            <button type="button" onClick={() => onCook(enough)} className={buttonClasses("secondary", "shrink-0 bg-surface")}>
+              Cook {enough}
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <p>
+            {sum}
+            {" · "}
+            {left > 0 ? (
+              <span className="text-warning font-semibold">{leftOver(left)}</span>
+            ) : (
+              <span className="text-ink-muted">nothing left over</span>
+            )}
+          </p>
+          {rest.length > 0 && (
+            <p className="text-ink-muted">
+              Cooked for {name(cook)}, leftovers for {andList(rest.map(name))}
+            </p>
+          )}
+        </>
+      )}
+      {old !== null && (
+        <p className="mt-1 text-warning">
+          Leftovers will be {old} days old by {name(last)}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import {
   addEntry,
   addLeftovers,
+  addMeals,
   addWeeklyItems,
   copyPlan,
   createPlan,
@@ -15,6 +16,7 @@ import {
   removeEntry,
   removeWeeklyItem,
   requireHousehold,
+  setCookServings,
   restoreWeeklyItem,
   setEntryPortions,
   setShoppingTick,
@@ -114,7 +116,7 @@ function changed() {
 /** Adds a recipe to a day and meal (design E and G), 1 portion each unless given; Undo gives a cook its frozen leftovers back. The new entry's id, or null. */
 export async function addEntryAction(
   planId: string,
-  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; frozenItemId?: string },
+  entry: { dayIndex: number; slot: Slot; recipeId: string; portionsPerPerson?: number; servings?: number; frozenItemId?: string },
 ): Promise<string | null> {
   const { ctx } = await requireHousehold();
   const id = await addEntry(ctx, planId, entry);
@@ -135,6 +137,25 @@ export async function addLeftoversAction(
   const id = await addLeftovers(ctx, planId, entry);
   if (id) changed();
   return id;
+}
+
+/** One cook for several meals, the rest being its leftovers (cook once design B). The cook's id, or null when it isn't allowed. */
+export async function addMealsAction(
+  planId: string,
+  entry: { recipeId: string; servings: number; meals: { dayIndex: number; slot: Slot }[] },
+): Promise<string | null> {
+  const { ctx } = await requireHousehold();
+  const id = await addMeals(ctx, planId, entry);
+  if (id) changed();
+  return id;
+}
+
+/** The servings a cook makes, saved as they're tapped (cook once design E). */
+export async function setCookServingsAction(entryId: string, servings: number): Promise<boolean> {
+  const { ctx } = await requireHousehold();
+  const done = await setCookServings(ctx, entryId, servings);
+  if (done) changed();
+  return done;
 }
 
 /** Portions each, saved as they're tapped (design F). */

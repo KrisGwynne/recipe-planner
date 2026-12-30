@@ -5,6 +5,7 @@ import { Icon } from "@/components/icon";
 import { Badge, CategoryBadge, DietaryBadge, NutritionBadge, dietaryLabels } from "@/components/ui/badge";
 import { cx } from "@/lib/cx";
 import { approx, formatMinutes } from "@/lib/format";
+import { MAX_SERVINGS } from "@/plans/plan";
 import { deriveColumns, totalMins } from "@/recipes/derive";
 import { EnergySplit } from "./energy-split";
 import { KeepScreenOn, StepTimerControl, TimerPills, useStepTimers, useWakeLock } from "./step-timers";
@@ -24,13 +25,13 @@ const SECTIONS = [
  * file alone, so import can preview a file before it's saved; the household's
  * parts (PP-169) come in through `household` and `notes`, which the preview
  * leaves out. Servings and ticks last for the visit only; a planned meal
- * opens it at the servings planned.
+ * opens it at the servings being cooked, or eaten if it's leftovers.
  */
 export function RecipeView({
   recipe,
   header,
   banner,
-  initialServings,
+  scaledTo,
   household,
   notes,
   photo,
@@ -41,8 +42,8 @@ export function RecipeView({
   header: ReactNode;
   /** Shown above the title, e.g. import's "not saved yet". */
   banner?: ReactNode;
-  /** From a meal plan (design F's Recipe button); otherwise the recipe's own. */
-  initialServings?: number;
+  /** The servings it's set to, when something else on the page needs them too (cook once design A); otherwise it keeps its own. */
+  scaledTo?: { servings: number; setServings: (servings: number) => void };
   /** The household's rating and cooking history, under the nutrition summary (design A). */
   household?: ReactNode;
   /** "Our notes", at the top of the Notes section (design F). */
@@ -53,7 +54,8 @@ export function RecipeView({
   addPhoto?: ReactNode;
 }) {
   const summary = toRecipeSummary(deriveColumns(recipe));
-  const [servings, setServings] = useState(initialServings ?? recipe.serves);
+  const [ownServings, setOwnServings] = useState(recipe.serves);
+  const { servings, setServings } = scaledTo ?? { servings: ownServings, setServings: setOwnServings };
   const [gathered, setGathered] = useState<Set<number>>(new Set());
   const [done, setDone] = useState<Set<number>>(new Set());
   const [current, setCurrent] = useState<string>("ingredients");
@@ -245,7 +247,7 @@ export function RecipeView({
                 type="button"
                 aria-label="Fewer servings"
                 disabled={servings <= 1}
-                onClick={() => setServings((s) => s - 1)}
+                onClick={() => setServings(servings - 1)}
                 className="size-11 grid place-items-center rounded-full disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Icon name="minus" className="size-5" />
@@ -256,8 +258,8 @@ export function RecipeView({
               <button
                 type="button"
                 aria-label="More servings"
-                disabled={servings >= 50}
-                onClick={() => setServings((s) => s + 1)}
+                disabled={servings >= MAX_SERVINGS}
+                onClick={() => setServings(servings + 1)}
                 className="size-11 grid place-items-center rounded-full disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Icon name="plus" className="size-5" />
