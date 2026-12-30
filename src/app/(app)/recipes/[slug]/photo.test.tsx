@@ -24,6 +24,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn(), push: vi.
 const { RecipePhoto, RecipeWithPhoto } = await import("./photo");
 const { RecipeHeader } = await import("./recipe-header");
 const { RecipeHousehold } = await import("./household");
+const { RecipeServings } = await import("./servings");
 
 const recipe: Recipe = JSON.parse(readFileSync("examples/lemony-tuna-tomato-caper-pasta.json", "utf8"));
 const jpeg = new File(["x"], "dish.jpg", { type: "image/jpeg" });
@@ -33,20 +34,22 @@ function Page({ version = null, highlightAdd = false }: { version?: string | nul
     <ToastProvider>
       <RecipeHousehold recipeId="r1" initial={{ favourite: false, rating: null, notes: null, cooked: [] }} today="2026-12-28" me="Kris">
         <RecipePhoto recipeId="r1" name={recipe.name} version={version}>
-          <RecipeWithPhoto
-            recipe={recipe}
-            highlightAdd={highlightAdd}
-            header={
-              <RecipeHeader
-                recipe={recipe}
-                recipeId="r1"
-                plans={[]}
-                frozen={0}
-                freezer={{ id: "r1", name: recipe.name, serves: 4, category: "fish" }}
-                today="2026-12-28"
-              />
-            }
-          />
+          <RecipeServings initial={recipe.serves}>
+            <RecipeWithPhoto
+              recipe={recipe}
+              highlightAdd={highlightAdd}
+              header={
+                <RecipeHeader
+                  recipe={recipe}
+                  recipeId="r1"
+                  plans={[]}
+                  frozen={0}
+                  freezer={{ id: "r1", name: recipe.name, serves: 4, category: "fish" }}
+                  today="2026-12-28"
+                />
+              }
+            />
+          </RecipeServings>
         </RecipePhoto>
       </RecipeHousehold>
     </ToastProvider>

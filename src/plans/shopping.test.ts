@@ -7,12 +7,13 @@ const tunaPasta: Recipe = JSON.parse(readFileSync("examples/lemony-tuna-tomato-c
 const tofoo: Recipe = JSON.parse(readFileSync("examples/char-siu-tofoo-noodles.json", "utf8"));
 
 let nextId = 0;
-function cook(ingredients: Ingredient[], { planned = 2, serves = 2, name = "A recipe" } = {}): Cook {
+function cook(ingredients: Ingredient[], { planned = 2, serves = 2, makes, name = "A recipe" }: { planned?: number; serves?: number; makes?: number; name?: string } = {}): Cook {
   nextId++;
   return {
     entryId: `entry-${nextId}`,
     date: "2026-10-12",
     slot: "dinner",
+    makes: makes ?? serves,
     planned,
     recipe: { slug: "a-recipe", name, serves, ingredients },
   };
@@ -86,12 +87,13 @@ describe("adding up", () => {
 
 describe("how much to buy", () => {
   it("buys the whole recipe, or more when more is planned from it", () => {
-    const recipe = { serves: 4 } as Cook["recipe"];
-    expect(servingsToBuy({ planned: 2, recipe })).toBe(4);
-    expect(servingsToBuy({ planned: 4, recipe })).toBe(4);
+    expect(servingsToBuy({ planned: 2, makes: 4 })).toBe(4);
+    expect(servingsToBuy({ planned: 4, makes: 4 })).toBe(4);
     // Whole servings, as the recipe page opens at.
-    expect(servingsToBuy({ planned: 4.5, recipe })).toBe(5);
+    expect(servingsToBuy({ planned: 4.5, makes: 4 })).toBe(5);
     expect(amounts([cook([ing("potato", 400, "g")], { planned: 6, serves: 4 })])).toEqual(["Potato: 600 g"]);
+    // The servings chosen for the cook, not the recipe's own (PP-379).
+    expect(amounts([cook([ing("potato", 400, "g")], { serves: 2, makes: 4 })])).toEqual(["Potato: 800 g"]);
   });
 
   it("says which servings a note with amounts is for once scaled", () => {

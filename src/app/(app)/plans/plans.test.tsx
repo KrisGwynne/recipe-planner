@@ -65,12 +65,14 @@ const { default: FreezerPage } = await import("./freezer/page");
 const { default: RecipePage } = await import("../recipes/[slug]/page");
 const {
   addEntryAction,
+  addMealsAction,
   createPlanAction,
   copyPlanAction,
   deletePlanAction,
   moveEntryAction,
   planGridAction,
   removeEntryAction,
+  setCookServingsAction,
   setPortionsAction,
   setShoppingTickAction,
   updatePlanAction,
@@ -340,7 +342,8 @@ describe("filling a plan (PP-171)", () => {
     await waitFor(async () => expect((await getPlan(h.a, id))!.entries[0].portionsPerPerson).toBe(1.5));
     expect(within(sheet).getByRole("link", { name: "Recipe" })).toHaveAttribute(
       "href",
-      "/recipes/lemony-tuna-tomato-caper-pasta?servings=3",
+      // All that's cooked, not just the 3 eaten at this meal (2026-12-30).
+      "/recipes/lemony-tuna-tomato-caper-pasta?servings=4",
     );
   });
 
@@ -436,11 +439,11 @@ describe("totals and leftovers (PP-172)", () => {
     await openPlan(id);
     fireEvent.click(within(dayCard(0)).getByRole("button", { name: /Lemony tuna/ }));
     const sheet = screen.getByRole("dialog", { name: tunaPasta.name });
-    expect(sheet).toHaveTextContent("2 servings left overThe recipe makes 4; 2 are eaten at this meal.2 not planned yet");
+    expect(sheet).toHaveTextContent("2 servings left overCooking 4; 2 are eaten at this meal.2 not planned yet");
     expect(sheet).toHaveTextContent("Each person getsPrinted672 kcalProtein 29g · Carbs 83g · Fat 23g");
 
     await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "More portions each" })));
-    expect(sheet).toHaveTextContent("1 serving left overThe recipe makes 4; 3 are eaten at this meal.1 not planned yet");
+    expect(sheet).toHaveTextContent("1 serving left overCooking 4; 3 are eaten at this meal.1 not planned yet");
     expect(sheet).toHaveTextContent("1,008 kcal");
 
     // 2 people × 2 each eat it all: no leftovers box.
@@ -542,7 +545,7 @@ describe("leftovers (PP-180)", () => {
     await openPlan(id);
     fireEvent.click(within(dayCard(0)).getByRole("button", { name: /Lemony tuna/ }));
     const sheet = screen.getByRole("dialog", { name: tunaPasta.name });
-    expect(sheet).toHaveTextContent("2 servings left overThe recipe makes 4; 2 are eaten at this meal.2 not planned yet");
+    expect(sheet).toHaveTextContent("2 servings left overCooking 4; 2 are eaten at this meal.2 not planned yet");
     fireEvent.click(within(sheet).getByRole("button", { name: "Plan them" }));
 
     const grid = screen.getByRole("dialog", { name: "Plan the leftovers" });
@@ -1062,7 +1065,7 @@ describe("Add to plan from a recipe page (G)", () => {
     // The recipe's meal type is in bold.
     expect(within(sheet).getByRole("columnheader", { name: "Dinner" })).toHaveClass("font-semibold");
     expect(within(sheet).getByRole("button", { name: "Mon 12 Oct, dinner: 1 recipe planned" })).toBeInTheDocument();
-    expect(sheet).toHaveTextContent("Serves 4 · 2 people × 1 each = 2 · 2 left over");
+    expect(sheet).toHaveTextContent("Servings to cookThe recipe serves 4");
 
     fireEvent.click(within(sheet).getByRole("button", { name: /This week/ }));
     const plans = within(sheet).getByRole("list", { name: "Plans" });
@@ -1073,10 +1076,94 @@ describe("Add to plan from a recipe page (G)", () => {
     fireEvent.click(within(plans).getByRole("button", { name: /Half term/ }));
     await waitFor(() => expect(within(sheet).getByRole("button", { name: /Tue 20 Oct, dinner/ })).toBeInTheDocument());
     fireEvent.click(within(sheet).getByRole("button", { name: "Tue 20 Oct, dinner: nothing planned" }));
+    expect(sheet).toHaveTextContent("2 people × 1 meal = 2 servings · 2 left over");
     await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Add to Tue dinner" })));
 
     await waitFor(() => expect(screen.getByText("Added to Tue dinner")).toBeInTheDocument());
     expect((await getPlan(h.a, next))!.entries).toMatchObject([{ dayIndex: 1, slot: "dinner", portionsPerPerson: 1 }]);
+  });
+
+  describe("cooking once for several meals (PP-379)", () => {
+    // Serves 2, in a plan for 2.
+    let plan: string;
+    beforeEach(async () => {
+      plan = await createPlan(h.a, thisWeek);
+      await saveRecipe(h.a, tofoo);
+    });
+
+    const openSheet = async (turnUp = 0) => {
+      render(
+        <ToastProvider>
+          {await RecipePage({ params: Promise.resolve({ slug: tofoo.id }), searchParams: Promise.resolve({}) })}
+        </ToastProvider>,
+      );
+      for (let i = 0; i < turnUp; i++) fireEvent.click(screen.getByRole("button", { name: "More servings" }));
+      fireEvent.click(screen.getByRole("button", { name: "Add to plan" }));
+      const sheet = screen.getByRole("dialog", { name: "Add to plan" });
+      await waitFor(() => expect(within(sheet).getByRole("table")).toBeInTheDocument());
+      return sheet;
+    };
+    const tap = (sheet: HTMLElement, name: RegExp | string) => fireEvent.click(within(sheet).getByRole("button", { name }));
+
+    it("starts at the page's servings, and adds one cook with leftovers on the other day (A, B)", async () => {
+      const sheet = await openSheet(2);
+      expect(within(sheet).getByLabelText("Servings to cook: 4")).toBeInTheDocument();
+      // Tapped later day first: the earlier one is still the cook.
+      tap(sheet, /^Wed 14 Oct, dinner/);
+      tap(sheet, /^Tue 13 Oct, dinner/);
+      expect(within(sheet).getByRole("button", { name: "Tue 13 Oct, dinner: cook" })).toHaveAttribute("aria-pressed", "true");
+      expect(within(sheet).getByRole("button", { name: "Wed 14 Oct, dinner: leftovers" })).toBeInTheDocument();
+      expect(sheet).toHaveTextContent("2 people × 2 meals = 4 servings · nothing left over");
+      expect(sheet).toHaveTextContent("Cooked for Tue dinner, leftovers for Wed dinner");
+      await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Add to 2 meals" })));
+
+      await waitFor(() => expect(screen.getByText("Added to 2 meals")).toBeInTheDocument());
+      const [cook, leftovers] = (await getPlan(h.a, plan))!.entries;
+      expect(cook).toMatchObject({ dayIndex: 1, slot: "dinner", makes: 4, leftoversOf: null, leftoversTo: [{ servings: 2 }] });
+      expect(leftovers).toMatchObject({ dayIndex: 2, slot: "dinner", leftoversOf: { entryId: cook.id, left: 0 } });
+
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+      await waitFor(async () => expect((await getPlan(h.a, plan))!.entries).toEqual([]));
+    });
+
+    it("offers to cook enough when there are more meals than servings (C)", async () => {
+      const sheet = await openSheet();
+      tap(sheet, /^Tue 13 Oct, dinner/);
+      tap(sheet, /^Wed 14 Oct, dinner/);
+      tap(sheet, /^Fri 16 Oct, lunch/);
+      expect(sheet).toHaveTextContent("Not enough for 3 meals2 people × 3 meals = 6 servings");
+      expect(sheet).toHaveTextContent("Leftovers will be 3 days old by Fri lunch");
+      expect(within(sheet).getByRole("button", { name: "Add to 3 meals" })).toBeDisabled();
+      tap(sheet, "Cook 6");
+      expect(within(sheet).getByLabelText("Servings to cook: 6")).toBeInTheDocument();
+      expect(within(sheet).getByRole("button", { name: "Add to 3 meals" })).toBeEnabled();
+      // Tapping a picked meal lets it go.
+      tap(sheet, "Fri 16 Oct, lunch: leftovers");
+      expect(sheet).toHaveTextContent("2 people × 2 meals = 4 servings · 2 left over");
+    });
+
+    it("never stops one meal, even when it needs more than is cooked (D)", async () => {
+      const sheet = await openSheet();
+      tap(sheet, "Fewer servings to cook");
+      tap(sheet, /^Tue 13 Oct, dinner/);
+      expect(sheet).toHaveTextContent("Not enough for 2 people2 people × 1 meal = 2 servings");
+      expect(within(sheet).getByRole("button", { name: "Add to Tue dinner" })).toBeEnabled();
+    });
+
+    it("changes the servings from the plan, down to what's needed (E)", async () => {
+      const recipeId = (await saveRecipe(h.a, tofoo)).id;
+      const cook = (await addMealsAction(plan, { recipeId, servings: 6, meals: [{ dayIndex: 1, slot: "dinner" }, { dayIndex: 2, slot: "dinner" }] }))!;
+      await openPlan(plan);
+      const card = document.getElementById("day-1")!;
+      fireEvent.click(within(card).getByRole("button", { name: new RegExp(tofoo.name) }));
+      const sheet = screen.getByRole("dialog", { name: tofoo.name });
+      expect(sheet).toHaveTextContent("4 servings left overCooking 6; 2 are eaten at this meal.2 for Wed 14 dinner2 not planned yet");
+      expect(within(sheet).getByRole("link", { name: "Recipe" })).toHaveAttribute("href", `/recipes/${tofoo.id}?servings=6`);
+      await act(async () => tap(sheet, "Fewer servings to cook"));
+      await act(async () => tap(sheet, "Fewer servings to cook"));
+      expect(within(sheet).getByRole("button", { name: "Fewer servings to cook" })).toBeDisabled();
+      await waitFor(async () => expect((await getPlan(h.a, plan))!.entries.find((e) => e.id === cook)).toMatchObject({ makes: 4 }));
+    });
   });
 });
 
@@ -1090,6 +1177,9 @@ describe("entry actions", () => {
     expect(await addEntryAction(theirs, { dayIndex: 0, slot: "lunch", recipeId: tuna })).toBeNull();
     // Nor put their recipe in my plan.
     expect(await addEntryAction(mine, { dayIndex: 0, slot: "lunch", recipeId: theirRecipe })).toBeNull();
+    expect(await addMealsAction(theirs, { recipeId: tuna, servings: 4, meals: [{ dayIndex: 0, slot: "lunch" }] })).toBeNull();
+    expect(await addMealsAction(mine, { recipeId: theirRecipe, servings: 4, meals: [{ dayIndex: 0, slot: "lunch" }] })).toBeNull();
+    expect(await setCookServingsAction(theirEntry, 8)).toBe(false);
     expect(await setPortionsAction(theirs, theirEntry, 2)).toBe(false);
     expect(await moveEntryAction(theirs, theirEntry, { dayIndex: 3, slot: "lunch" })).toBe(false);
     expect(await removeEntryAction(theirs, theirEntry)).toBe(false);

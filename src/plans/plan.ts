@@ -38,6 +38,17 @@ export const portions = z
   .max(MAX_PORTIONS)
   .refine((n) => Number.isInteger(n * 2), "Portions go in halves");
 
+/** The most servings a recipe can be scaled to, on its page and in a plan. */
+export const MAX_SERVINGS = 50;
+
+/** The servings a cook makes (PP-379): whole ones, as on the recipe page. */
+export const cookServings = z.number().int().min(1).max(MAX_SERVINGS);
+
+/** A meal's place in its plan, for putting meals in order: by day, then breakfast to snack. */
+export function mealOrder(meal: { dayIndex: number; slot: Slot }): number {
+  return meal.dayIndex * SLOTS.length + SLOTS.indexOf(meal.slot);
+}
+
 /** Today's date in the UK (PP-181: UK time everywhere for now). */
 export function today(now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.

@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/toast";
 import { cx } from "@/lib/cx";
 import { photoSrc } from "@/photos/photo";
 import { removePhotoAction } from "../photo-actions";
+import { useRecipeServings } from "./servings";
 
 // The recipe page's photo (photos design C to H, P to R): the photo across the top,
 // or "Add a photo" under the source, with change and remove in the ⋯ menu.
@@ -73,11 +74,13 @@ export function RecipePhoto({
  */
 export function RecipeWithPhoto({ highlightAdd, ...view }: ComponentProps<typeof RecipeView> & { highlightAdd: boolean }) {
   const photo = useRecipePhoto();
+  const scaledTo = useRecipeServings();
   const [failed, setFailed] = useState<string | null>(null);
   const version = photo?.version ?? null;
   return (
     <RecipeView
       {...view}
+      scaledTo={scaledTo}
       photo={
         photo && version && version !== failed ? (
           <Hero src={photoSrc(photo.recipeId, version, "full")} name={photo.name} onError={() => setFailed(version)} />

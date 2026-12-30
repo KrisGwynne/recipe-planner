@@ -8,7 +8,7 @@ import type { PlanInput } from "@/plans/plan";
 import type { Recipe } from "@/types/recipe";
 import { addFromFreezer, addToFreezer, freezeLeftovers } from "./freezer";
 import { deleteHousehold } from "./households";
-import { addEntry, addLeftovers, copyPlan, createPlan, deletePlan, removeEntry, updatePlan } from "./plans";
+import { addEntry, addLeftovers, addMeals, copyPlan, createPlan, deletePlan, removeEntry, updatePlan } from "./plans";
 import { saveRecipe } from "./recipes";
 import { getShoppingList, setShoppingTick } from "./shopping";
 import { twoHouseholds, type TwoHouseholds } from "./test-fixtures";
@@ -51,6 +51,12 @@ describe("the list", () => {
     ]);
     await addEntry(h.a, plan, { dayIndex: 3, slot: "lunch", recipeId: recipe });
     expect((await pasta())!.amounts).toEqual({ g: 800 });
+  });
+
+  it("buys for the servings chosen for a cook, once for all its meals (PP-379)", async () => {
+    await removeEntry(h.a, cook);
+    await addMeals(h.a, plan, { recipeId: recipe, servings: 6, meals: [{ dayIndex: 1, slot: "dinner" }, { dayIndex: 2, slot: "dinner" }] });
+    expect((await pasta())!).toMatchObject({ amounts: { g: 600 }, uses: [{ servings: 6 }] });
   });
 
   it("buys nothing for leftovers or meals from the freezer", async () => {

@@ -1,8 +1,8 @@
-import { MAX_PORTIONS, MIN_PORTIONS, daysBetween, formatDay, formatPortions, servingsPlanned, type Slot } from "./plan";
+import { MAX_PORTIONS, MAX_SERVINGS, MIN_PORTIONS, daysBetween, formatDay, formatPortions, servingsPlanned, type Slot } from "./plan";
 
 // Leftovers in a plan (PP-180, designs/leftovers.html). A planned recipe is a
 // cook or a leftovers meal eating from an earlier cook, in this plan or the
-// plan just before. What a cook has left is the recipe's servings less its
+// plan just before. What a cook has left is the servings it makes less its
 // own and its leftovers meals' (each counted with its own plan's people).
 
 /**
@@ -26,7 +26,8 @@ export type Frozen = { itemId: string; frozenOn: string; servings: number; meals
 
 type Cook = {
   portionsPerPerson: number;
-  recipe: { serves: number };
+  /** The servings it makes: the recipe's own, or what was chosen for it (PP-379). */
+  makes: number;
   leftoversOf: LeftoversSource | null;
   leftoversTo: LeftoversMeal[];
   fromFreezer?: FreezerSource | null;
@@ -55,7 +56,7 @@ export function plannedLeftovers(entry: Pick<Cook, "leftoversTo">): number {
  */
 export function unplanned(entry: Cook, people: number): number {
   if (eatenFrom(entry)) return 0;
-  const left = entry.recipe.serves - servingsPlanned(people, entry.portionsPerPerson);
+  const left = entry.makes - servingsPlanned(people, entry.portionsPerPerson);
   // A cook planned past what it makes, with nothing planned from it, isn't flagged (2026-10-14).
   if (spokenFor(entry) === 0) return Math.max(0, left);
   return left - spokenFor(entry);
@@ -73,8 +74,23 @@ function halvesFor(servings: number, people: number): number {
  */
 export function maxCookPortions(entry: Cook, people: number): number {
   if (spokenFor(entry) === 0) return MAX_PORTIONS;
-  const room = halvesFor(entry.recipe.serves - spokenFor(entry), people);
+  const room = halvesFor(entry.makes - spokenFor(entry), people);
   return Math.min(MAX_PORTIONS, Math.max(entry.portionsPerPerson, room, MIN_PORTIONS));
+}
+
+/** Servings that will be eaten or frozen from a cook, in whole servings: its own meal's, its leftovers meals' and the freezer's. */
+function servingsNeeded(entry: Cook, people: number): number {
+  return Math.ceil(servingsPlanned(people, entry.portionsPerPerson) + spokenFor(entry));
+}
+
+/** The fewest servings a cook can go down to: what's needed from it, or where it is now if that's less already (cook once design E). */
+export function minCookServings(entry: Cook, people: number): number {
+  return Math.min(entry.makes, servingsNeeded(entry, people));
+}
+
+/** The servings a cook's recipe page opens at: all it makes, or more when more is needed (2026-12-30). */
+export function servingsCooked(entry: Cook, people: number): number {
+  return Math.min(MAX_SERVINGS, Math.max(entry.makes, servingsNeeded(entry, people)));
 }
 
 /**

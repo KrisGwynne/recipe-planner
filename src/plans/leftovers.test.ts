@@ -5,9 +5,11 @@ import {
   maxCookPortions,
   maxLeftoverPortions,
   mealLabel,
+  minCookServings,
   mostPortions,
   overPlanned,
   plannedLeftovers,
+  servingsCooked,
   startingPortions,
   unplanned,
 } from "./leftovers";
@@ -23,14 +25,14 @@ const meal = (servings: number, planId = "this", date = "2026-10-14") => ({
 
 const cook = (serves: number, portionsPerPerson: number, to: ReturnType<typeof meal>[] = []) => ({
   portionsPerPerson,
-  recipe: { serves },
+  makes: serves,
   leftoversOf: null,
   leftoversTo: to,
 });
 
 const eating = (portionsPerPerson: number, left: number) => ({
   portionsPerPerson,
-  recipe: { serves: 4 },
+  makes: 4,
   leftoversOf: { entryId: "c", planId: "this", date: "2026-10-12", slot: "dinner" as const, left },
   leftoversTo: [],
 });
@@ -75,6 +77,24 @@ describe("portion limits", () => {
     expect(startingPortions(0.5, 2)).toBeNull();
     expect(mostPortions(4, 2)).toBe(2);
     expect(mostPortions(20, 2)).toBe(4);
+  });
+});
+
+describe("servings to cook (PP-379)", () => {
+  it("goes down to what the meal, its leftovers and the freezer need, in whole servings", () => {
+    expect(minCookServings(cook(4, 1), 2)).toBe(2);
+    expect(minCookServings(cook(6, 1, [meal(2)]), 2)).toBe(4);
+    expect(minCookServings(cook(8, 1.5, [meal(1.5)]), 2)).toBe(5);
+    const frozen = { itemId: "f", frozenOn: "2026-10-12", servings: 2, meals: [] };
+    expect(minCookServings({ ...cook(8, 1, [meal(2)]), frozen }, 2)).toBe(6);
+    // Already making less than it needs: it can only go up.
+    expect(minCookServings(cook(2, 1), 4)).toBe(2);
+  });
+
+  it("opens the recipe at all that's cooked, or more when more is needed", () => {
+    expect(servingsCooked(cook(4, 1), 2)).toBe(4);
+    expect(servingsCooked(cook(2, 1.5), 3)).toBe(5);
+    expect(servingsCooked(cook(2, 4), 12)).toBe(48);
   });
 });
 

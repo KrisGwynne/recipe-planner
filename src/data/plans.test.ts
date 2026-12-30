@@ -8,6 +8,7 @@ import type { Recipe } from "@/types/recipe";
 import {
   addEntry,
   addLeftovers,
+  addMeals,
   availableLeftovers,
   copyPlan,
   createPlan,
@@ -18,6 +19,7 @@ import {
   nextPlan,
   recipePlanUses,
   removeEntry,
+  setCookServings,
   setEntryPortions,
   updatePlan,
 } from "./plans";
@@ -229,6 +231,82 @@ describe("entries", () => {
     expect(await removeEntry(h.a, id)).toBe(true);
     expect(await removeEntry(h.a, id)).toBe(false);
     expect((await getPlan(h.a, plan))?.entries).toEqual([]);
+  });
+});
+
+describe("cooking once for several meals (PP-379)", () => {
+  // Tofoo noodles serve 2, in a plan for 2.
+  let plan: string;
+  beforeEach(async () => {
+    plan = await createPlan(h.a, thisWeek);
+  });
+  const tue = { dayIndex: 1, slot: "dinner" as const };
+  const wed = { dayIndex: 2, slot: "dinner" as const };
+  const thu = { dayIndex: 3, slot: "lunch" as const };
+  const entries = async (id = plan) => (await getPlan(h.a, id))!.entries;
+
+  it("cooks for the earliest meal and plans its leftovers for the rest", async () => {
+    const cook = await addMeals(h.a, plan, { recipeId: tofoo, servings: 6, meals: [thu, tue, wed, tue] });
+    expect(await entries()).toMatchObject([
+      { id: cook, ...tue, makes: 6, portionsPerPerson: 1, leftoversOf: null, leftoversTo: [{ ...wed, servings: 2 }, { ...thu, servings: 2 }] },
+      { ...wed, leftoversOf: { entryId: cook, left: 0 } },
+      { ...thu, leftoversOf: { entryId: cook, left: 0 } },
+    ]);
+  });
+
+  it("adds nothing when several meals need more than is cooked, or one is outside the plan", async () => {
+    expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 3, meals: [tue, wed] })).toBeNull();
+    expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [tue, { dayIndex: 7, slot: "lunch" }] })).toBeNull();
+    expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [] })).toBeNull();
+    await expect(addMeals(h.a, plan, { recipeId: tofoo, servings: 51, meals: [tue] })).rejects.toThrow();
+    expect(await entries()).toEqual([]);
+    // One meal alone isn't stopped.
+    expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 1, meals: [tue] })).not.toBeNull();
+  });
+
+  it("follows the recipe unless other servings were chosen", async () => {
+    await addMeals(h.a, plan, { recipeId: tofoo, servings: 2, meals: [tue] });
+    await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [wed] });
+    await saveRecipe(h.a, { ...tofooNoodles, serves: 3 });
+    expect((await entries()).map((e) => e.makes)).toEqual([3, 4]);
+  });
+
+  it("changes a cook's servings, but not below what's needed from it", async () => {
+    const cook = (await addMeals(h.a, plan, { recipeId: tofoo, servings: 6, meals: [tue, wed] }))!;
+    expect(await setCookServings(h.a, cook, 3)).toBe(false);
+    expect(await setCookServings(h.a, cook, 4)).toBe(true);
+    // With 4 cooked and all planned, portions can't go up; with 6 they can.
+    expect(await setEntryPortions(h.a, cook, 2)).toBe(false);
+    expect(await setCookServings(h.a, cook, 6)).toBe(true);
+    expect(await setEntryPortions(h.a, cook, 2)).toBe(true);
+    // A leftovers meal isn't cooked.
+    expect(await setCookServings(h.a, (await entries())[1].id, 8)).toBe(false);
+  });
+
+  it("can go up part of the way when people already need more than it makes", async () => {
+    const cook = (await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [tue, wed] }))!;
+    await updatePlan(h.a, plan, { ...thisWeek, people: 4 });
+    expect(await setCookServings(h.a, cook, 5)).toBe(true);
+    expect(await setCookServings(h.a, cook, 4)).toBe(false);
+  });
+
+  it("keeps the servings when the plan is copied, and when a cook is put back", async () => {
+    await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [tue, wed] });
+    const copy = (await copyPlan(h.a, plan, { ...thisWeek, startDate: "2026-10-19" }))!;
+    expect((await entries(copy))[0]).toMatchObject({ makes: 4, leftoversTo: [{ servings: 2 }] });
+    const again = await addEntry(h.a, plan, { ...thu, recipeId: tofoo, servings: 5 });
+    expect((await entries()).find((e) => e.id === again)).toMatchObject({ makes: 5 });
+  });
+
+  it("can't reach another household's plan, recipe or cook", async () => {
+    const theirs = await createPlan(h.b, thisWeek);
+    const theirRecipe = (await saveRecipe(h.b, tofooNoodles)).id;
+    const theirCook = (await addEntry(h.b, theirs, { ...tue, recipeId: theirRecipe }))!;
+    expect(await addMeals(h.a, theirs, { recipeId: tofoo, servings: 4, meals: [tue, wed] })).toBeNull();
+    expect(await addMeals(h.a, plan, { recipeId: theirRecipe, servings: 4, meals: [tue, wed] })).toBeNull();
+    expect(await setCookServings(h.a, theirCook, 8)).toBe(false);
+    expect((await getPlan(h.b, theirs))!.entries).toMatchObject([{ id: theirCook, makes: 2 }]);
+    expect(await entries()).toEqual([]);
   });
 });
 

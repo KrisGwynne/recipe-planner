@@ -1,0 +1,2 @@
+ALTER TABLE "meal_plan_entries" ADD COLUMN "cook_servings" integer;--> statement-breakpoint
+ALTER TABLE "meal_plan_entries" ADD CONSTRAINT "meal_plan_entries_cook_servings" CHECK ("meal_plan_entries"."cook_servings" is null or ("meal_plan_entries"."cook_servings" between 1 and 50 and "meal_plan_entries"."leftovers_of" is null and "meal_plan_entries"."from_freezer" is null));
