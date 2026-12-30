@@ -642,3 +642,13 @@ Claude's own way of passing files to connectors only works for ones in its direc
 
 - **Zooming is the phone's own pinch**, nothing hints that the photo opens, and Change and Remove stay in the ⋯ menu.
 - **Back closes it**, since that's what people press on a phone. Opening it adds a step to the browser's history, and every way of closing it takes that step away again.
+
+## 2026-12-30: wider meal plan grid revised (PP-380)
+
+Replaces the wide grid of 2026-10-13 (PP-150, PP-171). Design: screens M to P in `designs/src/meal-plans.html`. Kris agreed to every recommendation, and asked for the same height across a row. The phone layout doesn't change.
+
+- **A meal with nothing planned has no row**, week by week. "Add a row" buttons above the days bring the others in, empty; a row nothing is added to is gone next time the plan opens. A new plan starts with only Dinner. A week with nothing planned shows the meals the rest of the plan uses.
+- **Weeks stack; nothing scrolls sideways.** Seven days to a block from `lg`, four from `md` (an upright tablet), counted from the plan's first day.
+- **Everything in a row is the same height**, so the "+" buttons line up.
+- **Tags grow with their text**, and in the grid only name the meal when it isn't the one they're on: "2 for Wed" from dinner to dinner, "2 for Wed lunch" otherwise. Phones always name it.
+- **Recipe names are never cut off**, and the "+" in an empty box always shows, since a tablet has no hover.

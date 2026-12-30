@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db";
 import { createTestDb } from "@/db/test-db";
@@ -296,6 +296,72 @@ describe("plan page", () => {
   });
 });
 
+/** A block of the wide grid, by its first and last day. */
+const week = (name: string) => screen.getByRole("table", { name });
+const mealRows = (table: HTMLElement) => within(table).getAllByRole("rowheader").map((th) => th.textContent);
+
+describe("the wide grid (PP-380)", () => {
+  it("only has rows for the meals planned each week, and stacks the weeks (M)", async () => {
+    const id = await createPlan(h.a, { ...thisWeek, days: 10 });
+    await addEntry(h.a, id, { dayIndex: 0, slot: "dinner", recipeId: tuna });
+    await addEntry(h.a, id, { dayIndex: 2, slot: "lunch", recipeId: tuna });
+    await openPlan(id);
+
+    expect(mealRows(week("Mon 12 Oct to Sun 18 Oct"))).toEqual(["Lunch", "Dinner", "Each person"]);
+    // Nothing planned: the meals the rest of the plan uses.
+    expect(mealRows(week("Mon 19 Oct to Wed 21 Oct"))).toEqual(["Lunch", "Dinner", "Each person"]);
+    // An upright tablet has four days to a block (O).
+    expect(mealRows(week("Mon 12 Oct to Thu 15 Oct"))).toEqual(["Lunch", "Dinner", "Each person"]);
+    expect(week("Tue 20 Oct to Wed 21 Oct")).toBeInTheDocument();
+
+    await addEntry(h.a, id, { dayIndex: 8, slot: "dinner", recipeId: tuna });
+    cleanup();
+    await openPlan(id);
+    expect(mealRows(week("Mon 19 Oct to Wed 21 Oct"))).toEqual(["Dinner", "Each person"]);
+  });
+
+  it("starts a new plan with dinner, and adds a row for another meal (P)", async () => {
+    const id = await createPlan(h.a, thisWeek);
+    await openPlan(id);
+    const table = week("Mon 12 Oct to Sun 18 Oct");
+    expect(mealRows(table)).toEqual(["Dinner"]);
+
+    // The last group is the one for seven days across.
+    const group = screen.getAllByRole("group", { name: "Add a row" }).at(-1)!;
+    expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["Breakfast", "Lunch", "Snack"]);
+    fireEvent.click(within(group).getByRole("button", { name: "Lunch" }));
+    expect(mealRows(table)).toEqual(["Lunch", "Dinner"]);
+    expect(within(group).queryByRole("button", { name: "Lunch" })).not.toBeInTheDocument();
+    const add = within(table).getByRole("link", { name: "Add lunch, Mon 12 Oct" });
+    expect(add).toHaveFocus();
+    expect(add).toHaveAttribute("href", `/plans/${id}/add?day=0&slot=lunch&meal=lunch`);
+  });
+
+  it("moves focus to the first week that gets the row, not one that already had it", async () => {
+    const id = await createPlan(h.a, { ...thisWeek, days: 14 });
+    await addEntry(h.a, id, { dayIndex: 0, slot: "lunch", recipeId: tuna });
+    await addEntry(h.a, id, { dayIndex: 8, slot: "dinner", recipeId: tuna });
+    await openPlan(id);
+    const group = screen.getAllByRole("group", { name: "Add a row" }).at(-1)!;
+    fireEvent.click(within(group).getByRole("button", { name: "Lunch" }));
+    const second = week("Mon 19 Oct to Sun 25 Oct");
+    expect(mealRows(second)).toEqual(["Lunch", "Dinner", "Each person"]);
+    expect(within(second).getByRole("link", { name: "Add lunch, Mon 19 Oct" })).toHaveFocus();
+  });
+
+  it("only names the meal in a leftovers tag when it's a different one (M, N)", async () => {
+    const id = await createPlan(h.a, thisWeek);
+    const cook = (await addEntry(h.a, id, { dayIndex: 0, slot: "dinner", recipeId: tuna }))!;
+    await addLeftovers(h.a, id, { dayIndex: 1, slot: "dinner", cookId: cook, portionsPerPerson: 0.5 });
+    await addLeftovers(h.a, id, { dayIndex: 2, slot: "lunch", cookId: cook, portionsPerPerson: 0.5 });
+    await openPlan(id);
+    const [lunch, onMonday, onTuesday] = within(week("Mon 12 Oct to Sun 18 Oct")).getAllByRole("button", { name: /Lemony tuna/ });
+    expect(onMonday.textContent).toMatch(/1 for Tue1 for Wed lunch$/);
+    expect(onTuesday.textContent).toMatch(/Leftovers from Mon$/);
+    expect(lunch.textContent).toMatch(/Leftovers from Mon dinner$/);
+  });
+});
+
 describe("filling a plan (PP-171)", () => {
   /** The phone layout's card for a day ("day-1"); the wide grid repeats the plan for md up. */
   const dayCard = (dayIndex: number) => document.getElementById(`day-${dayIndex}`)!;
@@ -422,12 +488,12 @@ describe("totals and leftovers (PP-172)", () => {
     expect(screen.queryByRole("link", { name: /a day/i })).not.toBeInTheDocument();
   });
 
-  it("puts each person's totals along the bottom of the wide grid", async () => {
+  it("puts each person's totals along the bottom of the wide grid (M)", async () => {
     await openPlan(id);
-    const row = screen.getByRole("rowheader", { name: "Each person" }).closest("tr")!;
+    const row = within(week("Mon 12 Oct to Sun 18 Oct")).getByRole("row", { name: /^Each person/ });
     expect(within(row).getAllByRole("cell").map((c) => c.textContent)).toEqual([
-      "672 kcalP 29 · C 83 · F 23",
-      "~1,833 kcalP ~75 · C ~217 · F ~69",
+      "672 kcalP 29 C 83 F 23",
+      "~1,833 kcalP ~75 C ~217 F ~69",
       ...Array(5).fill("Nothing planned"),
     ]);
   });
