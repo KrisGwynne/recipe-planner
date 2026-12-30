@@ -28,6 +28,7 @@ import {
   MAX_SERVINGS,
   MIN_PORTIONS,
   SLOTS,
+  allowedServings,
   daysBetween,
   formatDay,
   formatPortions,
@@ -284,8 +285,8 @@ export function EntrySheet({
             hint={`The recipe serves ${entry.recipe.serves}`}
             value={makes}
             min={minCookServings(current, plan.people)}
-            max={MAX_SERVINGS}
-            onChange={changeMakes}
+            max={Math.max(MAX_SERVINGS, entry.recipe.serves)}
+            onChange={(value) => changeMakes(allowedServings(value, entry.recipe.serves, makes))}
           />
         </div>
       )}

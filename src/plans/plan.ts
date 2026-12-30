@@ -41,8 +41,22 @@ export const portions = z
 /** The most servings a recipe can be scaled to, on its page and in a plan. */
 export const MAX_SERVINGS = 50;
 
-/** The servings a cook makes (PP-379): whole ones, as on the recipe page. */
-export const cookServings = z.number().int().min(1).max(MAX_SERVINGS);
+/**
+ * The servings a cook makes (PP-379): whole ones, up to MAX_SERVINGS or the
+ * recipe's own number when that's more. The recipe's number isn't known here,
+ * so that part is checked where they're saved (src/data/plans.ts).
+ */
+export const cookServings = z.number().int().min(1).max(1_000_000);
+
+/**
+ * The servings to cook when `wanted` is asked for: a recipe that serves 60 can
+ * be cooked whole or for up to 50, so in between it goes to whichever is next
+ * in the direction from `current`.
+ */
+export function allowedServings(wanted: number, serves: number, current = wanted): number {
+  if (wanted <= MAX_SERVINGS || wanted === serves) return wanted;
+  return serves > MAX_SERVINGS && wanted > current ? serves : MAX_SERVINGS;
+}
 
 /** A meal's place in its plan, for putting meals in order: by day, then breakfast to snack. */
 export function mealOrder(meal: { dayIndex: number; slot: Slot }): number {

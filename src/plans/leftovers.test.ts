@@ -13,6 +13,7 @@ import {
   startingPortions,
   unplanned,
 } from "./leftovers";
+import { allowedServings } from "./plan";
 
 const meal = (servings: number, planId = "this", date = "2026-10-14") => ({
   entryId: `m${servings}`,
@@ -95,6 +96,17 @@ describe("servings to cook (PP-379)", () => {
     expect(servingsCooked(cook(4, 1), 2)).toBe(4);
     expect(servingsCooked(cook(2, 1.5), 3)).toBe(5);
     expect(servingsCooked(cook(2, 4), 12)).toBe(48);
+  });
+
+  it("copes with a recipe that serves more than 50", () => {
+    expect(servingsCooked(cook(60, 1), 2)).toBe(60);
+    expect(minCookServings(cook(60, 1), 2)).toBe(2);
+    // 56 needed: only the whole 60 is enough.
+    expect(minCookServings(cook(60, 4, [meal(8)]), 12)).toBe(60);
+    expect(allowedServings(59, 60, 60)).toBe(50);
+    expect(allowedServings(51, 60, 50)).toBe(60);
+    expect(allowedServings(59, 60)).toBe(50);
+    expect(allowedServings(60, 60)).toBe(60);
   });
 });
 

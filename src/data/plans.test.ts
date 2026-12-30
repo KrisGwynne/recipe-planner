@@ -258,7 +258,7 @@ describe("cooking once for several meals (PP-379)", () => {
     expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 3, meals: [tue, wed] })).toBeNull();
     expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [tue, { dayIndex: 7, slot: "lunch" }] })).toBeNull();
     expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [] })).toBeNull();
-    await expect(addMeals(h.a, plan, { recipeId: tofoo, servings: 51, meals: [tue] })).rejects.toThrow();
+    expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 51, meals: [tue] })).toBeNull();
     expect(await entries()).toEqual([]);
     // One meal alone isn't stopped.
     expect(await addMeals(h.a, plan, { recipeId: tofoo, servings: 1, meals: [tue] })).not.toBeNull();
@@ -269,6 +269,19 @@ describe("cooking once for several meals (PP-379)", () => {
     await addMeals(h.a, plan, { recipeId: tofoo, servings: 4, meals: [wed] });
     await saveRecipe(h.a, { ...tofooNoodles, serves: 3 });
     expect((await entries()).map((e) => e.makes)).toEqual([3, 4]);
+  });
+
+  it("takes a recipe's own servings when it serves more than 50, but nothing else over 50", async () => {
+    const batch = (await saveRecipe(h.a, { ...tofooNoodles, id: "big-batch", serves: 60 })).id;
+    const cook = (await addMeals(h.a, plan, { recipeId: batch, servings: 60, meals: [tue, wed] }))!;
+    expect(cook).not.toBeNull();
+    expect(await addEntry(h.a, plan, { ...thu, recipeId: batch, servings: 60 })).not.toBeNull();
+    expect((await entries()).map((e) => e.makes)).toEqual([60, 60, 60]);
+    expect(await setCookServings(h.a, cook, 59)).toBe(false);
+    expect(await setCookServings(h.a, cook, 50)).toBe(true);
+    expect(await setCookServings(h.a, cook, 60)).toBe(true);
+    expect(await addEntry(h.a, plan, { ...thu, recipeId: batch, servings: 59 })).toBeNull();
+    expect(await addMeals(h.a, plan, { recipeId: batch, servings: 61, meals: [thu] })).toBeNull();
   });
 
   it("changes a cook's servings, but not below what's needed from it", async () => {

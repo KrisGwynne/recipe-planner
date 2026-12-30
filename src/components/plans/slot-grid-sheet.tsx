@@ -13,6 +13,7 @@ import {
   MAX_SERVINGS,
   MIN_PORTIONS,
   SLOTS,
+  allowedServings,
   formatDay,
   formatPortions,
   formatRange,
@@ -88,7 +89,7 @@ export function SlotGridSheet({
   const [grid, setGrid] = useState(initialGrid);
   const [picking, setPicking] = useState(false);
   const [selected, setSelected] = useState<Cell[]>([]);
-  const [toCook, setToCook] = useState(cooking ?? portions.serves);
+  const [toCook, setToCook] = useState(allowedServings(cooking ?? portions.serves, portions.serves));
   const [loading, startLoading] = useTransition();
   const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -148,7 +149,7 @@ export function SlotGridSheet({
       footer={
         grid && !picking ? (
           <>
-            {cooking !== undefined && !loading && <CookingSum grid={grid} cells={selected} servingsToCook={toCook} onCook={setToCook} />}
+            {cooking !== undefined && !loading && <CookingSum grid={grid} serves={portions.serves} cells={selected} servingsToCook={toCook} onCook={setToCook} />}
             <button
               type="button"
               onClick={choose}
@@ -220,8 +221,8 @@ export function SlotGridSheet({
                 hint={`The recipe serves ${portions.serves}`}
                 value={toCook}
                 min={1}
-                max={MAX_SERVINGS}
-                onChange={setToCook}
+                max={Math.max(MAX_SERVINGS, portions.serves)}
+                onChange={(value) => setToCook(allowedServings(value, portions.serves, toCook))}
               />
             </div>
           )}
@@ -355,11 +356,13 @@ function Grid({
  */
 function CookingSum({
   grid,
+  serves,
   cells,
   servingsToCook,
   onCook,
 }: {
   grid: PlanGrid;
+  serves: number;
   cells: Cell[];
   servingsToCook: number;
   onCook: (servings: number) => void;
@@ -370,6 +373,8 @@ function CookingSum({
   const [cook, ...rest] = cells;
   const needed = servingsPlanned(grid.people, cells.length);
   const left = servingsToCook - needed;
+  // What to offer when it's short, or null when no amount allowed is enough.
+  const enough = needed <= MAX_SERVINGS ? needed : needed <= serves ? serves : null;
   const people = grid.people === 1 ? "1 person" : `${grid.people} people`;
   const sum = `${people} × ${meals(cells.length)} = ${servings(needed)}`;
   const name = (cell: Cell) => mealName(grid, cell.dayIndex, cell.slot);
@@ -381,11 +386,11 @@ function CookingSum({
         <div className="rounded-control bg-warning-soft px-3 py-2 flex items-center justify-between gap-3">
           <p>
             <span className="block font-semibold text-warning">Not enough for {rest.length > 0 ? meals(cells.length) : people}</span>
-            <span className="block text-ink">{needed > MAX_SERVINGS ? `${sum}. Pick fewer meals.` : sum}</span>
+            <span className="block text-ink">{enough === null ? `${sum}. Pick fewer meals.` : sum}</span>
           </p>
-          {needed <= MAX_SERVINGS && (
-            <button type="button" onClick={() => onCook(needed)} className={buttonClasses("secondary", "shrink-0 bg-surface")}>
-              Cook {needed}
+          {enough !== null && (
+            <button type="button" onClick={() => onCook(enough)} className={buttonClasses("secondary", "shrink-0 bg-surface")}>
+              Cook {enough}
             </button>
           )}
         </div>

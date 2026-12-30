@@ -647,7 +647,7 @@ Claude's own way of passing files to connectors only works for ones in its direc
 
 **Picking several meals in Add to plan cooks the recipe once** (agreed with Kris, 2026-12-30): the earliest meal is the cook and the others are its leftovers, 1 portion each. To cook it fresh each day, add it once for each day. Kris asked Claude to make and review the design, so the rest is Claude's and open to change. Design: `designs/src/cook-once.html`.
 
-**Add to plan starts at the servings the recipe page is set to**, and the sheet has its own "Servings to cook" stepper (1 to 50). Before, turning the page up changed only the ingredients shown.
+**Add to plan starts at the servings the recipe page is set to**, and the sheet has its own "Servings to cook" stepper (1 to 50, or the recipe's own number when it serves more: from 60, − goes to 50 and + goes back). Before, turning the page up changed only the ingredients shown.
 
 - **Too few servings for the meals picked** offers the right number in one tap ("Cook 6"), and several meals can't be added until there's enough. **One meal is never stopped**, as before (2026-10-14).
 - **Leftovers that will be 2 or more days old** get the recipe picker's amber warning, which doesn't stop you.

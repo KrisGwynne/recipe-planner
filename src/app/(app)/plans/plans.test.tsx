@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db";
 import { createTestDb } from "@/db/test-db";
@@ -1148,6 +1148,36 @@ describe("Add to plan from a recipe page (G)", () => {
       tap(sheet, /^Tue 13 Oct, dinner/);
       expect(sheet).toHaveTextContent("Not enough for 2 people2 people × 1 meal = 2 servings");
       expect(within(sheet).getByRole("button", { name: "Add to Tue dinner" })).toBeEnabled();
+    });
+
+    it("adds, changes and puts back a recipe that serves more than 50", async () => {
+      await saveRecipe(h.a, { ...tofoo, serves: 60 });
+      const sheet = await openSheet();
+      expect(within(sheet).getByLabelText("Servings to cook: 60")).toBeInTheDocument();
+      tap(sheet, "Fewer servings to cook");
+      expect(within(sheet).getByLabelText("Servings to cook: 50")).toBeInTheDocument();
+      tap(sheet, "More servings to cook");
+      expect(within(sheet).getByLabelText("Servings to cook: 60")).toBeInTheDocument();
+      tap(sheet, /^Tue 13 Oct, dinner/);
+      await act(async () => tap(sheet, "Add to Tue dinner"));
+      await waitFor(() => expect(screen.getByText("Added to Tue dinner")).toBeInTheDocument());
+      cleanup();
+
+      const makes = async () => (await getPlan(h.a, plan))!.entries.map((e) => e.makes);
+      await openPlan(plan);
+      const open = () => {
+        fireEvent.click(within(document.getElementById("day-1")!).getByRole("button", { name: new RegExp(tofoo.name) }));
+        return screen.getByRole("dialog", { name: tofoo.name });
+      };
+      const cook = open();
+      await act(async () => tap(cook, "Fewer servings to cook"));
+      await waitFor(async () => expect(await makes()).toEqual([50]));
+      await act(async () => tap(cook, "More servings to cook"));
+      await waitFor(async () => expect(await makes()).toEqual([60]));
+      await act(async () => tap(cook, "Remove"));
+      await waitFor(async () => expect(await makes()).toEqual([]));
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+      await waitFor(async () => expect(await makes()).toEqual([60]));
     });
 
     it("changes the servings from the plan, down to what's needed (E)", async () => {

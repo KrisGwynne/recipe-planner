@@ -8,6 +8,7 @@ import type { DietaryFlag, Recipe } from "@/types/recipe";
 import { MAX_PORTIONS, MIN_PORTIONS, SLOTS, cookServings, mealOrder, planInput, portions, today, type PlanInput, type Slot } from "@/plans/plan";
 import type { HouseholdContext } from "./context";
 import {
+  canMake,
   dayIndex,
   eatenMeals,
   freeSql,
@@ -441,6 +442,7 @@ export async function addEntry(
       select p.id, ${day}, ${meal}, r.id, ${amount}, nullif(${makes}::int, r.serves)
       from meal_plans p join recipes r on r.household_id = p.household_id
       where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${day} < p.days
+        and ${makes === null ? sql`true` : canMake(makes, "r")}
       returning id, plan_id, recipe_id, day_index
     ), frozen_again as (
       update freezer_items f set from_entry = a.id
@@ -482,6 +484,7 @@ export async function addMeals(
     from meal_plans p join recipes r on r.household_id = p.household_id
     cross join (values ${sql.join(values, sql`, `)}) as m(id, day, slot, cook)
     where p.id = ${planId} and p.household_id = ${ctx.householdId} and r.id = ${entry.recipeId} and ${lastDay}::int < p.days
+      and ${canMake(makes, "r")}
       and (${meals.length}::int = 1 or p.people * ${meals.length}::int <= ${makes}::int)
     returning id
   `);
@@ -490,7 +493,7 @@ export async function addMeals(
 
 /**
  * Sets the servings a cook makes (PP-379, cook once design E): any number up
- * to 50 when it's more than now, but no fewer than the meal, its leftovers
+ * to 50 (or the recipe's own) when it's more than now, but no fewer than the meal, its leftovers
  * and what's frozen need. False if it isn't allowed, or there's no such cook
  * in the household.
  */
@@ -501,6 +504,7 @@ export async function setCookServings(ctx: HouseholdContext, entryId: string, se
     update meal_plan_entries e set cook_servings = nullif(${makes}::int, r.serves)
     from meal_plans p, recipes r
     where e.id = ${entryId} and e.plan_id = p.id and p.household_id = ${ctx.householdId} and r.id = e.recipe_id
+      and ${canMake(makes, "r")}
       and e.leftovers_of is null and e.from_freezer is null
       and (
         ${makes}::int >= ${makesSql("e", "r")}

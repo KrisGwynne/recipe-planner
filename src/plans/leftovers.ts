@@ -85,11 +85,15 @@ function servingsNeeded(entry: Cook, people: number): number {
 
 /** The fewest servings a cook can go down to: what's needed from it, or where it is now if that's less already (cook once design E). */
 export function minCookServings(entry: Cook, people: number): number {
-  return Math.min(entry.makes, servingsNeeded(entry, people));
+  const needed = servingsNeeded(entry, people);
+  // Over the limit only the recipe's own servings are allowed, so there's nothing lower to go to.
+  return needed > MAX_SERVINGS ? entry.makes : Math.min(entry.makes, needed);
 }
 
 /** The servings a cook's recipe page opens at: all it makes, or more when more is needed (2026-12-30). */
 export function servingsCooked(entry: Cook, people: number): number {
+  // A big batch recipe cooked whole: the page opens at its own servings.
+  if (entry.makes > MAX_SERVINGS) return entry.makes;
   return Math.min(MAX_SERVINGS, Math.max(entry.makes, servingsNeeded(entry, people)));
 }
 
