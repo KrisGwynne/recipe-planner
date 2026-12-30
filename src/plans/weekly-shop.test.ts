@@ -42,6 +42,12 @@ describe("guessing the section", () => {
     ["Orange juice", "drinks"],
     ["Bananas", "fruit-veg"],
     ["Butternut squash", "fruit-veg"],
+    ["Peppers", "fruit-veg"],
+    ["Red peppers", "fruit-veg"],
+    ["3 peppers", "fruit-veg"],
+    ["Black pepper", "herbs-spices"],
+    ["Ground white pepper", "herbs-spices"],
+    ["Salt and pepper", "herbs-spices"],
     ["Peanut butter", "tins-jars"],
     ["Coconut milk", "tins-jars"],
     ["Tuna in olive oil", "tins-jars"],
@@ -56,6 +62,11 @@ describe("guessing the section", () => {
 });
 
 describe("on a shopping list", () => {
+  it("shares a recipe's line for peppers with the section it guessed", () => {
+    const peppers = weekly("Red peppers", guessAisle("Red peppers"), "3");
+    expect(only(shoppingList([cook("red pepper", 2, null, "fruit-veg")], new Map(), [peppers]))).toMatchObject({ section: "fruit-veg", amount: "3 + 2" });
+  });
+
   it("is there with nothing cooked, in its own section, and never under Check the cupboard", () => {
     const sections = shoppingList([cook("olive oil", 1, "tbsp", "oils-sauces")], new Map(), [weekly("Olive oil", "oils-sauces"), milk]);
     expect(sections.map((s) => s.id)).toEqual(["dairy-eggs", "oils-sauces"]);
@@ -80,7 +91,9 @@ describe("on a shopping list", () => {
     const cooks = [cook("milk", 300, "ml", "dairy-eggs")];
     const ticks = new Map([[key, { ml: 300 }]]);
     expect(only(shoppingList(cooks, ticks, [])).ticked).toBe(true);
-    expect(only(shoppingList(cooks, ticks, [milk]))).toMatchObject({ ticked: false, moreThan: "300\u00a0ml" });
+    expect(only(shoppingList(cooks, ticks, [milk]))).toMatchObject({ ticked: false, moreThan: "" });
+    // The recipes need more too, so what was ticked says something.
+    expect(only(shoppingList([cook("milk", 500, "ml", "dairy-eggs")], ticks, [milk]))).toMatchObject({ ticked: false, moreThan: "300\u00a0ml" });
     expect(only(shoppingList(cooks, ticks, [milk], new Set([key]))).ticked).toBe(true);
     // Left out again: what was ticked is still enough.
     expect(only(shoppingList(cooks, ticks, [], new Set([key]))).ticked).toBe(true);

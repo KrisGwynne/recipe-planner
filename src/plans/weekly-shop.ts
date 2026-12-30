@@ -47,7 +47,8 @@ export function parseItems(text: string): string[] {
 
 // Words that say which section something is in. The one nearest the end of
 // the name decides ("orange juice" is a drink), then the longest ("peanut
-// butter" isn't butter).
+// butter" isn't butter). Plurals don't count, so "pepper" is the vegetable and
+// the spice has to say which it is.
 const WORDS: Partial<Record<Aisle, string>> = {
   "fruit-veg":
     "fruit, vegetables, veg, salad, apples, bananas, oranges, satsumas, clementines, easy peelers, lemons, limes, grapes, berries, strawberries, raspberries, blueberries, blackberries, pears, peaches, plums, nectarines, melon, mango, pineapple, kiwi, avocado, potatoes, sweet potatoes, carrots, onions, spring onions, shallots, garlic, ginger, tomatoes, cucumber, lettuce, spinach, rocket, kale, cabbage, broccoli, cauliflower, courgettes, aubergine, peppers, chillies, mushrooms, celery, leeks, parsnips, swede, beetroot, radishes, sweetcorn, green beans, asparagus, butternut squash, coriander, parsley, basil, mint",
@@ -63,7 +64,7 @@ const WORDS: Partial<Record<Aisle, string>> = {
   "dried-goods":
     "pasta, spaghetti, rice, noodles, couscous, cereal, porridge, oats, porridge oats, muesli, granola, weetabix, flour, sugar, crackers, biscuits, crisps, chocolate, sweets, nuts, raisins, oatcakes, rice cakes, cereal bars, stock cubes, popcorn",
   "oils-sauces": "oil, vinegar, ketchup, mayonnaise, mayo, mustard, soy sauce, brown sauce, sauce, gravy, salad cream",
-  "herbs-spices": "salt, pepper, black pepper, spices, cumin, paprika, cinnamon, dried herbs",
+  "herbs-spices": "salt, black pepper, white pepper, ground pepper, cracked pepper, salt and pepper, spices, cumin, paprika, cinnamon, dried herbs",
   drinks: "juice, squash, cordial, water, sparkling water, coffee, tea, tea bags, teabags, hot chocolate, cola, coke, diet coke, pepsi, lemonade, tonic, tonic water, beer, lager, cider, wine, gin, smoothies, pop",
   frozen: "ice cream, ice lollies, fish fingers, peas, oven chips, chips, hash browns, ice",
   other:

@@ -90,7 +90,7 @@ export type ShoppingItem = {
   /** Every recipe that uses it says it's optional. */
   optional: boolean;
   ticked: boolean;
-  /** The amount it was ticked at, when the plan now needs more: it's no longer ticked. */
+  /** The amount it was ticked at, when more is needed now: it's no longer ticked. "" when that amount says nothing, as when only the weekly shop is new. */
   moreThan?: string;
   uses: ShoppingUse[];
   /** What it is on the weekly shop, if it's there. */
@@ -305,7 +305,8 @@ function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>, weeklyTicks: Re
   // What the household calls it, if it's on the weekly shop.
   const name = line.weekly[0]?.name ?? displayName(line.names);
   const had = ticks.get(line.key);
-  const ticked = had !== undefined && covers(had, needed) && (line.weekly.length === 0 || weeklyTicks.has(line.key));
+  const covered = had !== undefined && covers(had, needed);
+  const ticked = covered && (line.weekly.length === 0 || weeklyTicks.has(line.key));
   return {
     key: line.key,
     name,
@@ -313,7 +314,7 @@ function toItem(line: Line, ticks: ReadonlyMap<string, Amounts>, weeklyTicks: Re
     amounts: needed,
     optional: line.optional,
     ticked,
-    ...(had && !ticked ? { moreThan: formatAmounts(had) } : {}),
+    ...(had && !ticked ? { moreThan: covered ? "" : formatAmounts(had) } : {}),
     uses: line.uses.map(({ item, ...use }) => (item.toLowerCase() === name.toLowerCase() ? use : { ...use, calledAs: item })),
     weekly: line.weekly,
   };
