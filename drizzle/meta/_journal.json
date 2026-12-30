@@ -113,6 +113,13 @@
       "when": 1798481445580,
       "tag": "0015_shopping_ticks",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798641725713,
+      "tag": "0016_weekly_shop",
+      "breakpoints": true
     }
   ]
 }

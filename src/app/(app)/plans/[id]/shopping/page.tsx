@@ -10,7 +10,7 @@ import { ShoppingList } from "./shopping-list";
 
 type Props = { params: Promise<{ id: string }> };
 
-// A plan's shopping list (designs/src/shopping.html; PP-187). Found by id
+// A plan's shopping list (designs/src/shopping.html; PP-187, PP-381). Found by id
 // within the household, so another household's plan is a 404.
 const findList = cache(async (id: string) => {
   const { ctx } = await requireHousehold();
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ShoppingListPage({ params }: Props) {
   const list = await findList((await params).id);
   if (!list) notFound();
-  const { plan, sections } = list;
+  const { plan, sections, leftOut, hasWeekly, offerWeekly } = list;
 
   return (
     <main className="mx-auto max-w-xl pb-6 md:max-w-5xl">
@@ -45,8 +45,8 @@ export default async function ShoppingListPage({ params }: Props) {
         </div>
       </div>
 
-      {sections.length > 0 ? (
-        <ShoppingList planId={plan.id} sections={sections} />
+      {sections.length > 0 || leftOut.length > 0 ? (
+        <ShoppingList planId={plan.id} sections={sections} leftOut={leftOut} offerWeekly={offerWeekly} />
       ) : (
         <div className="mx-auto max-w-sm px-8 pt-20 text-center">
           <span className="mx-auto size-16 rounded-full bg-surface-2 grid place-items-center">
@@ -59,6 +59,11 @@ export default async function ShoppingListPage({ params }: Props) {
           <Link href={`/plans/${plan.id}`} className={buttonClasses("primary", "mt-6 w-full")}>
             Back to the plan
           </Link>
+          {!hasWeekly && (
+            <Link href={`/plans/weekly-shop?from=${plan.id}`} className={buttonClasses("secondary", "mt-3 w-full")}>
+              Set up a weekly shop
+            </Link>
+          )}
         </div>
       )}
     </main>

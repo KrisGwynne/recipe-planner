@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/db";
 import { createTestDb } from "@/db/test-db";
 import {
+  addWeeklyItems,
   addEntry,
   addFromFreezer,
   addLeftovers,
@@ -15,6 +16,7 @@ import {
   getShoppingList,
   listFreezer,
   listPlans,
+  listWeeklyItems,
   saveRecipe,
 } from "@/data";
 import { twoHouseholds, type TwoHouseholds } from "@/data/test-fixtures";
@@ -61,6 +63,7 @@ const { default: PlanPage } = await import("./[id]/page");
 const { default: AddRecipePage } = await import("./[id]/add/page");
 const { default: NutritionPage } = await import("./[id]/nutrition/page");
 const { default: ShoppingListPage } = await import("./[id]/shopping/page");
+const { default: WeeklyShopPage } = await import("./weekly-shop/page");
 const { default: FreezerPage } = await import("./freezer/page");
 const { default: RecipePage } = await import("../recipes/[slug]/page");
 const {
@@ -1162,5 +1165,97 @@ describe("entry actions", () => {
     expect(await planGridAction(theirs)).toBeNull();
     expect((await getPlan(h.b, theirs))!.entries).toMatchObject([{ id: theirEntry, dayIndex: 0, slot: "dinner", portionsPerPerson: 1 }]);
     expect((await getPlan(h.a, mine))!.entries).toEqual([]);
+  });
+});
+
+describe("weekly shop (PP-381)", () => {
+  const shopping = async (id: string) => <ToastProvider>{await ShoppingListPage({ params: Promise.resolve({ id }) })}</ToastProvider>;
+  const weeklyShop = async (from?: string) => <ToastProvider>{await WeeklyShopPage({ searchParams: Promise.resolve({ from }) })}</ToastProvider>;
+  let plan: string;
+
+  beforeEach(async () => {
+    plan = await createPlan(h.a, thisWeek);
+  });
+
+  it("is suggested on a list until it's closed (H), and on an empty one (E)", async () => {
+    const { unmount } = render(await shopping(plan));
+    expect(screen.getByRole("link", { name: "Set up a weekly shop" })).toHaveAttribute("href", `/plans/weekly-shop?from=${plan}`);
+    unmount();
+    await addEntry(h.a, plan, { dayIndex: 0, slot: "dinner", recipeId: tuna });
+    const list = render(await shopping(plan));
+    expect(screen.getByRole("link", { name: "Set it up" })).toHaveAttribute("href", `/plans/weekly-shop?from=${plan}`);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Hide this" })));
+    expect(screen.queryByRole("link", { name: "Set it up" })).not.toBeInTheDocument();
+    await waitFor(async () => expect((await getShoppingList(h.a, plan))!.offerWeekly).toBe(false));
+    list.unmount();
+    render(await shopping(plan));
+    expect(screen.queryByRole("link", { name: "Set it up" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Weekly shop" })).toBeInTheDocument();
+  });
+
+  it("is filled from a pasted list (I)", async () => {
+    render(await weeklyShop(plan));
+    expect(screen.getByRole("link", { name: "Back to the shopping list" })).toHaveAttribute("href", `/plans/${plan}/shopping`);
+    expect(screen.getByRole("button", { name: "Add items" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("What do you buy every week?"), { target: { value: "- Bread\n- Milk\n- Juice" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Add 3 items" })));
+    await waitFor(() => expect(screen.getByText("Added 3 items")).toBeInTheDocument());
+    expect(await listWeeklyItems(h.a)).toHaveLength(3);
+  });
+
+  it("only goes back to a plan by its id", async () => {
+    render(await weeklyShop("//elsewhere.example"));
+    expect(screen.getByRole("link", { name: "Back to plans" })).toHaveAttribute("href", "/plans");
+  });
+
+  it("adds with Enter, and changes and removes an item with Undo (J, K)", async () => {
+    await addWeeklyItems(h.a, "Milk\nBread");
+    const { rerender } = render(await weeklyShop());
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h2) => h2.textContent)).toEqual(["Bakery", "Dairy & eggs"]);
+    const box = screen.getByRole("textbox", { name: "Add items" });
+    fireEvent.change(box, { target: { value: "milk\nSoap" } });
+    await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
+    await waitFor(() => expect(screen.getByText("Added 1 item. 1 already there")).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: "Milk" }));
+    const sheet = screen.getByRole("dialog", { name: "Milk" });
+    fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "bread" } });
+    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Save" })));
+    await waitFor(() => expect(within(sheet).getByRole("alert")).toHaveTextContent("bread is already on your weekly shop"));
+    fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Milk" } });
+    fireEvent.change(within(sheet).getByLabelText(/How much/), { target: { value: "4 pints" } });
+    fireEvent.change(within(sheet).getByLabelText("Section"), { target: { value: "chilled" } });
+    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Save" })));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    rerender(await weeklyShop());
+    fireEvent.click(screen.getByRole("button", { name: "Milk 4 pints" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove from weekly shop" })));
+    await waitFor(() => expect(screen.getByText("Milk removed")).toBeInTheDocument());
+    expect(await listWeeklyItems(h.a)).toHaveLength(2);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+    await waitFor(async () =>
+      expect(await listWeeklyItems(h.a)).toContainEqual(expect.objectContaining({ name: "Milk", amount: "4 pints", aisle: "chilled" })),
+    );
+  });
+
+  it("is on a plan with no meals, where it can be ticked, left out and put back (L to O)", async () => {
+    await addWeeklyItems(h.a, "Juice");
+    const opened = await openPlan(plan);
+    expect(screen.getAllByRole("link", { name: "Shopping list" }).length).toBeGreaterThan(0);
+    opened.unmount();
+
+    const { rerender } = render(await shopping(plan));
+    await act(async () => fireEvent.click(screen.getByRole("checkbox", { name: /Juice.*Every week/ })));
+    await waitFor(async () => expect((await getShoppingList(h.a, plan))!.sections[0].items[0].ticked).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: "Juice: what it's for" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Leave out this time" })));
+    await waitFor(() => expect(screen.getByText("Juice left out this time")).toBeInTheDocument());
+    rerender(await shopping(plan));
+    expect(screen.getByText("0 of 0 ticked")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Put back Juice" })));
+    await waitFor(async () => expect((await getShoppingList(h.a, plan))!.leftOut).toEqual([]));
   });
 });
