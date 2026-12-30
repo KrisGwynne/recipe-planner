@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icon";
+import { canGoBackInApp } from "@/lib/can-go-back";
 
 /** Back to wherever you came from in the app, or the landing page. */
 export function BackButton() {
@@ -10,7 +11,7 @@ export function BackButton() {
     <button
       type="button"
       onClick={() => {
-        if (document.referrer.startsWith(window.location.origin)) router.back();
+        if (canGoBackInApp()) router.back();
         else router.push("/");
       }}
       aria-label="Back"

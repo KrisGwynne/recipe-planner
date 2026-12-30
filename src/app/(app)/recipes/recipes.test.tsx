@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   getRecipePhoto: vi.fn(),
   photosAvailable: vi.fn(),
   cookie: undefined as string | undefined,
+  router: { back: vi.fn(), push: vi.fn() },
   actions: {
     setFavouriteAction: vi.fn(),
     setRatingAction: vi.fn(),
@@ -59,7 +60,7 @@ vi.mock("next/navigation", () => {
       throw new Error("NEXT_NOT_FOUND");
     },
     usePathname: () => "/recipes",
-    useRouter: () => ({ back: vi.fn(), push: vi.fn() }),
+    useRouter: () => mocks.router,
     useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
   };
 });
@@ -111,7 +112,10 @@ beforeEach(() => {
   mocks.cookie = undefined;
   document.cookie = "recipes-view=; max-age=0; path=/";
 });
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("the recipe library", () => {
   it("asks for an import when the library is empty", async () => {
@@ -201,6 +205,26 @@ describe("the recipe page", () => {
     expect(mocks.getRecipeBySlug).toHaveBeenCalledWith(ctx, tuna.id);
     expect(screen.getByRole("heading", { level: 1, name: tuna.name })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
+  it("goes back to the library as it was, filters and all", async () => {
+    mocks.getRecipeBySlug.mockResolvedValue({ name: tuna.name, data: tuna });
+    // As when the app was opened from the home screen: no referrer.
+    expect(document.referrer).toBe("");
+    vi.stubGlobal("navigation", { canGoBack: true });
+    render(await RecipePage(params(tuna.id)));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(mocks.router.back).toHaveBeenCalledOnce();
+    expect(mocks.router.push).not.toHaveBeenCalled();
+  });
+
+  it("goes back to the library when the recipe was opened from outside the app", async () => {
+    mocks.getRecipeBySlug.mockResolvedValue({ name: tuna.name, data: tuna });
+    vi.stubGlobal("navigation", { canGoBack: false });
+    render(await RecipePage(params(tuna.id)));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(mocks.router.push).toHaveBeenCalledWith("/recipes");
+    expect(mocks.router.back).not.toHaveBeenCalled();
   });
 
   it("offers the recipe file and a new version from the ⋯ menu", async () => {
