@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 // with what the app really stores.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="28 December 2026">
+    <LegalPage title="Privacy policy" updated="30 December 2026">
       <p className="mt-4">
         Recipe planner is a personal project run from the UK. This page says what it stores about you, who can see it, and
         how to delete it.
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b className="font-semibold">What you add:</b> the recipes you import, and your household&apos;s favourites,
-            ratings, notes, cooking history and meal plans.
+            ratings, notes, cooking history, meal plans and weekly shop (what you buy every week).
           </li>
           <li>
             <b className="font-semibold">Photos of recipes:</b> photos you or your AI app add to recipes are kept privately
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
 
       <Section title="Who can see it">
         <p className="mt-2">
-          The people in your household see its recipes, photos, plans and notes, and each other&apos;s names, email addresses and
+          The people in your household see its recipes, photos, plans, weekly shop and notes, and each other&apos;s names, email addresses and
           photos. Nobody outside your household does, unless someone in it connects an AI app (see below). Nothing is sold,
           and there are no adverts, analytics or trackers.
         </p>
@@ -114,10 +114,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b className="font-semibold">Delete my account</b> deletes your Google details, sign-ins, membership and connected AI apps. Recipes,
-            photos, notes and plans you added to a shared household stay with it, without your name.
+            photos, notes, plans and weekly shop items you added to a shared household stay with it, without your name.
           </li>
           <li>
-            <b className="font-semibold">Delete household</b> (owners) deletes its recipes, photos, plans, notes, invite links and connected AI
+            <b className="font-semibold">Delete household</b> (owners) deletes its recipes, photos, plans, weekly shop, notes, invite links and connected AI
             apps for everyone.
           </li>
         </Points>

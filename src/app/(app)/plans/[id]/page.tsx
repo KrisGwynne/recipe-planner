@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Icon } from "@/components/icon";
-import { getPlan, nextPlan, requireHousehold } from "@/data";
+import { getPlan, hasWeeklyShop, nextPlan, requireHousehold } from "@/data";
 import { planAverage } from "@/plans/nutrition";
 import { addDays, formatRange, planEnd, today } from "@/plans/plan";
 import { PlanAverage } from "./plan-average";
@@ -31,7 +31,9 @@ export default async function PlanPage({ params }: Props) {
   if (!plan) notFound();
   // For planning leftovers next week (leftovers design C).
   const { ctx } = await requireHousehold();
-  const next = await nextPlan(ctx, plan.id);
+  const [next, weeklyShop] = await Promise.all([nextPlan(ctx, plan.id), hasWeeklyShop(ctx)]);
+  // The weekly shop is on the list before any meals are (shopping design O).
+  const hasShopping = plan.entries.length > 0 || weeklyShop;
   const todayDate = today();
   const average = planAverage(plan.entries, plan.days);
 
@@ -76,7 +78,7 @@ export default async function PlanPage({ params }: Props) {
             <PlanAverage planId={plan.id} average={average} wide />
           </div>
         )}
-        {plan.entries.length > 0 && (
+        {hasShopping && (
           <Link
             href={`/plans/${plan.id}/shopping`}
             className="hidden lg:inline-flex shrink-0 ml-2 h-11 px-4 items-center gap-2 rounded-control border border-line bg-surface font-semibold hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-primary"
@@ -101,7 +103,7 @@ export default async function PlanPage({ params }: Props) {
         </div>
       )}
 
-      {plan.entries.length > 0 && (
+      {hasShopping && (
         <div className="px-5 pt-2 lg:hidden">
           <Link
             href={`/plans/${plan.id}/shopping`}

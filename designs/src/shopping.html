@@ -12,7 +12,7 @@
 <header class="border-b border-line bg-surface">
   <div class="mx-auto max-w-[1300px] px-5 py-6 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p class="text-sm font-medium text-primary">Recipe planner · PP-187</p>
+      <p class="text-sm font-medium text-primary">Recipe planner · PP-187, PP-381</p>
       <h1 class="font-display text-3xl font-semibold mt-1">Shopping list</h1>
       <p class="text-ink-muted mt-2 max-w-3xl">Everything a meal plan needs, added up across its recipes and in the order you walk round the supermarket. Builds on the meal plans and leftovers designs. The example is the same plan, "This week", Mon 12 – Sun 18 Oct, for 2 people.</p>
     </div>
@@ -618,6 +618,233 @@
   </ul>
 </section>
 
+<section>
+  <h2 class="font-display text-2xl font-semibold">Weekly shop</h2>
+  <p class="mt-3 max-w-3xl text-ink-muted">PP-381. The things a household buys every week whatever it's cooking: bread, milk, juice. They're kept in one list, and every plan's shopping list includes them. On wider screens, the weekly shop and its shopping list rows use the same two columns as G.</p>
+  <div class="mt-5 flex flex-wrap gap-8">
+    <!-- H. Setting it up -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the plan"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Shopping list</p>
+            <p class="text-sm text-ink-muted truncate">This week · Mon 12 – Sun 18 Oct</p>
+          </div>
+        </div>
+        <div class="px-5 pt-1 pb-3 border-b border-line"><div class="flex items-center justify-between text-sm"><p class="font-semibold tabular-nums">0 of 24 ticked</p><button class="h-11 px-2 -mr-2 shrink-0 rounded-control flex items-center gap-1.5 text-sm font-semibold text-primary"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-pencil"/></svg>Weekly shop</button></div><div class="h-1.5 rounded-full bg-surface-2 overflow-hidden"><div class="h-full rounded-full bg-ink" style="width:0%"></div></div></div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <div class="mb-5 rounded-card border border-dashed border-ink-subtle bg-surface p-4">
+            <div class="flex items-start gap-2"><p class="flex-1 font-semibold">Buy the same things every week?</p><button class="size-11 -m-2.5 shrink-0 grid place-items-center text-ink-subtle" aria-label="Hide this"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+            <p class="mt-1 text-sm text-ink-muted">Put bread, milk and the rest in your weekly shop, and they'll be on every plan's list.</p>
+            <button class="w-full h-12 rounded-control border border-line bg-surface font-semibold mt-3">Set it up</button>
+          </div>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Fruit &amp; veg</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Red onion</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">3</span></span><span class="block text-sm truncate text-ink-muted">Lemony tuna pasta + 1 more</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Red onion: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Meat</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Beef mince</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">700&nbsp;g</span></span><span class="block text-sm truncate text-ink-muted">Smoky beef &amp; bean chilli + 1 more</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Beef mince: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+        </div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">H · Setting it up</p><p class="text-ink-muted mt-1">Until the household has a weekly shop, this card is at the top of every shopping list. Set it up opens I. The cross hides it for that person for good; the Weekly shop button at the top (J) is always there. It takes the place of "Shared with your household", so the dates still fit.</p></figcaption>
+    </figure>
+
+    <!-- I. Adding items -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the shopping list"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Weekly shop</p>
+            <p class="text-sm text-ink-muted truncate">On every plan's shopping list</p>
+          </div>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <label class="block"><span class="font-semibold">What do you buy every week?</span>
+            <textarea class="mt-1.5 w-full h-44 p-3 rounded-control bg-surface-2 border-2 border-primary text-[17px]">- Bread
+- Milk
+- Juice
+- Bananas
+- Washing-up liquid</textarea></label>
+          <p class="mt-1 text-sm text-ink-muted">One on each line. You can paste a whole list.</p>
+          <button class="w-full h-12 rounded-control bg-primary text-on-primary font-semibold mt-4">Add 5 items</button>
+        </div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">I · Adding items</p><p class="text-ink-muted mt-1">A box that takes one item or a whole pasted list, one on each line; bullets and dashes are dropped. Each item goes to its supermarket section from its name (bread to Bakery, milk to Dairy &amp; eggs), or Other when the app doesn't know it. Anything already on the weekly shop is skipped.</p></figcaption>
+    </figure>
+
+    <!-- J. The weekly shop -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the shopping list"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Weekly shop</p>
+            <p class="text-sm text-ink-muted truncate">On every plan's shopping list</p>
+          </div>
+        </div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <div class="mb-5 flex gap-2"><input class="flex-1 min-w-0 h-12 px-4 rounded-control bg-surface-2 border border-line text-[17px] placeholder:text-ink-subtle" placeholder="Add an item or paste a list" aria-label="Add items"><button class="h-12 px-4 rounded-control bg-primary text-on-primary font-semibold">Add</button></div>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Fruit &amp; veg</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li><button class="w-full flex items-center gap-3 px-4 min-h-12 text-left"><span class="flex-1 min-w-0 font-semibold truncate">Bananas</span><span class="text-ink-muted tabular-nums">6</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Bakery</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li><button class="w-full flex items-center gap-3 px-4 min-h-12 text-left"><span class="flex-1 min-w-0 font-semibold truncate">Bread</span><span class="text-ink-muted tabular-nums">2 loaves</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Dairy &amp; eggs</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li><button class="w-full flex items-center gap-3 px-4 min-h-12 text-left"><span class="flex-1 min-w-0 font-semibold truncate">Milk</span><span class="text-ink-muted tabular-nums">4 pints</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Drinks</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li><button class="w-full flex items-center gap-3 px-4 min-h-12 text-left"><span class="flex-1 min-w-0 font-semibold truncate">Juice</span><span class="text-ink-muted tabular-nums"></span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Other</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li><button class="w-full flex items-center gap-3 px-4 min-h-12 text-left"><span class="flex-1 min-w-0 font-semibold truncate">Washing-up liquid</span><span class="text-ink-muted tabular-nums"></span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+        </div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">J · The weekly shop</p><p class="text-ink-muted mt-1">One list for the household, which anyone in it can change. Sections are in the same order as the shopping list. Tap an item to change it (K). Changes reach every plan's list straight away, since lists are worked out each time they're opened.</p></figcaption>
+    </figure>
+
+    <!-- K. Changing an item -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[560px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg px-5 pt-2 pb-6">
+          <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Milk</p><button class="size-11 -mr-2 rounded-full grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <label class="block mt-2"><span class="font-semibold">Item</span><input class="mt-1.5 w-full h-12 px-4 rounded-control bg-surface-2 border border-line text-[17px]" value="Milk"></label>
+          <label class="block mt-4"><span class="font-semibold">How much <span class="font-normal text-ink-muted">(optional)</span></span><input class="mt-1.5 w-full h-12 px-4 rounded-control bg-surface-2 border border-line text-[17px]" value="4 pints"></label>
+          <label class="block mt-4"><span class="font-semibold">Section</span><span class="mt-1.5 w-full h-12 px-4 rounded-control bg-surface-2 border border-line text-[17px] flex items-center justify-between">Dairy &amp; eggs<svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-down"/></svg></span></label>
+          <button class="w-full h-12 rounded-control bg-primary text-on-primary font-semibold mt-6">Save</button>
+          <button class="mt-2 w-full h-12 rounded-control font-semibold text-danger">Remove from weekly shop</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">K · Changing an item</p><p class="text-ink-muted mt-1">How much is optional and in your own words (2 loaves, 4 pints). Section is there to correct a wrong guess. Remove takes it off the weekly shop for good, with a toast and Undo.</p></figcaption>
+    </figure>
+
+    <!-- L. On a plan's list -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[800px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the plan"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Shopping list</p>
+            <p class="text-sm text-ink-muted truncate">This week · Mon 12 – Sun 18 Oct</p>
+          </div>
+        </div>
+        <div class="px-5 pt-1 pb-3 border-b border-line"><div class="flex items-center justify-between text-sm"><p class="font-semibold tabular-nums">1 of 28 ticked</p><button class="h-11 px-2 -mr-2 shrink-0 rounded-control flex items-center gap-1.5 text-sm font-semibold text-primary"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-pencil"/></svg>Weekly shop</button></div><div class="h-1.5 rounded-full bg-surface-2 overflow-hidden"><div class="h-full rounded-full bg-ink" style="width:3%"></div></div></div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Fruit &amp; veg</h3><span class="text-sm text-ink-muted tabular-nums">2 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Bananas</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">6</span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Bananas: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Red onion</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">3</span></span><span class="block text-sm truncate text-ink-muted">Lemony tuna pasta + 1 more</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Red onion: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Bakery</h3><span class="text-sm text-ink-muted tabular-nums"><span class="inline-flex items-center gap-1 text-veg"><svg class="size-3.5 fill-none stroke-current stroke-[3]"><use href="#i-check"/></svg>Done</span></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14 text-ink-subtle"><span class="size-6 shrink-0 rounded-md bg-ink text-bg grid place-items-center"><svg class="size-4 fill-none stroke-current stroke-[3]"><use href="#i-check"/></svg></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug line-through">Bread</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums line-through">2 loaves</span></span><span class="block text-sm truncate text-ink-subtle">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Bread: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Dairy &amp; eggs</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Milk</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">4&nbsp;pints + 300&nbsp;ml</span></span><span class="block text-sm truncate text-ink-muted">Every week + 1 more</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Milk: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Drinks</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Juice</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums"></span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Juice: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+        </div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">L · On a plan's list</p><p class="text-ink-muted mt-1">Weekly items sit in their own sections with everything else, so it's still one walk round the shop, and say "Every week" where a recipe's name would be. Milk is also in a recipe, so it's one line with both amounts; they aren't added up. Ticks belong to the plan, so next week starts unticked.</p></figcaption>
+    </figure>
+
+    <!-- M. Not needed this time -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[560px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-ink/40 flex flex-col justify-end shadow-xl">
+        <div class="rounded-t-3xl bg-bg px-5 pt-2 pb-6">
+          <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
+          <div class="mt-2 flex items-center justify-between"><p class="font-display text-xl font-semibold">Milk</p><button class="size-11 -mr-2 rounded-full grid place-items-center" aria-label="Close"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-x"/></svg></button></div>
+          <p class="text-ink-muted">4 pints + 300 ml</p>
+          <div class="mt-4 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+            <a class="flex items-center gap-3 px-3 py-2.5 min-h-14"><span class="flex-1"><span class="block font-semibold">Every week</span><span class="block text-sm text-ink-muted">From your weekly shop</span></span><span class="font-semibold">4 pints</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></a>
+            <a class="flex items-center gap-3 px-3 py-2.5 min-h-14"><span class="flex-1"><span class="block font-semibold">Fish pie</span><span class="block text-sm text-ink-muted">Fri 16 Oct dinner · makes 4</span></span><span class="font-semibold">300 ml</span><svg class="size-5 text-ink-subtle fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></a>
+          </div>
+          <button class="w-full h-12 rounded-control border border-line bg-surface font-semibold mt-4">Leave out this time</button>
+        </div>
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">M · Not needed this time</p><p class="text-ink-muted mt-1">The arrow on a weekly item. Leave out this time takes it off this plan's list only. When recipes need it too, as here, their part stays on the list.</p></figcaption>
+    </figure>
+
+    <!-- N. Putting it back -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[700px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the plan"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Shopping list</p>
+            <p class="text-sm text-ink-muted truncate">This week · Mon 12 – Sun 18 Oct</p>
+          </div>
+        </div>
+        <div class="px-5 pt-1 pb-3 border-b border-line"><div class="flex items-center justify-between text-sm"><p class="font-semibold tabular-nums">1 of 27 ticked</p><button class="h-11 px-2 -mr-2 shrink-0 rounded-control flex items-center gap-1.5 text-sm font-semibold text-primary"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-pencil"/></svg>Weekly shop</button></div><div class="h-1.5 rounded-full bg-surface-2 overflow-hidden"><div class="h-full rounded-full bg-ink" style="width:3%"></div></div></div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Dairy &amp; eggs</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Milk</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">4&nbsp;pints + 300&nbsp;ml</span></span><span class="block text-sm truncate text-ink-muted">Every week + 1 more</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Milk: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Other</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Washing-up liquid</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums"></span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Washing-up liquid: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Left out this time</h3><span class="text-sm text-ink-muted tabular-nums"></span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden"><li class="flex items-center gap-3 pl-4 pr-2 min-h-14"><span class="flex-1 text-ink-muted">Juice</span><button class="h-11 px-3 font-semibold text-primary">Put back</button></li>
+            </ul></section>
+        </div>
+        <div class="mx-4 mb-3 rounded-control bg-ink text-bg pl-4 pr-2 h-12 flex items-center justify-between"><span>Juice left out this time</span><button class="h-11 px-3 font-semibold">Undo</button></div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">N · Putting it back</p><p class="text-ink-muted mt-1">Whatever was left out is listed at the very end of the plan's list, and one tap puts it back. The toast has Undo too.</p></figcaption>
+    </figure>
+
+    <!-- O. A plan with no meals yet -->
+    <figure class="w-[390px] max-w-full">
+      <div class="h-[700px] rounded-[2.5rem] border-[10px] border-ink overflow-hidden bg-bg flex flex-col shadow-xl">
+        <div class="px-3 pt-3 flex items-center gap-1">
+          <button class="size-11 shrink-0 rounded-full grid place-items-center" aria-label="Back to the plan"><svg class="size-6 fill-none stroke-current stroke-2"><use href="#i-arrow-left"/></svg></button>
+          <div class="flex-1 min-w-0">
+            <p class="font-display text-[22px] leading-7 font-semibold truncate">Shopping list</p>
+            <p class="text-sm text-ink-muted truncate">Week of 19 Oct · Mon 19 – Sun 25 Oct</p>
+          </div>
+        </div>
+        <div class="px-5 pt-1 pb-3 border-b border-line"><div class="flex items-center justify-between text-sm"><p class="font-semibold tabular-nums">0 of 5 ticked</p><button class="h-11 px-2 -mr-2 shrink-0 rounded-control flex items-center gap-1.5 text-sm font-semibold text-primary"><svg class="size-4 fill-none stroke-current stroke-2"><use href="#i-pencil"/></svg>Weekly shop</button></div><div class="h-1.5 rounded-full bg-surface-2 overflow-hidden"><div class="h-full rounded-full bg-ink" style="width:0%"></div></div></div>
+        <div class="flex-1 overflow-hidden px-5 pt-4">
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Fruit &amp; veg</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Bananas</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">6</span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Bananas: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Bakery</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Bread</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">2 loaves</span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Bread: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Dairy &amp; eggs</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Milk</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums">4&nbsp;pints</span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Milk: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+          <section class="mb-5"><div class="flex items-baseline justify-between"><h3 class="font-semibold">Drinks</h3><span class="text-sm text-ink-muted tabular-nums">1 to get</span></div>
+            <ul class="mt-2 rounded-card bg-surface border border-line divide-y divide-line overflow-hidden">
+              <li class="flex items-stretch"><label class="flex-1 min-w-0 flex items-center gap-3 pl-4 py-2 min-h-14"><span class="size-6 shrink-0 rounded-md border-2 border-ink-subtle bg-surface"></span><span class="flex-1 min-w-0"><span class="flex items-baseline gap-3"><span class="flex-1 min-w-0 font-semibold leading-snug">Juice</span><span class="shrink-0 max-w-[50%] text-right font-semibold tabular-nums"></span></span><span class="block text-sm truncate text-ink-muted">Every week</span></span></label><button class="w-11 shrink-0 grid place-items-center text-ink-subtle" aria-label="Juice: what it's for"><svg class="size-5 fill-none stroke-current stroke-2"><use href="#i-chevron-right"/></svg></button></li>
+            </ul></section>
+        </div>
+        <!-- include:plans-tabbar -->
+      </div>
+      <figcaption class="mt-4 text-sm"><p class="font-semibold text-base">O · A plan with no meals yet</p><p class="text-ink-muted mt-1">The list has the weekly shop from the start, so the Shopping list row on the plan (A) shows even before any meals are added. "Nothing to buy yet" (E) is now only for a household with no weekly shop, and has a second button, Set up a weekly shop.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
 <section class="pb-10">
   <h2 class="font-display text-2xl font-semibold">Decisions</h2>
   <p class="text-sm text-ink-muted mt-1">Approved on 28 December 2026 by Claude, which Kris asked to review the design and settle its questions. Open to change.</p>
@@ -629,7 +856,17 @@
     <li>Things needed by the spoonful go last, under Check the cupboard, rather than being left out (C).</li>
     <li>Optional ingredients are on the list, marked optional (C).</li>
     <li>Ticking something then needing more of it unticks it, with a note (C).</li>
-    <li>Left for later: adding your own items (milk, washing-up liquid), and ticking with no signal.</li>
+    <li>Left for later: adding your own items (now the weekly shop, below), and ticking with no signal.</li>
+  </ul>
+</section>
+<section class="pb-10">
+  <h2 class="font-display text-2xl font-semibold">Decisions: weekly shop</h2>
+  <p class="text-sm text-ink-muted mt-1">Approved by Kris on 30 December 2026.</p>
+  <ul class="mt-3 list-disc pl-5 space-y-2 text-ink-muted max-w-3xl">
+    <li>The weekly shop is added once to each plan, however long the plan is (L).</li>
+    <li>Something a recipe needs too is one line with both amounts, not added up (L).</li>
+    <li>An item can be left out of one plan, and put back (M, N).</li>
+    <li>One-off items for a single plan are left for a separate ticket.</li>
   </ul>
 </section>
 </main>
