@@ -688,3 +688,12 @@ Replaces the wide grid of 2026-10-13 (PP-150, PP-171). Design: screens M to P in
 - **"Shared with your household" is gone from the shopping list**, to make room for the Weekly shop button.
 
 **How it works.** `weekly_items` belong to a household and `weekly_skips` say which are left out of a plan. `shopping_ticks.weekly` says whether the weekly shop was on the line when it was ticked. All in migration 0016, which is additive. Lists are still worked out each time, so a change to the weekly shop reaches every plan's list, past ones included.
+
+## 2026-12-30: the library's filter panel can be hidden (PP-382)
+
+Adds to the wide layout of 2026-10-12 (PP-167). Design: screens J and K in `designs/src/library.html`. Kris agreed to the behaviour, then asked for the design and the build together. The 1440px starting point was set afterwards, from the real width of an iPad. Below `lg` (1024px) nothing changes: Filters opens the sheet.
+
+- **A button beside "Filters" hides the panel**, and the recipes fill the space, cards and list alike. The Filters button, with its count, then shows beside the search box and brings the panel back. It isn't an overlay, so results can be seen changing as filters are ticked.
+- **Hiding it doesn't clear anything**: filters stay on, and the chips still show and remove them.
+- **It starts hidden below 1440px** and open from there up, until someone chooses. A 13-inch iPad on its side is up to 1376px wide, so this covers every iPad.
+- **The choice is remembered on the device** in the `recipes-filters` cookie, like the card or list view, so the server renders it right first time.

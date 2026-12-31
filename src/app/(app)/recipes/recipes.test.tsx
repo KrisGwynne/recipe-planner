@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   getRecipePhoto: vi.fn(),
   photosAvailable: vi.fn(),
   cookie: undefined as string | undefined,
+  panelCookie: undefined as string | undefined,
   router: { back: vi.fn(), push: vi.fn() },
   actions: {
     setFavouriteAction: vi.fn(),
@@ -40,7 +41,12 @@ vi.mock("@/data", () => ({
 vi.mock("./actions", () => mocks.actions);
 vi.mock("./photo-actions", () => ({}));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: (name: string) => (name === "recipes-view" && mocks.cookie ? { value: mocks.cookie } : undefined) }),
+  cookies: async () => ({
+    get: (name: string) => {
+      const value = { "recipes-view": mocks.cookie, "recipes-filters": mocks.panelCookie }[name];
+      return value ? { value } : undefined;
+    },
+  }),
 }));
 // Next keeps useSearchParams in step with history.pushState; this does the same in jsdom.
 vi.mock("next/navigation", () => {
@@ -64,6 +70,9 @@ vi.mock("next/navigation", () => {
     useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
   };
 });
+
+// jsdom has no matchMedia. Whether the screen is wide enough for the filter panel.
+const setWide = (matches: boolean) => vi.stubGlobal("matchMedia", (media: string) => ({ matches, media }));
 
 const { default: RecipesPage } = await import("./page");
 const { default: RecipePage } = await import("./[slug]/page");
@@ -110,7 +119,10 @@ beforeEach(() => {
   for (const action of Object.values(mocks.actions)) action.mockResolvedValue(true);
   mocks.actions.markCookedAction.mockResolvedValue("2026-10-14");
   mocks.cookie = undefined;
+  mocks.panelCookie = undefined;
+  setWide(false);
   document.cookie = "recipes-view=; max-age=0; path=/";
+  document.cookie = "recipes-filters=; max-age=0; path=/";
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -414,6 +426,62 @@ describe("the recipe page", () => {
   it("is not found when the household has no such recipe", async () => {
     mocks.getRecipeBySlug.mockResolvedValue(null);
     await expect(RecipePage(params("someone-elses"))).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("the filter panel on wide screens (PP-382)", () => {
+  // jsdom doesn't load the CSS, so what shows is checked by class.
+  const panel = () => screen.getByRole("complementary", { name: "Filters" });
+  const filtersButton = () => screen.getByRole("button", { name: /^Filters/ });
+
+  beforeEach(() => {
+    setWide(true);
+    mocks.listRecipes.mockResolvedValue([row("Tuna pasta", "tuna"), row("Rolls", "rolls", { carbs: ["none"] })]);
+  });
+
+  it("goes by the screen's width until it's chosen", async () => {
+    render(await RecipesPage());
+    expect(panel()).toHaveClass("hidden", "min-[90rem]:block");
+    expect(filtersButton()).toHaveClass("min-[90rem]:hidden");
+  });
+
+  it("hides and comes back, remembering the choice and moving focus", async () => {
+    mocks.panelCookie = "open";
+    render(await RecipesPage());
+    expect(panel()).toHaveClass("lg:block");
+    expect(filtersButton()).toHaveClass("lg:hidden");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide filters" }));
+    expect(panel()).toHaveClass("hidden");
+    expect(panel()).not.toHaveClass("lg:block");
+    expect(filtersButton()).not.toHaveClass("lg:hidden");
+    expect(filtersButton()).toHaveFocus();
+    expect(document.cookie).toContain("recipes-filters=hidden");
+
+    fireEvent.click(filtersButton());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(panel()).toHaveClass("lg:block");
+    expect(screen.getByRole("button", { name: "Hide filters" })).toHaveFocus();
+    expect(document.cookie).toContain("recipes-filters=open");
+  });
+
+  it("keeps the filters on while it's hidden", async () => {
+    mocks.panelCookie = "open";
+    render(await RecipesPage());
+    fireEvent.click(within(panel()).getByRole("button", { name: "Pasta 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide filters" }));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(filtersButton()).toHaveTextContent("Filters · 1");
+  });
+
+  it("stays hidden when the cookie says so, and ignores a cookie it doesn't know", async () => {
+    mocks.panelCookie = "hidden";
+    const { unmount } = render(await RecipesPage());
+    expect(panel()).not.toHaveClass("min-[90rem]:block");
+    unmount();
+    mocks.panelCookie = "nonsense";
+    render(await RecipesPage());
+    expect(panel()).toHaveClass("min-[90rem]:block");
   });
 });
 
